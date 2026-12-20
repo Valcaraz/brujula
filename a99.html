@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f2e9">
+<title>El restaurante de Remy · Misión calculadora</title>
+<style>
+  :root { --ink:#26354a; --ink2:#506174; --cream:#f7f2e9; --yellow:#f7c767; --red:#ca5b4a; --blue:#eaf4ff; --green:#177b65; --greenlight:#d9f6e9; --line:#e3dfd7; --shadow:0 11px 30px rgba(40,48,64,.11); }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(circle at 10% 5%,#fff0d8 0,transparent 40%),var(--cream);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Arial',sans-serif;line-height:1.4;min-width:310px}
+  button,input{font:inherit}
+  button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:focus-visible,input:focus-visible{outline:4px solid #5a8cc8;outline-offset:3px}
+  button:disabled{cursor:default;opacity:.55}
+  .container{width:min(1210px,calc(100% - 32px));margin-inline:auto}
+  header{padding:13px 0 7px}
+  .head{display:flex;align-items:center;gap:14px;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brandicon{height:48px;width:48px;border-radius:16px;background:#f5c663;display:grid;place-items:center;font-size:28px;box-shadow:0 4px 0 #dfaa49}
+  h1{margin:0;font-size:clamp(18px,2vw,26px);letter-spacing:-.025em;line-height:1.2}
+  .subtitle{color:var(--ink2);font-size:14px;font-weight:650;margin:3px 0 0}
+  .sound{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:11px 15px;font-weight:800;color:var(--ink);min-height:48px}
+  .sound:hover{background:#fbefd7}
+  .screen{display:none}
+  .screen.active{display:block}
+  .welcome{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);align-items:center;background:#fff;border:2px solid #eadcca;border-radius:28px;box-shadow:var(--shadow);min-height:540px;overflow:hidden;margin-top:18px}
+  .welcome .words{padding:clamp(25px,4.5vw,65px)}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-weight:850;text-transform:uppercase;font-size:13px;letter-spacing:.065em;background:#fdefce;padding:9px 14px;border-radius:100px;color:#8b531d}
+  .welcome h2,.end h2{font-size:clamp(36px,4.4vw,60px);line-height:1.08;margin:22px 0 15px;letter-spacing:-.045em}
+  .welcome p,.end p{font-size:clamp(19px,2.1vw,25px);color:var(--ink2);font-weight:600;margin:0 0 24px}
+  .welcomeart{height:100%;min-height:440px;position:relative;display:flex;justify-content:center;align-items:center;background:linear-gradient(146deg,#ffe8ba 0%,#f7d7a7 52%,#d6ecdb 100%)}
+  .welcomeart::before{content:'';position:absolute;background:rgba(255,255,255,.36);width:min(370px,85%);aspect-ratio:1;border-radius:50%}
+  .welcomeart img{position:relative;z-index:1;max-height:440px;max-width:85%;width:auto;object-fit:contain;filter:drop-shadow(0 13px 10px #765a3230)}
+  .tinybadge{position:absolute;bottom:32px;left:20px;z-index:2;background:#fff;padding:12px 16px;border-radius:14px;font-weight:850;box-shadow:0 6px 14px #4442}
+  .btn{border:0;border-radius:17px;padding:15px 20px;min-height:57px;font-size:19px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .1s,background .1s}
+  .btn:active,.calcKey:active{transform:scale(.97)}
+  .btn.primary{background:var(--green);color:#fff;box-shadow:0 5px 0 #0d5949}
+  .btn.primary:hover{background:#136d58}
+  .btn.secondary{background:#fff;border:2px solid #d8dfe4;color:var(--ink)}
+  .btn.secondary:hover{background:#f0f5f9}
+  .btn:disabled{box-shadow:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 9px}
+  .topbar .muted{font-size:16px;color:#5d6c77;font-weight:800}
+  .progress{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 16px}
+  .progress span{height:12px;background:#e3dbcf;border-radius:30px}
+  .progress span.past{background:#4aa890}
+  .progress span.current{background:#f2b64f}
+  .mission{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:17px;align-items:stretch}
+  .story{background:#fff;border:2px solid #e9e2d6;box-shadow:var(--shadow);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+  .story-head{padding:21px 25px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;letter-spacing:.02em;font-weight:850;border-radius:100px;background:#e7f3ff;padding:9px 12px;color:#315d86}
+  .pill.level{background:#fff0ce;color:#92601a}
+  .storybody{display:grid;grid-template-columns:minmax(150px,37%) minmax(0,1fr);gap:9px;align-items:center;flex:1;padding:14px 24px 20px}
+  .illustration{background:linear-gradient(165deg,#f4f0ff,#ebf6ea);height:min(350px,41vh);min-height:250px;border-radius:19px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .illustration img{width:100%;height:100%;object-fit:contain;object-position:center center;min-width:0;min-height:0;max-width:100%;max-height:100%;filter:drop-shadow(0 7px 4px #12202f14);padding:12px}
+  .storytext{padding:3px 0 5px 10px}
+  .storytext h2{font-size:clamp(23px,2.5vw,33px);margin:0 0 14px;line-height:1.13;letter-spacing:-.028em}
+  .storytext p{font-size:clamp(19px,2.16vw,28px);line-height:1.45;margin:0 0 14px;font-weight:550}
+  .storytext strong{font-weight:900;color:#9b3e27}
+  .question{background:#ffedc8;border-radius:14px;padding:14px 16px;color:#3f3730;line-height:1.33!important;font-weight:850!important}
+  .storyactions{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 22px}
+  .mini-btn{border:2px solid #dfe6eb;background:#fff;color:#334a5d;border-radius:13px;padding:10px 12px;min-height:47px;font-weight:800;font-size:16px}
+  .mini-btn[aria-pressed="true"]{border-color:#9aaec4;background:#f0f5fa}
+  .hint{padding:12px 15px;background:#e5f0f9;border-left:5px solid #78a9cf;border-radius:9px;margin-top:10px;font-size:18px;font-weight:700;display:none}
+  .hint.active{display:block}
+  .calc{background:#fff;border:2px solid #dfe3e8;box-shadow:var(--shadow);border-radius:24px;padding:17px;display:flex;flex-direction:column}
+  .calc-title{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 2px 12px}
+  .calc-title h2{font-size:21px;margin:0;letter-spacing:-.02em}
+  .calc-title span{font-size:12px;font-weight:800;letter-spacing:.03em;background:#e6f7ed;color:#145c43;padding:7px 9px;border-radius:99px}
+  .display{background:#23394c;color:#fff;border-radius:14px;padding:12px 15px 11px;margin-bottom:12px;text-align:right;min-height:87px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  .expression{font-size:15px;color:#bcd3e4;font-weight:650;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .result{font-size:clamp(29px,3vw,41px);line-height:1.2;font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .calcKey{display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:#eef3f7;color:var(--ink);font-size:clamp(21px,2.4vw,29px);font-weight:850;min-height:51px;box-shadow:inset 0 -3px 0 #d4dfe7}
+  .calcKey:hover{background:#e1eaf1}
+  .calcKey.op{background:#fbe9cb;color:#7e4b1d;box-shadow:inset 0 -3px 0 #ead4a8}
+  .calcKey.op:hover{background:#f5d9ad}
+  .calcKey.del{background:#ffeaeb;color:#ad4438;box-shadow:inset 0 -3px 0 #ebcdd0}
+  .calcKey.equals{grid-column:span 4;background:#fdc761;color:#4a3515;min-height:49px;box-shadow:inset 0 -3px 0 #dda342}
+  .calcNote{color:#607184;font-size:13px;font-weight:700;text-align:center;margin:8px 0 0}
+  .response{display:flex;gap:10px;align-items:stretch;margin-top:14px;flex-wrap:wrap}
+  .answerbox{display:flex;align-items:center;border:2px solid #cbd8dd;border-radius:16px;background:white;overflow:hidden;flex:1;min-width:155px;min-height:63px}
+  .answerbox label{font-size:14px;font-weight:850;color:#41586a;padding:0 11px}
+  .answerbox input{background:transparent;border:0;min-width:0;width:100%;font-size:30px;font-weight:850;color:var(--ink);padding:8px 12px 8px 0;outline:0;font-variant-numeric:tabular-nums}
+  .answerbox:focus-within{border-color:#5495cf;box-shadow:0 0 0 3px #5495cf2a}
+  .response .btn{min-width:185px}
+  .feedback{padding:12px 20px;margin:12px 0 0;border-radius:16px;font-size:18px;font-weight:800;min-height:54px;display:none}
+  .feedback.visible{display:flex;gap:11px;align-items:center}
+  .feedback.right{background:#def7e9;border:2px solid #91d8b9;color:#126448}
+  .feedback.wrong{background:#ffebdf;border:2px solid #f3c5ac;color:#944830}
+  .feedback.info{background:#e3f1fc;border:2px solid #c5ddef;color:#315e81}
+  .nextbar{display:flex;justify-content:flex-end;margin:11px 0 25px}
+  .nextbar .btn{min-width:240px}
+  .end{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;background:white;border-radius:28px;box-shadow:var(--shadow);padding:clamp(25px,5vw,62px);margin:25px 0;min-height:510px;overflow:hidden}
+  .endart{background:radial-gradient(#fff3cc,#def1e9);height:330px;border-radius:45% 50% 42% 50%;display:flex;align-items:center;justify-content:center}
+  .endart img{max-height:340px;max-width:90%;object-fit:contain}
+  .end small{font-size:14px;font-weight:900;color:#a36223;text-transform:uppercase;letter-spacing:.08em}
+  .footer{text-align:center;color:#647184;font-size:12px;margin:13px 0 20px}
+  #confetti{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+  .confetto{width:11px;height:14px;position:absolute;top:-25px;border-radius:3px;animation:fall 1.8s linear forwards;opacity:0}
+  @keyframes fall{0%{transform:translate3d(0,-10px,0) rotate(0deg);opacity:1}90%{opacity:1}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot));opacity:0}}
+  @media(max-width:970px){.mission{grid-template-columns:1fr}.storybody{grid-template-columns:minmax(130px,29%) 1fr}.illustration{min-height:220px;height:250px}.calc{max-width:100%}.keys{grid-template-columns:repeat(4,1fr)}.calcKey{min-height:58px}.welcome{min-height:470px}}
+  @media(max-width:620px){.container{width:calc(100% - 18px)}.head{gap:5px}.brandicon{height:40px;width:40px;font-size:22px;border-radius:10px}.brand{gap:7px}.subtitle{font-size:12px}.sound{font-size:0;padding:10px 11px;min-height:40px}.sound span{font-size:20px}.welcome{grid-template-columns:1fr}.welcome .words{padding:23px}.welcome h2{font-size:35px;margin:14px 0}.welcome p{font-size:19px}.welcomeart{min-height:225px;height:225px}.welcomeart img{height:230px}.tinybadge{bottom:10px;font-size:12px}.story-head{padding:14px 15px 0}.storybody{grid-template-columns:1fr;gap:9px;padding:12px 15px}.illustration{height:170px;min-height:170px}.storytext{padding:0}.storytext h2{font-size:24px;margin:0 0 9px}.storytext p{font-size:19px;margin-bottom:10px}.question{padding:12px}.storyactions{padding:0 15px 15px}.calc{padding:13px}.calcKey{min-height:55px}.response{flex-direction:column}.response .btn{width:100%}.nextbar .btn{width:100%}.end{grid-template-columns:1fr}.endart{order:-1;height:245px}.endart img{max-height:250px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.confetto{display:none}}
+  @media print{header,.progress,.calc,.storyactions,.response,.feedback,.nextbar,.footer{display:none!important}body{background:white}.story{box-shadow:none}.storybody{grid-template-columns:190px 1fr}}
+</style>
+</head>
+<body>
+<div id="confetti" aria-hidden="true"></div>
+<header><div class="container head">
+  <div class="brand"><span class="brandicon" aria-hidden="true">🍲</span><div><h1>El restaurante de Remy</h1><p class="subtitle">Misión calculadora · Ratatouille</p></div></div>
+  <button class="sound" id="soundButton" type="button" aria-label="Desactivar sonidos" title="Activar o desactivar efectos de sonido"><span id="soundIcon" aria-hidden="true">🔊</span> <span id="soundLabel">Sonido</span></button>
+</div></header>
+<main class="container">
+<section id="intro" class="screen active" aria-label="Bienvenida">
+  <div class="welcome"><div class="words"><span class="eyebrow">⭐ 8 pequeños retos</span><h2>¡Ayuda a Remy en la cocina!</h2><p>Lee el problema, utiliza la calculadora y descubre la respuesta.</p><button id="startButton" type="button" class="btn primary">¡Empezar a cocinar! <span aria-hidden="true">→</span></button></div><div class="welcomeart"><img id="introPhoto" alt="Remy, el ratoncito de Ratatouille"/><span class="tinybadge">🧀 ¡Tú eres el chef!</span></div></div>
+</section>
+<section id="game" class="screen" aria-label="Problemas de matemáticas">
+  <div class="topbar"><div class="muted" id="countLabel">Problema 1 de 8</div><div class="muted" id="labelLevel">¡A cocinar!</div></div>
+  <div class="progress" id="progress" aria-label="Progreso del juego"></div>
+  <div class="mission">
+    <article class="story"><div class="story-head"><span class="pill" id="category">🥕 Ingredientes</span><span class="pill level" id="difficulty">Nivel 1</span></div>
+      <div class="storybody"><div class="illustration"><img id="hero" alt="Personaje de Ratatouille" /></div><div class="storytext"><h2 id="problemTitle"></h2><div id="storyContent"></div><p class="hint" id="hintBox"></p></div></div>
+      <div class="storyactions"><button type="button" class="mini-btn" id="readButton">🔊 Leer el problema</button><button type="button" class="mini-btn" id="hintButton" aria-pressed="false">💡 Necesito una pista</button></div>
+    </article>
+    <aside class="calc" aria-label="Calculadora táctil"><div class="calc-title"><h2>🧮 Calculadora</h2><span>TOCA LOS NÚMEROS</span></div>
+      <div class="display" aria-live="off"><div class="expression" id="calcExpression">Introduce una cuenta</div><div class="result" id="calcResult">0</div></div>
+      <div class="keys" id="keys">
+        <button class="calcKey" data-key="7">7</button><button class="calcKey" data-key="8">8</button><button class="calcKey" data-key="9">9</button><button class="calcKey op" data-key="/">÷</button>
+        <button class="calcKey" data-key="4">4</button><button class="calcKey" data-key="5">5</button><button class="calcKey" data-key="6">6</button><button class="calcKey op" data-key="*">×</button>
+        <button class="calcKey" data-key="1">1</button><button class="calcKey" data-key="2">2</button><button class="calcKey" data-key="3">3</button><button class="calcKey op" data-key="-">−</button>
+        <button class="calcKey del" data-key="C" title="Borrar todo">C</button><button class="calcKey" data-key="0">0</button><button class="calcKey del" data-key="DEL" title="Borrar último número">⌫</button><button class="calcKey op" data-key="+">+</button>
+        <button class="calcKey equals" data-key="=">= <span style="font-size:15px;margin-left:6px">Pasar resultado a respuesta</span></button>
+      </div><p class="calcNote">Al tocar =, el resultado se escribe en tu respuesta.</p>
+    </aside>
+  </div>
+  <div class="response"><div class="answerbox"><label for="answer">Respuesta</label><input id="answer" type="text" inputmode="decimal" pattern="[0-9]*" maxlength="10" placeholder="¿Cuánto?" autocomplete="off" aria-label="Tu respuesta" /></div><button id="checkButton" type="button" class="btn primary">✓ Comprobar</button></div>
+  <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="nextbar"><button class="btn secondary" type="button" id="nextButton" style="display:none">Siguiente problema <span aria-hidden="true">→</span></button></div>
+</section>
+<section id="finish" class="screen" aria-label="¡Reto completado!"><div class="end"><div><small>⭐ Misión completada</small><h2>¡Enhorabuena, gran chef!</h2><p>Has resuelto los <strong>8 problemas</strong> del restaurante. ¡Remy está muy contento!</p><button type="button" class="btn primary" id="againButton">↻ Volver a jugar</button></div><div class="endart"><img id="endPhoto" alt="Remy celebra con un trozo de queso"/></div></div></section>
+<p class="footer">Actividad adaptada · Puedes utilizarla sin conexión a Internet.</p>
+</main>
+<script>
+'use strict';
+const pictures = {"remy": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QgDwvdGV4dD48L3N2Zz4=", "emile": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QrTwvdGV4dD48L3N2Zz4=", "remy_spoon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CA8J+lhDwvdGV4dD48L3N2Zz4=", "colette": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+RqeKAjfCfjbM8L3RleHQ+PC9zdmc+", "linguini": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+RqOKAjfCfjbM8L3RleHQ+PC9zdmc+", "chef": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+nkeKAjfCfjbM8L3RleHQ+PC9zdmc+", "remy_cheese": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CA8J+ngDwvdGV4dD48L3N2Zz4=", "ratatouille": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+lmDwvdGV4dD48L3N2Zz4="};
+const tasks=[
+ {title:'Las sopas de Remy',tag:'🍲 Cocina',level:'1 · Suma',image:'remy',alt:'Remy sonriente',story:'Remy hace <strong>12 sopas</strong> por la mañana y <strong>7 sopas</strong> por la tarde.',ask:'¿Cuántas sopas hace en total?',speak:'Remy hace 12 sopas por la mañana y 7 sopas por la tarde. ¿Cuántas sopas hace en total?',hint:'Junta las dos cantidades. Tienes que sumar.',formula:'12 + 7 = 19',result:19},
+ {title:'Las zanahorias de Colette',tag:'🥕 Ingredientes',level:'2 · Resta',image:'colette',alt:'Colette con un utensilio de cocina',story:'Colette tiene <strong>25 zanahorias</strong>. Utiliza <strong>8</strong> para cocinar.',ask:'¿Cuántas zanahorias le quedan?',speak:'Colette tiene 25 zanahorias. Utiliza 8 para cocinar. ¿Cuántas zanahorias le quedan?',hint:'Si utiliza zanahorias, quedan menos. Tienes que restar.',formula:'25 − 8 = 17',result:17},
+ {title:'Los quesos de Emile',tag:'🧀 Comida',level:'3 · Suma',image:'emile',alt:'Emile con un trozo de queso',story:'Emile coloca <strong>9 quesos</strong> en una bandeja y <strong>6 quesos</strong> en otra.',ask:'¿Cuántos quesos hay?',speak:'Emile coloca 9 quesos en una bandeja y 6 quesos en otra. ¿Cuántos quesos hay?',hint:'Junta los quesos de las dos bandejas. Suma.',formula:'9 + 6 = 15',result:15},
+ {title:'Los platos de Linguini',tag:'🍽️ Restaurante',level:'4 · Resta',image:'linguini',alt:'Linguini con Remy en la mano',story:'Linguini prepara <strong>30 platos</strong> y sirve <strong>12 platos</strong> a los clientes.',ask:'¿Cuántos platos le faltan por servir?',speak:'Linguini prepara 30 platos y sirve 12 platos a los clientes. ¿Cuántos platos le faltan por servir?',hint:'Ya ha servido 12. Quítalos de los 30 platos.',formula:'30 − 12 = 18',result:18},
+ {title:'Un día con mucha sopa',tag:'🍲 Cocina',level:'5 · Suma',image:'remy_spoon',alt:'Remy vestido de cocinero con una cuchara',story:'Remy cocina <strong>14 sopas</strong> al mediodía y <strong>11 sopas</strong> por la noche.',ask:'¿Cuántas sopas cocina ese día?',speak:'Remy cocina 14 sopas al mediodía y 11 sopas por la noche. ¿Cuántas sopas cocina ese día?',hint:'Son dos tandas de sopas. Suma las cantidades.',formula:'14 + 11 = 25',result:25},
+ {title:'La compra del chef',tag:'💶 Dinero',level:'6 · Resta',image:'chef',alt:'Chef del restaurante Ratatouille',story:'El chef tiene <strong>40 €</strong> y compra ingredientes por <strong>17 €</strong>.',ask:'¿Cuánto dinero le queda?',speak:'El chef tiene 40 euros y compra ingredientes por 17 euros. ¿Cuánto dinero le queda?',hint:'Gastó dinero, así que ahora tiene menos. Resta.',formula:'40 − 17 = 23 €',result:23,unit:'€'},
+ {title:'Las mesas del restaurante',tag:'🪑 Clientes',level:'7 · Reto',image:'linguini',alt:'Linguini con Remy',story:'Hay <strong>4 mesas</strong>. En cada mesa se sientan <strong>3 personas</strong>.',ask:'¿Cuántas personas hay en total?',speak:'Hay 4 mesas. En cada mesa se sientan 3 personas. ¿Cuántas personas hay en total?',hint:'Puedes sumar 3 + 3 + 3 + 3, o hacer 4 × 3.',formula:'4 × 3 = 12',result:12},
+ {title:'La última receta',tag:'🍅 Gran reto',level:'8 · Dos pasos',image:'ratatouille',alt:'Plato de ratatouille de la película',story:'Remy tiene <strong>18 tomates</strong>. Compra <strong>7</strong> más y después utiliza <strong>10</strong>.',ask:'¿Cuántos tomates le quedan?',speak:'Remy tiene 18 tomates. Compra 7 más y después utiliza 10. ¿Cuántos tomates le quedan?',hint:'Primero suma 18 + 7. Después resta 10.',formula:'18 + 7 − 10 = 15',result:15}
+];
+let position=0,solved=false,attempts=0,sounds=true;
+let entry='',stored=null,op=null,justFinished=false,calculationLabel='';
+let audioCtx=null;
+const byId=id=>document.getElementById(id);
+function switchScreen(which){for(const id of ['intro','game','finish']){byId(id).classList.toggle('active',id===which)}window.scrollTo({top:0,behavior:'instant'});}
+function paintProgress(){byId('progress').innerHTML=tasks.map((t,i)=>`<span class="${i<position?'past':i===position?'current':''}" title="Problema ${i+1}"></span>`).join('');byId('progress').setAttribute('aria-label',`Problema ${position+1} de ${tasks.length}`)}
+function resetCalc(){entry='';stored=null;op=null;justFinished=false;calculationLabel='';showCalc()}
+function showCalc(){const opSym={'/':'÷','*':'×','-':'−','+':'+'};byId('calcExpression').textContent=calculationLabel || (op!==null?`${format(stored)} ${opSym[op]}`:'Introduce una cuenta');byId('calcResult').textContent=entry || (stored!==null?format(stored):'0');}
+function format(num){if(!Number.isFinite(num))return 'Error';return String(parseFloat(Number(num).toFixed(5))).replace('.',',')}
+function operate(a,b,operator){switch(operator){case '+':return a+b;case '-':return a-b;case '*':return a*b;case '/':return b===0?NaN:a/b;default:return b}}
+function calcPress(key){if(solved)return;
+ if(/^\d$/.test(key)){
+   if(justFinished){entry='';stored=null;op=null;justFinished=false;calculationLabel=''}
+   entry=(entry==='0'?key:(entry+key)).slice(0,10);showCalc();return;
+ }
+ if(key==='C'){resetCalc();return}
+ if(key==='DEL'){if(justFinished){resetCalc();return} if(entry){entry=entry.slice(0,-1)}else if(op){entry=format(stored).replace(',','.');stored=null;op=null};showCalc();return}
+ if(['+','-','*','/'].includes(key)){
+   if(justFinished){stored=Number(entry);entry='';justFinished=false;calculationLabel=''}
+   else if(stored!==null && entry!=='' && op){stored=operate(stored,Number(entry),op);entry=''}
+   else if(entry!==''){stored=Number(entry);entry=''}
+   if(stored===null||!Number.isFinite(stored)){resetCalc();return}
+   op=key;showCalc();return;
+ }
+ if(key==='='){
+   if(op && stored!==null && entry!==''){
+     const prev=format(stored),curr=entry,sym={'/':'÷','*':'×','-':'−','+':'+'}[op];const value=operate(stored,Number(entry),op);
+     if(!Number.isFinite(value)){byId('calcExpression').textContent='No se puede dividir entre cero';byId('calcResult').textContent='Error';return}
+     calculationLabel=`${prev} ${sym} ${curr} =`;entry=String(parseFloat(value.toFixed(5)));stored=null;op=null;justFinished=true;
+   }else if(!entry && stored!==null){entry=format(stored).replace(',','.');stored=null;op=null;justFinished=true;}
+   else if(!entry)return;
+   else justFinished=true;
+   showCalc();byId('answer').value=format(Number(entry));showFeedback('info','✍️ Resultado copiado. ¡Ahora compruébalo!');
+ }
+}
+function render(){const t=tasks[position];solved=false;attempts=0;resetCalc();byId('answer').value='';byId('answer').disabled=false;byId('checkButton').disabled=false;byId('checkButton').textContent='✓ Comprobar';byId('nextButton').style.display='none';byId('hintBox').classList.remove('active');byId('hintButton').setAttribute('aria-pressed','false');
+ byId('countLabel').textContent=`Problema ${position+1} de ${tasks.length}`;byId('labelLevel').textContent=position===tasks.length-1?'¡Última misión!':'¡Tú puedes!';byId('category').textContent=t.tag;byId('difficulty').textContent=t.level;byId('hero').src=pictures[t.image];byId('hero').alt=t.alt;byId('problemTitle').textContent=t.title;byId('storyContent').innerHTML=`<p>${t.story}</p><p class="question">${t.ask}</p>`;byId('hintBox').textContent=t.hint;byId('feedback').className='feedback';byId('feedback').textContent='';paintProgress();}
+function showFeedback(kind,msg){const e=byId('feedback');e.className='feedback visible '+kind;e.textContent=msg}
+function noise(type){if(!sounds)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const notes=type==='good'?[523.25,659.25,783.99,1046.5]:[330,294];notes.forEach((note,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=now+i*(type==='good'?.115:.15);o.type=type==='good'?'sine':'triangle';o.frequency.setValueAtTime(note,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='good'?.11:.06,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.19)})}catch(_){}}
+function celebrate(count=24){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const wrap=byId('confetti');wrap.innerHTML='';const colors=['#e9a94a','#55b5a7','#8b95ca','#df836a','#eecf65'];for(let i=0;i<count;i++){const f=document.createElement('span');f.className='confetto';f.style.left=`${Math.random()*100}%`;f.style.backgroundColor=colors[i%colors.length];f.style.animationDelay=`${Math.random()*.35}s`;f.style.setProperty('--dx',`${(Math.random()-.5)*240}px`);f.style.setProperty('--rot',`${Math.random()*1100-550}deg`);wrap.append(f)}setTimeout(()=>{if(wrap)wrap.innerHTML=''},2500)}
+function check(){if(solved)return;const raw=byId('answer').value.trim().replace(',','.');if(raw===''||!Number.isFinite(Number(raw))){showFeedback('info','☝️ Escribe un número o calcula primero.');return}attempts++;
+ const t=tasks[position];if(Math.abs(Number(raw)-t.result)<1e-7){solved=true;showFeedback('right',`🎉 ¡Correcto! ${t.formula}. ¡Muy buen trabajo!`);byId('checkButton').disabled=true;byId('checkButton').textContent='✓ ¡Conseguido!';byId('answer').disabled=true;const n=byId('nextButton');n.style.display='inline-flex';n.innerHTML=position===tasks.length-1?'¡Terminar misión! <span aria-hidden="true">★</span>':'Siguiente problema <span aria-hidden="true">→</span>';noise('good');celebrate();}else{showFeedback('wrong',attempts===1?'🙂 Casi. Revisa la cuenta y prueba otra vez.':'💡 Prueba con la pista. ¡Puedes hacerlo!');noise('bad');if(attempts>=2){byId('hintBox').classList.add('active');byId('hintButton').setAttribute('aria-pressed','true')}}}
+function readProblem(){const t=tasks[position];if(!('speechSynthesis' in window)){showFeedback('info','Tu navegador no puede leer en voz alta.');return}window.speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(t.speak);utter.lang='es-ES';utter.rate=.86;utter.pitch=1;window.speechSynthesis.speak(utter)}
+byId('startButton').addEventListener('click',()=>{position=0;render();switchScreen('game')});
+byId('againButton').addEventListener('click',()=>{position=0;render();switchScreen('game')});
+byId('nextButton').addEventListener('click',()=>{if(!solved)return;if(position===tasks.length-1){byId('endPhoto').src=pictures.remy_cheese;switchScreen('finish');noise('good');celebrate(55)}else{position++;render();window.scrollTo({top:0,behavior:'instant'})}});
+byId('hintButton').addEventListener('click',()=>{const box=byId('hintBox');box.classList.toggle('active');byId('hintButton').setAttribute('aria-pressed',box.classList.contains('active')?'true':'false')});
+byId('readButton').addEventListener('click',readProblem);
+byId('checkButton').addEventListener('click',check);
+byId('keys').addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(b)calcPress(b.dataset.key)});
+byId('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+byId('soundButton').addEventListener('click',()=>{sounds=!sounds;byId('soundIcon').textContent=sounds?'🔊':'🔇';byId('soundLabel').textContent=sounds?'Sonido':'Silencio';byId('soundButton').setAttribute('aria-label',sounds?'Desactivar sonidos':'Activar sonidos')});
+document.addEventListener('keydown',e=>{if(!byId('game').classList.contains('active')||e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;if(/^\d$/.test(e.key)){calcPress(e.key)}else if(['+','-','*','/','='].includes(e.key)){e.preventDefault();calcPress(e.key)}else if(e.key==='Backspace'){e.preventDefault();calcPress('DEL')}else if(e.key==='Escape'){calcPress('C')}});
+byId('introPhoto').src=pictures.remy_spoon;
+</script>
+</body>
+</html>
