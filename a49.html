@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf4fc">
+  <title>Laboratorio de decenas · Multibase 0–100</title>
+  <style>
+    /* ===== COLORES Y MEDIDAS: modifica aquí el aspecto general ===== */
+    :root {
+      --azul:#1878db; --azul-osc:#0756ad; --azul-claro:#e8f3ff;
+      --naranja:#ed8b1e; --naranja-osc:#a94d06; --naranja-claro:#fff1de;
+      --tinta:#1a3450; --sub:#536881; --fondo:#edf4fc; --borde:#cbd9e8;
+      --verde:#147b56; --verde-claro:#e6f9ed; --rojo:#a74d12;
+      --radio:19px;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--fondo); color:var(--tinta);
+      font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; font-size:18px; }
+    button, input { font:inherit; }
+    button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button:focus-visible, input:focus-visible { outline:4px solid #7048ed; outline-offset:3px; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .app { max-width:1160px; margin:0 auto; padding:0 14px 42px; }
+    .topbar { position:sticky; z-index:30; top:0; padding:10px 0 12px;
+      background:rgba(237,244,252,.97); backdrop-filter:blur(8px); border-bottom:1px solid var(--borde); }
+    .toprow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .brand { font-weight:900; letter-spacing:-.025em; margin-right:auto; font-size:clamp(18px,2.4vw,26px); }
+    .star-counter { background:#fff6db; color:#715000; border:2px solid #f4da8b;
+      border-radius:999px; padding:10px 13px; font-weight:900; white-space:nowrap; }
+    .nav { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { min-height:54px; border:2px solid #b8cde3; border-radius:15px; padding:10px 17px;
+      background:#fff; color:var(--tinta); font-weight:800; box-shadow:0 2px 0 #dce7f3;
+      transition:background .12s, transform .12s; touch-action:manipulation; }
+    .btn:active:not(:disabled) { transform:scale(.975); }
+    .btn-primary { background:#155bb7; border-color:#155bb7; color:#fff; box-shadow:0 2px 0 #0c448d; }
+    .btn-green { background:var(--verde); color:white; border-color:var(--verde); box-shadow:none; }
+    .btn-orange { background:var(--naranja); color:#231b0a; border-color:#b36a12; }
+    .btn-blue { background:var(--azul); color:white; border-color:var(--azul-osc); }
+    .btn-quiet { background:transparent; box-shadow:none; }
+    .btn-big { min-height:66px; padding:12px 24px; font-size:clamp(20px,2.8vw,25px); }
+    .btn[aria-pressed="true"] { border-color:#155bb7; box-shadow:inset 0 0 0 2px #155bb7; background:#e9f2ff; }
+    .heading { display:flex; align-items:center; gap:14px; margin:18px 0 14px; }
+    .heading-emoji { font-size:40px; background:white; border:1px solid var(--borde); border-radius:17px; padding:8px 12px; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { font-size:clamp(28px,4vw,39px); line-height:1.15; margin-bottom:4px; }
+    h2 { font-size:clamp(22px,3vw,28px); }
+    h3 { font-size:22px; margin-bottom:10px; }
+    .subtitle { color:var(--sub); font-size:17px; margin-bottom:0; }
+    .card { background:white; border:2px solid var(--borde); border-radius:var(--radio);
+      padding:clamp(15px,2.5vw,25px); margin:14px 0; }
+    .settings { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .settings-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .settings-title { font-weight:900; margin-right:4px; }
+    .level { min-width:65px; }
+    .toggle { min-height:52px; border-radius:14px; font-weight:800; background:white;
+      padding:9px 13px; border:2px solid var(--borde); }
+    .toggle[aria-pressed="true"] { background:#e6f8ed; border-color:#2a9162; }
+    .instruction { padding:14px 18px; font-size:clamp(22px,3vw,30px);
+      font-weight:850; text-align:center; border-radius:16px; background:#eaf3ff; line-height:1.35; }
+    .instruction strong { color:#134f9a; }
+    .feedback { min-height:64px; margin-top:14px; border-radius:15px; padding:15px 18px;
+      display:flex; align-items:center; gap:12px; font-size:clamp(19px,2.5vw,24px); font-weight:800; }
+    .feedback.info { background:#eaf3ff; color:#164b82; }
+    .feedback.help { background:#fff3e4; color:#895009; }
+    .feedback.good { background:var(--verde-claro); color:var(--verde); }
+    .big-number { font-size:clamp(52px,9vw,100px); font-weight:950; line-height:1.06;
+      letter-spacing:-.06em; text-align:center; margin:10px auto; }
+    .number-word { font-size:clamp(21px,3vw,33px); font-weight:800; text-align:center; margin:8px 0; }
+    .formula { padding:13px; background:#f2f6fb; border-radius:14px;
+      font-size:clamp(18px,2.6vw,25px); text-align:center; font-weight:850; }
+    .d-text { color:var(--naranja-osc); }
+    .u-text { color:var(--azul-osc); }
+    .workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:11px; margin-top:13px; }
+    .column { min-width:0; border:3px solid; border-radius:18px; overflow:hidden;
+      display:flex; flex-direction:column; background:white; }
+    .column.tens { border-color:var(--naranja); background:#fffaf3; }
+    .column.units { border-color:var(--azul); background:#f6fbff; }
+    .column-title { text-align:center; font-size:clamp(19px,3vw,28px); font-weight:950; padding:12px 5px; }
+    .tens .column-title { background:var(--naranja-claro); color:#8d3d05; }
+    .units .column-title { background:var(--azul-claro); color:#0757ae; }
+    .column-count { text-align:center; font-size:16px; font-weight:750; padding:8px; border-bottom:1px solid #d7e2ee; }
+    .pieces { padding:12px 7px; display:flex; align-items:flex-start; align-content:flex-start;
+      flex-wrap:wrap; justify-content:center; gap:9px; min-height:128px; max-height:325px; overflow:auto; }
+    .empty-state { font-size:16px; color:#6c7b8d; text-align:center; align-self:center; padding:20px 0; }
+    .piece { display:inline-flex; justify-content:center; align-items:center; padding:0;
+      background:transparent; border:0; position:relative; border-radius:5px; }
+    .piece.clickable { min-width:44px; min-height:44px; }
+    .piece.clickable:hover { background:#e8edf5; }
+    .cube { width:clamp(29px,4vw,37px); height:clamp(29px,4vw,37px);
+      border-radius:4px; border:2px solid var(--azul-osc); background:linear-gradient(140deg,#51b2ff 0%,var(--azul) 65%);
+      box-shadow:inset 3px 3px 0 #ffffff50,0 3px 0 #0e5c9b; display:grid; place-items:center;
+      color:white; font-weight:950; font-size:15px; flex-shrink:0; }
+    .rod { display:flex; align-items:center; border:2px solid #a85c06; background:#ce710b;
+      border-radius:5px; padding:1px; box-shadow:0 3px 0 #965006; max-width:100%; }
+    .rod-square { display:grid; place-items:center; width:clamp(10px,1.55vw,15px);
+      height:clamp(22px,3.4vw,30px); border:1px solid #aa5e09;
+      background:linear-gradient(150deg,#ffc363 0%,var(--naranja) 80%); }
+    .rod-square+.rod-square { border-left:0; }
+    .piece-num { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      background:#fff; color:#7b3900; font-size:15px; font-weight:950; padding:1px 5px;
+      border-radius:8px; border:1px solid #935a16; }
+    .interactive-area { display:flex; gap:13px; justify-content:center; align-items:stretch; flex-wrap:wrap; margin:17px 0 2px; }
+    .palette { flex:1 1 170px; max-width:270px; border-radius:17px; border:2px dashed #9baec6;
+      background:white; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:8px; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .palette:active { background:#f0f7ff; }
+    .palette-label { font-weight:900; font-size:18px; }
+    .palette-hint { text-align:center; color:var(--sub); font-size:14px; }
+    .palette .rod-square { width:13px; height:29px; }
+    .controls { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+    .controls .btn { min-width:112px; }
+    .drop-target { outline:6px dashed #2a9162; outline-offset:-8px; }
+    .drag-ghost { position:fixed; pointer-events:none; z-index:200; background:white;
+      border:2px solid #1b71bf; border-radius:13px; padding:9px; box-shadow:0 12px 25px #18304d55;
+      transform:translate(-50%,-50%) scale(1.15); }
+    .packing .next-ten { animation:pack-away .45s ease-in forwards; }
+    @keyframes pack-away { 50% { transform:scale(.7) translateY(-14px); opacity:.6; }
+      100% { transform:scale(.08) translateY(-45px); opacity:0; } }
+    .rod.just-made { animation:rod-pop .4s ease-out; }
+    @keyframes rod-pop { from { transform:scale(.3); opacity:.2; }
+      to { transform:scale(1); opacity:1; } }
+    .loose-tray { border:3px solid var(--azul); background:#f5faff; border-radius:18px;
+      padding:12px; flex:1; min-width:0; }
+    .pile-grid { display:grid; grid-template-columns:repeat(10,minmax(0,1fr));
+      gap:clamp(3px,.8vw,8px); max-width:510px; margin:14px auto; }
+    .loose-cube { aspect-ratio:1; width:100%; min-width:0; border:2px solid #0756ad;
+      background:linear-gradient(140deg,#55baff,#197bdc); border-radius:4px;
+      box-shadow:inset 2px 2px 0 #ffffff55; }
+    .loose-cube.next-ten { box-shadow:inset 2px 2px 0 #ffffff55,0 0 0 2px #ffb029; }
+    .group-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:12px; margin-top:15px; }
+    .group-basket { min-width:0; }
+    .group-basket .pieces { min-height:80px; max-height:350px; }
+    .group-title { text-align:center; font-weight:950; font-size:21px; }
+    .answer-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin:14px auto; }
+    .answer-slot { border:3px solid var(--borde); border-radius:16px; padding:13px;
+      background:white; min-width:150px; flex:1 1 155px; text-align:center; }
+    .answer-slot.active { border-color:#8b5ae0; background:#f8f2ff; }
+    .answer-slot .slot-label { font-size:18px; font-weight:950; display:block; }
+    .answer-slot .slot-value { font-size:clamp(38px,6vw,65px); font-weight:950; line-height:1.2; display:block; }
+    .stepper { display:flex; justify-content:center; align-items:center; gap:8px; }
+    .stepper .btn { font-size:30px; min-width:58px; padding:5px; }
+    .stepper-value { font-size:46px; font-weight:900; min-width:42px; }
+    .choices { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin:19px 0; }
+    .choice { flex:1 1 145px; max-width:250px; min-height:90px; border:3px solid #aac4df;
+      background:#fff; border-radius:20px; font-size:clamp(36px,6vw,59px); font-weight:950;
+      color:#113e72; }
+    .choice:hover { background:#eaf4ff; }
+    .choice.compare-choice { font-size:clamp(33px,5vw,51px); }
+    .choice small { display:block; font-size:14px; font-weight:800; }
+    .keypad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px;
+      max-width:395px; margin:15px auto; }
+    .keypad .btn { font-size:30px; min-height:65px; }
+    .number-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-top:14px; }
+    .number-cards .card { min-width:0; margin:0; padding:12px; }
+    .number-cards .workspace { gap:5px; }
+    .number-cards .column-title { font-size:18px; }
+    .number-cards .pieces { max-height:255px; padding:7px 3px; gap:5px; }
+    .number-cards .rod-square { width:clamp(6px,1vw,12px); height:clamp(13px,2vw,23px); }
+    .number-cards .cube { width:clamp(19px,3vw,29px); height:clamp(19px,3vw,29px); }
+    .number-cards .piece-num { font-size:10px; padding:0 2px; }
+    .compare-heading { font-size:31px; font-weight:950; text-align:center; padding:8px; }
+    .number-line-wrap { padding:20px 12px 25px; }
+    .line-labels { position:relative; height:40px; margin:0 12px; }
+    .line-mark { position:absolute; top:0; transform:translateX(-50%); text-align:center;
+      font-weight:900; font-size:clamp(12px,2vw,17px); color:#425e7d; }
+    .line-mark:before { content:""; display:block; width:2px; height:11px;
+      margin:0 auto 4px; background:#607d9e; }
+    .range-line { width:100%; margin:4px 0 0; height:45px; accent-color:var(--azul); cursor:pointer; }
+    .line-selected { text-align:center; margin:4px 0 12px; font-weight:950; font-size:29px; }
+    .sequence { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:18px 0; }
+    .seq-item { border:2px solid #dda04e; background:#fff0d9; border-radius:13px;
+      padding:9px 14px; min-width:65px; text-align:center; font-size:clamp(24px,4vw,34px); font-weight:950; }
+    .muted-note { color:var(--sub); font-size:15px; text-align:center; margin-top:12px; }
+    .home-intro { text-align:center; padding:20px 8px; }
+    .home-intro h1 { font-size:clamp(31px,5vw,48px); }
+    .home-visual { display:flex; justify-content:center; align-items:center; gap:13px; margin:22px 0; }
+    .home-visual .rod-square { width:15px; height:29px; }
+    .home-visual .cube { width:36px; height:36px; }
+    .home-visual .plus { font-size:29px; font-weight:900; }
+    .menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:13px; }
+    .menu-item { border:2px solid var(--borde); border-radius:21px; background:white; padding:22px 14px;
+      text-align:left; display:flex; align-items:center; gap:16px; min-height:125px;
+      box-shadow:0 3px 0 #dae6f3; }
+    .menu-item:hover { border-color:#5486c2; background:#f8fbff; }
+    .menu-emoji { font-size:41px; flex:none; }
+    .menu-name { display:block; font-size:21px; font-weight:950; }
+    .menu-description { display:block; font-size:15px; color:var(--sub); margin-top:4px; }
+    .celebration { position:fixed; pointer-events:none; z-index:100; left:50%; top:42%;
+      transform:translate(-50%,-50%); font-size:clamp(70px,15vw,130px); animation:celebrate .9s ease-out forwards; }
+    @keyframes celebrate { 0% { transform:translate(-50%,-50%) scale(.2); opacity:0; }
+      40% { transform:translate(-50%,-60%) scale(1.1); opacity:1; }
+      100% { transform:translate(-50%,-100%) scale(1); opacity:0; } }
+    .hidden { display:none!important; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+    @media (max-width:690px) {
+      body { font-size:16px; }
+      .app { padding:0 9px 35px; }
+      .toprow { gap:7px; }
+      .brand { width:100%; }
+      .nav { width:100%; }
+      .nav .btn { flex:1 1 90px; padding:8px 6px; min-height:47px; font-size:15px; }
+      .star-counter { position:absolute; top:10px; right:2px; min-height:37px; padding:6px 9px; }
+      .settings { align-items:flex-start; }
+      .settings-group { width:100%; }
+      .settings .btn { min-height:47px; }
+      .column-title { font-size:17px; }
+      .column-count { font-size:13px; }
+      .pieces { padding:10px 4px; gap:6px; min-height:105px; }
+      .rod-square { width:clamp(8px,2vw,12px); height:clamp(19px,4vw,25px); }
+      .piece.clickable { min-width:30px; min-height:40px; }
+      .cube { width:28px; height:28px; }
+      .group-layout { grid-template-columns:1fr; }
+      .group-basket .pieces { max-height:220px; }
+      .number-cards .column-title { font-size:14px; }
+      .number-cards .column-count { display:none; }
+      .number-cards .pieces { max-height:230px; }
+      .number-cards .rod-square { width:6px; height:18px; }
+      .number-cards .cube { width:19px; height:19px; }
+      .answer-slot { min-width:135px; }
+      .menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .menu-item { min-height:162px; flex-direction:column; text-align:center; gap:6px; }
+      .menu-emoji { font-size:38px; }
+      .menu-name { font-size:18px; }
+      .menu-description { font-size:13px; }
+      .line-mark { font-size:11px; }
+    }
+    @media (max-width:370px) {
+      .menu { grid-template-columns:1fr; }
+      .menu-item { flex-direction:row; min-height:90px; text-align:left; }
+      .star-counter { font-size:14px; }
+      .level { min-width:50px; padding:8px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Barra de navegación fija: los tres botones siempre están presentes. -->
+  <header class="topbar">
+    <div class="toprow">
+      <div class="brand">🧩 Laboratorio de decenas</div>
+      <span class="star-counter" id="stars" aria-label="Aciertos">⭐ 0</span>
+      <nav class="nav" aria-label="Navegación">
+        <button class="btn" data-action="home">🏠 Inicio</button>
+        <button class="btn" data-action="reset">↺ Reiniciar</button>
+        <button class="btn btn-primary" data-action="next">➡ Siguiente</button>
+        <button class="btn btn-quiet" id="soundButton" data-action="sound" aria-label="Activar o silenciar sonidos">🔊 Sonido</button>
+      </nav>
+    </div>
+  </header>
+  <main id="screen" aria-live="off"></main>
+</div>
+<div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<script>
+'use strict';
+/*
+  MULTIBASE 0–100 · Un único HTML sin bibliotecas ni recursos externos.
+  - El estado se guarda en la variable "state".
+  - Cambia LEVEL_MAX si quieres ajustar los tres niveles.
+  - No se guardan datos de los alumnos ni se envían a ninguna parte.
+*/
+const LEVEL_MAX = {1:20, 2:50, 3:100};
+const ACTIVITY_INFO = {
+  1:['🧱','Explora y construye','Juega libremente con cubos y barras.'],
+  2:['📦','Agrupa en decenas','Transforma diez unidades en una decena.'],
+  3:['🎯','Construye el número','Forma el número que aparece.'],
+  4:['🔍','¿Qué número es?','Cuenta los bloques y elige.'],
+  5:['🧠','Descompón','Completa decenas y unidades.'],
+  6:['⚖️','Compara','Elige mayor, menor o igual.'],
+  7:['📏','La recta numérica','Coloca el número en su lugar.'],
+  8:['🏦','Banco de decenas','Cuenta de diez en diez.']
+};
+const state = {
+  mode:0, level:1, numbersOnPieces:true, visualHelp:true, sound:true,
+  stars:0, task:{}, message:null, busy:false, previous:{}
+};
+const screen = document.getElementById('screen');
+const maxValue = () => LEVEL_MAX[state.level];
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
+const shuffle = a => { const v=[...a]; for(let i=v.length-1;i>0;i--){let j=rand(0,i);[v[i],v[j]]=[v[j],v[i]];} return v; };
+function newValue(min,max,key) {
+  let n=rand(min,max);
+  for(let i=0;i<12 && n===state.previous[key] && max>min;i++) n=rand(min,max);
+  state.previous[key]=n;
+  return n;
+}
+function numberWords(n) {
+  const first=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once',
+    'doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve'];
+  const twenties=['veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco',
+    'veintiséis','veintisiete','veintiocho','veintinueve'];
+  const tens=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+  if(n<20) return first[n];
+  if(n<30) return twenties[n-20];
+  if(n===100) return 'cien';
+  const d=Math.floor(n/10), u=n%10;
+  return tens[d]+(u?' y '+first[u]:'');
+}
+const split = n => ({d:Math.floor(n/10),u:n%10});
+const numberSign = sign => ({'<':'&lt;','>':'&gt;','=':'='})[sign];
+function speak(text) {
+  if(!('speechSynthesis' in window)) { say('La lectura en voz alta no está disponible en este navegador.','help'); return; }
+  try {
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(String(text));
+    utterance.lang='es-ES'; utterance.rate=.83; utterance.pitch=1;
+    const voices=speechSynthesis.getVoices();
+    const spanish=voices.find(v=>v.lang.toLowerCase().startsWith('es'));
+    if(spanish) utterance.voice=spanish;
+    speechSynthesis.speak(utterance);
+  } catch(e) { say('No se ha podido activar la voz.','help'); }
+}
+function successSound() {
+  if(!state.sound) return;
+  try {
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const ctx=new AudioCtx();
+    const notes=[523.25,659.25,783.99];
+    notes.forEach((freq,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=freq;
+      const start=ctx.currentTime+i*.11;
+      g.gain.setValueAtTime(.0001,start);
+      g.gain.exponentialRampToValueAtTime(.075,start+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,start+.24);
+      o.connect(g).connect(ctx.destination); o.start(start); o.stop(start+.25);
+    });
+    setTimeout(()=>ctx.close().catch(()=>{}),850);
+  } catch(e) { /* Sin sonidos si el navegador bloquea WebAudio. */ }
+}
+function announce(text) { document.getElementById('announce').textContent=text; }
+function say(text,type='info') { state.message={text,type}; render(); announce(text); }
+function celebrate() {
+  const star=document.createElement('div'); star.className='celebration'; star.textContent='⭐';
+  document.body.append(star); setTimeout(()=>star.remove(),950);
+}
+function award(message='¡Muy bien! ¡Lo has conseguido! ⭐') {
+  if(!state.task.won) { state.stars++; state.task.won=true; successSound(); celebrate(); }
+  say(message,'good');
+}
+function begin(mode) {
+  state.mode=mode; state.message=null; state.busy=false;
+  const m=maxValue();
+  switch(mode) {
+    case 1: state.task={d:0,u:0,won:false}; break;
+    case 2: {
+      const target=newValue(10,Math.min(99,m),'group');
+      state.task={target,d:0,loose:target,phase:'pack',ansD:0,ansU:0,won:false}; break;
+    }
+    case 3: state.task={target:newValue(0,m,'build'),d:0,u:0,
+      showWord:Math.random()<.5,won:false}; break;
+    case 4: {
+      const target=newValue(0,m,'identify');
+      state.task={target,options:makeOptions(target,m),won:false}; break;
+    }
+    case 5: state.task={target:newValue(0,m,'split'),ansD:null,ansU:null,focus:'d',won:false}; break;
+    case 6: {
+      const left=newValue(0,m,'left'), right=(Math.random()<.27)?left:newValue(0,m,'right');
+      state.task={left,right,options:shuffle(['<','>','=']),won:false}; break;
+    }
+    case 7: state.task={target:newValue(0,m,'line'),selected:0,won:false}; break;
+    case 8: state.task={total:0,won:false}; break;
+  }
+  render();
+}
+function makeOptions(correct,max) {
+  // Dos alternativas distintas y cercanas. La posición acertada se mezcla.
+  const preferred=[correct+10,correct-10,correct+1,correct-1,correct+11,correct-11,
+    correct+2,correct-2,Math.floor(correct/10)+correct%10];
+  const candidates=shuffle(preferred.filter(n=>n>=0 && n<=max && n!==correct));
+  const choices=[correct];
+  for(const n of candidates) if(!choices.includes(n)&&choices.length<3) choices.push(n);
+  while(choices.length<3) {
+    const n=rand(0,max); if(!choices.includes(n)) choices.push(n);
+  }
+  return shuffle(choices);
+}
+function feedbackHTML() {
+  const m=state.message||{text:'Toca, observa y aprende a tu ritmo.',type:'info'};
+  const icon=m.type==='good'?'⭐':m.type==='help'?'💡':'👀';
+  return `<div class="feedback ${m.type}" role="status"><span aria-hidden="true">${icon}</span><span>${m.text}</span></div>`;
+}
+function renderPiece(kind,interactive=false,justMade=false) {
+  if(kind==='u') {
+    const inner=`<span class="cube">${state.numbersOnPieces?'1':''}</span>`;
+    return interactive?`<button class="piece clickable unit-piece" data-action="remove-unit" aria-label="Quitar una unidad">${inner}</button>`:
+      `<span class="piece unit-piece" aria-label="Un cubito, una unidad">${inner}</span>`;
+  }
+  const bar=`<span class="rod ${justMade?'just-made':''}">${Array.from({length:10},()=>'<span class="rod-square"></span>').join('')}</span>`;
+  const content=bar+(state.numbersOnPieces?'<span class="piece-num">10</span>':'');
+  return interactive?`<button class="piece clickable" data-action="remove-ten" aria-label="Quitar una decena">${content}</button>`:
+    `<span class="piece" aria-label="Una barra, diez unidades">${content}</span>`;
+}
+function board(d,u,{interactive=false,showCounts=true,justMade=false,compact=false}={}) {
+  const bars=Array.from({length:d},(_,i)=>renderPiece('d',interactive,justMade&&i===d-1)).join('');
+  const units=Array.from({length:u},()=>renderPiece('u',interactive)).join('');
+  return `<div class="workspace ${compact?'small-workspace':''}">
+    <section class="column tens" data-drop="ten" aria-label="Columna de decenas">
+      <div class="column-title">🟧 DECENAS</div>
+      ${showCounts?`<div class="column-count">${d} ${d===1?'barra':'barras'}</div>`:''}
+      <div class="pieces">${bars||'<span class="empty-state">Sin barras</span>'}</div>
+    </section>
+    <section class="column units" data-drop="unit" aria-label="Columna de unidades">
+      <div class="column-title">🟦 UNIDADES</div>
+      ${showCounts?`<div class="column-count">${u} ${u===1?'cubito':'cubitos'}</div>`:''}
+      <div class="pieces">${units||'<span class="empty-state">Sin cubitos</span>'}</div>
+    </section>
+  </div>`;
+}
+function formula(d,u) {
+  return `<div class="formula"><span class="d-text">${d} D</span> + <span class="u-text">${u} U</span>
+    = <span class="d-text">${d*10}</span> + <span class="u-text">${u}</span> = ${d*10+u}</div>`;
+}
+function settings() {
+  return `<section class="card settings" aria-label="Opciones de actividad">
+    <div class="settings-group"><span class="settings-title">Nivel:</span>
+      ${[1,2,3].map(l=>`<button class="btn level ${state.level===l?'btn-primary':''}"
+        data-action="level" data-value="${l}" aria-pressed="${state.level===l}">${l} · ${LEVEL_MAX[l]}</button>`).join('')}
+    </div>
+    <div class="settings-group">
+      <button class="toggle" data-action="labels" aria-pressed="${state.numbersOnPieces}">
+        ${state.numbersOnPieces?'✓ ':''}Números en piezas</button>
+      <button class="toggle" data-action="help" aria-pressed="${state.visualHelp}">
+        ${state.visualHelp?'✓ ':''}Apoyo visual</button>
+      <button class="btn" data-action="speak">🔈 Escuchar</button>
+    </div>
+  </section>`;
+}
+function header() {
+  const [emoji,name,description]=ACTIVITY_INFO[state.mode];
+  return `<div class="heading"><span class="heading-emoji" aria-hidden="true">${emoji}</span>
+    <div><h1>${name}</h1><p class="subtitle">${description}</p></div></div>${settings()}`;
+}
+function palette() {
+  return `<div class="interactive-area" aria-label="Piezas para añadir. Se pueden pulsar o arrastrar al tablero.">
+    <button class="palette" data-palette="unit" aria-label="Añadir un cubito azul. Se puede arrastrar.">
+      <span class="cube">${state.numbersOnPieces?'1':''}</span>
+      <span class="palette-label u-text">+ 1 unidad</span><span class="palette-hint">Toca o arrastra</span>
+    </button>
+    <button class="palette" data-palette="ten" aria-label="Añadir una barra naranja de diez. Se puede arrastrar.">
+      <span class="rod">${Array.from({length:10},()=>'<span class="rod-square"></span>').join('')}</span>
+      <span class="palette-label d-text">+ 1 decena</span><span class="palette-hint">Toca o arrastra</span>
+    </button>
+  </div>`;
+}
+function actionFooter(check=false) {
+  return `<div class="controls">
+    ${check?'<button class="btn btn-green btn-big" data-action="check">✓ Comprobar</button>':''}
+    <button class="btn" data-action="next">🎲 Otro número / empezar otra vez</button>
+  </div>`;
+}
+function home() {
+  return `<section class="home-intro">
+    <h1>¡Jugamos con las decenas!</h1>
+    <p class="number-word">🟧 Una barra = 10 cubitos 🟦</p>
+    <div class="home-visual">${renderPiece('d')}<span class="plus">+</span>${renderPiece('u')}${renderPiece('u')}</div>
+    <p class="formula">10 + 2 = <strong>12</strong></p>
+  </section>
+  <section class="menu" aria-label="Menú de actividades">
+    ${Object.entries(ACTIVITY_INFO).map(([id,[icon,name,desc]])=>
+      `<button class="menu-item" data-action="open" data-value="${id}"><span class="menu-emoji">${icon}</span>
+       <span><span class="menu-name">${name}</span><span class="menu-description">${desc}</span></span></button>`).join('')}
+  </section>
+  <p class="muted-note">Sin internet · Sin anuncios · Actividades táctiles · Sin penalizaciones</p>`;
+}
+function explore() {
+  const {d,u}=state.task, n=d*10+u;
+  return `${header()}<div class="card">
+    <div class="instruction">Añade <strong>cubitos azules</strong> y <strong>barras naranjas</strong>.</div>
+    ${palette()}
+    ${board(d,u,{interactive:true,showCounts:state.visualHelp})}
+    <p class="muted-note">Toca una pieza del tablero para quitarla.</p>
+    <div class="controls">
+      <button class="btn btn-orange" data-action="pack" ${u<10?'disabled':''}>📦 Agrupar 10 U → 1 D</button>
+      <button class="btn btn-blue" data-action="unpack" ${d<1?'disabled':''}>↩ Desagrupar 1 D → 10 U</button>
+    </div>
+    <div class="big-number">${n}</div>
+    <div class="number-word">${numberWords(n)}</div>
+    ${state.visualHelp?formula(d,u):''}
+    ${feedbackHTML()}
+    ${actionFooter(false)}
+  </div>`;
+}
+function loosePile(n) {
+  return `<div class="pile-grid" id="pile" aria-label="${n} cubitos sueltos">
+    ${Array.from({length:n},(_,i)=>`<span class="loose-cube ${i<10 && n>=10?'next-ten':''}"
+       aria-label="Cubito ${i+1}"></span>`).join('')}</div>`;
+}
+function group() {
+  const t=state.task;
+  return `${header()}<section class="card">
+    <div class="instruction">Junta <strong>10 cubitos</strong> para hacer <strong>1 decena</strong>.</div>
+    <div class="group-layout">
+      <section class="loose-tray" aria-label="Cubitos por agrupar">
+        <div class="group-title u-text">🟦 CUBITOS SUELTOS</div>
+        ${loosePile(t.loose)}
+        <p class="muted-note">${state.visualHelp?`${t.loose} cubitos sueltos. Los primeros 10 tienen un marco naranja.`:'Agrupa de diez en diez.'}</p>
+      </section>
+      <section class="loose-tray group-basket" style="background:#fff8f0;border-color:var(--naranja)" aria-label="Decenas agrupadas">
+        <div class="group-title d-text">🟧 DECENAS HECHAS</div>
+        <div class="pieces" id="groupedRods">${Array.from({length:t.d},()=>renderPiece('d')).join('')||'<span class="empty-state">Todavía no hay decenas</span>'}</div>
+        ${state.visualHelp?`<div class="formula">${t.d} ${t.d===1?'decena':'decenas'}</div>`:''}
+      </section>
+    </div>
+    <div class="controls">
+      <button class="btn btn-orange btn-big" id="packBtn" data-action="pack" ${t.loose<10?'disabled':''}>📦 ¡AGRUPAR 10!</button>
+      <button class="btn" data-action="unpack" ${t.d<1?'disabled':''}>↩ Deshacer una decena</button>
+    </div>
+    ${t.phase==='answer'?`<h2 style="text-align:center;margin:24px 0 5px">¿Cuántas decenas y unidades quedan?</h2>
+      <div class="answer-row">
+        ${stepper('d',t.ansD,'DECENAS',10)}
+        ${stepper('u',t.ansU,'UNIDADES',9)}
+      </div>
+      <div class="controls"><button class="btn btn-green btn-big" data-action="check">✓ Comprobar</button></div>`:''}
+    ${feedbackHTML()}
+    ${actionFooter(false)}
+  </section>`;
+}
+function stepper(field,value,label,max) {
+  return `<div class="answer-slot"><span class="slot-label ${field==='d'?'d-text':'u-text'}">${label}</span>
+    <div class="stepper"><button class="btn" data-action="step" data-field="${field}" data-delta="-1"
+      aria-label="Restar uno a ${label.toLowerCase()}">−</button>
+      <span class="stepper-value">${value}</span>
+      <button class="btn" data-action="step" data-field="${field}" data-delta="1"
+        aria-label="Sumar uno a ${label.toLowerCase()}" ${value>=max?'disabled':''}>+</button></div></div>`;
+}
+function build() {
+  const t=state.task,n=t.d*10+t.u,target=t.target;
+  return `${header()}<section class="card">
+    <div class="instruction">Construye este número:</div>
+    <div class="big-number">${t.showWord?numberWords(target):target}</div>
+    <div class="controls"><button class="btn" data-action="toggle-word">
+      🔁 Ver en ${t.showWord?'cifras':'palabras'}</button>
+      <button class="btn" data-action="speak">🔈 Escuchar número</button></div>
+    ${state.visualHelp?`<p class="formula">Pista: <span class="d-text">${split(target).d} decenas</span> y <span class="u-text">${split(target).u} unidades</span></p>`:''}
+    ${palette()}
+    ${board(t.d,t.u,{interactive:true,showCounts:state.visualHelp})}
+    ${state.visualHelp?`<p class="number-word">Has colocado: ${n}</p>`:'<p class="muted-note">Toca las piezas para quitarlas, si lo necesitas.</p>'}
+    ${feedbackHTML()}
+    ${actionFooter(true)}
+  </section>`;
+}
+function identify() {
+  const t=state.task,{d,u}=split(t.target);
+  return `${header()}<section class="card">
+    <div class="instruction">¿Qué número forman estos bloques?</div>
+    ${board(d,u,{showCounts:state.visualHelp})}
+    ${state.visualHelp?`<p class="formula"><span class="d-text">${d} decenas</span> y <span class="u-text">${u} unidades</span></p>`:''}
+    <div class="choices" aria-label="Tres respuestas">
+      ${t.options.map(n=>`<button class="choice" data-action="choose-number" data-value="${n}">${n}</button>`).join('')}
+    </div>
+    ${feedbackHTML()}
+    ${actionFooter(false)}
+  </section>`;
+}
+function decompose() {
+  const t=state.task, {d,u}=split(t.target);
+  return `${header()}<section class="card">
+    <div class="instruction">¿Cuántas <strong>decenas</strong> y <strong>unidades</strong> tiene?</div>
+    <div class="big-number">${t.target}</div>
+    ${state.visualHelp?board(d,u,{showCounts:false}):''}
+    <div class="answer-row">
+      ${['d','u'].map(f=>`<button class="answer-slot ${t.focus===f?'active':''}" data-action="focus-field" data-field="${f}"
+       aria-label="Seleccionar ${f==='d'?'decenas':'unidades'}; respuesta ${t[f==='d'?'ansD':'ansU']??'vacía'}">
+        <span class="slot-label ${f==='d'?'d-text':'u-text'}">${f==='d'?'DECENAS':'UNIDADES'}</span>
+        <span class="slot-value">${t[f==='d'?'ansD':'ansU']??'__'}</span>
+      </button>`).join('')}
+    </div>
+    <p class="muted-note">Toca una casilla y pulsa el número.</p>
+    <div class="keypad" aria-label="Teclado numérico">
+      ${[1,2,3,4,5,6,7,8,9,10,0,'borrar'].map(n=>
+        `<button class="btn ${n===10?'btn-orange':''}" data-action="key" data-value="${n}">${n==='borrar'?'⌫':n}</button>`).join('')}
+    </div>
+    ${feedbackHTML()}
+    ${actionFooter(true)}
+  </section>`;
+}
+function compare() {
+  const t=state.task;
+  return `${header()}<section class="card">
+    <div class="instruction">Compara <strong>A</strong> y <strong>B</strong>. ¿Qué signo va en medio?</div>
+    <div class="number-cards">
+      ${[['A',t.left],['B',t.right]].map(([letter,n])=>`<section class="card">
+        <div class="compare-heading">${letter}</div>
+        ${board(split(n).d,split(n).u,{showCounts:state.visualHelp,compact:true})}
+        ${state.visualHelp?`<p class="formula">${n}</p>`:''}
+      </section>`).join('')}
+    </div>
+    <div class="choices" aria-label="Elige el signo de comparación">
+      ${t.options.map(sign=>`<button class="choice compare-choice" data-action="compare-answer" data-value="${sign}">
+        A ${numberSign(sign)} B<small>${sign==='<'?'A es menor':sign==='>'?'A es mayor':'Son iguales'}</small></button>`).join('')}
+    </div>
+    ${feedbackHTML()}
+    ${actionFooter(false)}
+  </section>`;
+}
+function line() {
+  const t=state.task,max=maxValue(),{d,u}=split(t.target);
+  return `${header()}<section class="card">
+    <div class="instruction">Coloca el <strong>${t.target}</strong> en la recta.</div>
+    ${board(d,u,{showCounts:state.visualHelp})}
+    ${state.visualHelp?`<p class="formula"><span class="d-text">${d} D</span> + <span class="u-text">${u} U</span></p>`:''}
+    <div class="number-line-wrap">
+      <div class="line-labels" aria-hidden="true">${Array.from({length:max/10+1},(_,i)=>
+        `<span class="line-mark" style="left:${(i*10/max)*100}%">${i*10}</span>`).join('')}</div>
+      <input class="range-line" type="range" id="lineRange" min="0" max="${max}" step="1"
+        value="${t.selected}" aria-label="Elige un número en la recta del cero al ${max}">
+      <div class="line-selected">📍 Estoy en: <span id="lineReadout">${t.selected}</span></div>
+      <div class="controls">
+        ${[-10,-1,1,10].map(delta=>`<button class="btn btn-big" data-action="line-step" data-delta="${delta}">
+          ${delta>0?'+':''}${delta}</button>`).join('')}
+      </div>
+    </div>
+    ${feedbackHTML()}
+    ${actionFooter(true)}
+  </section>`;
+}
+function bank() {
+  const total=state.task.total,{d,u}=split(total),max=maxValue();
+  return `${header()}<section class="card">
+    <div class="instruction">Cada barra vale <strong>10</strong>. ¡Cuenta de 10 en 10!</div>
+    <div class="big-number">${total}</div>
+    <div class="number-word">${numberWords(total)}</div>
+    ${board(d,u,{showCounts:state.visualHelp})}
+    ${state.visualHelp?formula(d,0):''}
+    <div class="controls">
+      <button class="btn btn-orange btn-big" data-action="bank-add" ${total>=max?'disabled':''}>🟧 + 10 · Otra barra</button>
+      <button class="btn btn-big" data-action="bank-sub" ${total<=0?'disabled':''}>↩ − 10</button>
+      <button class="btn" data-action="speak">🔈 Escuchar</button>
+    </div>
+    <div class="sequence" aria-label="Secuencia de decenas">
+      ${Array.from({length:d},(_,i)=>`<span class="seq-item">${(i+1)*10}</span>`).join('')||'<span class="muted-note">Pulsa + 10 para comenzar</span>'}
+    </div>
+    ${feedbackHTML()}
+    ${actionFooter(false)}
+  </section>`;
+}
+function render() {
+  document.getElementById('stars').textContent=`⭐ ${state.stars}`;
+  const sound=document.getElementById('soundButton');
+  sound.textContent=state.sound?'🔊 Sonido':'🔇 Silencio';
+  sound.setAttribute('aria-pressed',String(state.sound));
+  const pages=[home,explore,group,build,identify,decompose,compare,line,bank];
+  screen.innerHTML=pages[state.mode]();
+}
+/* ===== Acciones: separar el estado de la presentación facilita modificar juegos. ===== */
+function addBlock(kind) {
+  if(![1,3].includes(state.mode)||state.busy) return;
+  const t=state.task, total=t.d*10+t.u, inc=kind==='ten'?10:1;
+  if(total+inc>maxValue()) { say(`Este nivel llega hasta ${maxValue()}. Puedes quitar alguna pieza.`, 'help'); return; }
+  if(kind==='ten') {t.d++; state.message=null;render();}
+  else {t.u++;state.message=null;render();if(t.u>=10) animatePackBoard();}
+}
+function removeBlock(kind) {
+  if(![1,3].includes(state.mode)||state.busy) return;
+  const t=state.task;
+  if(kind==='ten'&&t.d>0)t.d--;
+  if(kind==='unit'&&t.u>0)t.u--;
+  state.message=null;render();
+}
+function animatePackBoard() {
+  if(state.busy||state.task.u<10) return;
+  state.busy=true;
+  screen.querySelectorAll('.column.units .unit-piece').forEach((piece,i)=>{
+    if(i<10) piece.classList.add('next-ten');
+  });
+  const area=screen.querySelector('.column.units .pieces');
+  if(area)area.classList.add('packing');
+  setTimeout(()=>{
+    if(![1,3].includes(state.mode)) {state.busy=false;return;}
+    state.task.u-=10;state.task.d++;
+    state.busy=false;
+    state.message={text:'¡10 unidades se han convertido en 1 decena!',type:'good'};
+    render(); announce(state.message.text);
+  },460);
+}
+function pack() {
+  if(state.busy) return;
+  if(state.mode===2) {
+    const t=state.task;
+    if(t.loose<10) return;
+    state.busy=true;
+    const el=document.getElementById('pile');
+    if(el)el.classList.add('packing');
+    const b=document.getElementById('packBtn'); if(b)b.disabled=true;
+    setTimeout(()=>{
+      if(state.mode!==2){state.busy=false;return;}
+      t.loose-=10;t.d++;
+      if(t.loose<10)t.phase='answer';
+      state.busy=false;
+      state.message={text:t.phase==='answer'?'¡Ya no quedan grupos de 10! Responde debajo.':'¡Una decena más! Continúa agrupando.',type:'good'};
+      render();announce(state.message.text);
+    },460);
+  } else if([1,3].includes(state.mode) && state.task.u>=10) animatePackBoard();
+}
+function unpack() {
+  if(state.busy||![1,2,3].includes(state.mode))return;
+  const t=state.task;
+  if(t.d<1)return;
+  t.d--;
+  if(state.mode===2){t.loose+=10;t.phase='pack';}
+  else t.u+=10;
+  say('¡Una decena son 10 unidades! Puedes volver a agruparlas.','info');
+}
+function check() {
+  if(state.busy)return;
+  const t=state.task;
+  if(t.won){say('¡Ya lo has conseguido! Pulsa Siguiente para otro reto.','good');return;}
+  if(state.mode===2) {
+    if(t.phase!=='answer') {say('Primero agrupa todos los conjuntos de 10.','help');return;}
+    const d=Math.floor(t.target/10),u=t.target%10;
+    if(t.ansD===d&&t.ansU===u)award(`¡Correcto! ${d} decenas y ${u} unidades.`);
+    else say(`Inténtalo otra vez. Cuenta las ${t.ansD!==d?'barras naranjas':'unidades azules'}.`,'help');
+  }
+  if(state.mode===3){
+    const n=t.d*10+t.u;
+    if(n===t.target && t.u<10) award(`¡Genial! Has construido ${t.target}: ${numberWords(t.target)}.`);
+    else say(`Inténtalo otra vez. ${n<t.target?'Prueba a añadir más bloques.':'Revisa si hay bloques de más.'}`,'help');
+  }
+  if(state.mode===5){
+    if(t.ansD===null||t.ansU===null){say('Completa las dos casillas.','help');return;}
+    const {d,u}=split(t.target);
+    if(t.ansD===d&&t.ansU===u)award(`¡Perfecto! ${t.target} son ${d} decenas y ${u} unidades.`);
+    else {t.focus=t.ansD!==d?'d':'u';say(`Inténtalo otra vez. Revisa ${t.focus==='d'?'las decenas naranjas':'las unidades azules'}.`,'help');}
+  }
+  if(state.mode===7){
+    if(t.selected===t.target)award(`¡Muy bien! ${t.target} está en su sitio.`);
+    else say(`Inténtalo otra vez. Muévete hacia números ${t.selected<t.target?'más grandes':'más pequeños'}.`,'help');
+  }
+}
+function chooseNumber(n) {
+  if(state.mode!==4)return;
+  if(state.task.won)return;
+  if(n===state.task.target)award(`¡Correcto! Es el ${n}: ${numberWords(n)}.`);
+  else say('Inténtalo otra vez. Cuenta primero las barras de 10 y después los cubitos.','help');
+}
+function compareAnswer(sign) {
+  if(state.mode!==6||state.task.won)return;
+  const t=state.task,correct=t.left<t.right?'<':t.left>t.right?'>':'=';
+  if(sign===correct)award(`¡Muy bien! ${t.left} ${correct} ${t.right}.`);
+  else say('Inténtalo otra vez. Compara las decenas antes de mirar las unidades.','help');
+}
+function readCurrent() {
+  const t=state.task;
+  if(state.mode===0) return speak('Elige una actividad para jugar con las decenas.');
+  if(state.mode===1) return speak(numberWords(t.d*10+t.u));
+  if(state.mode===2) return speak('Junta diez cubitos azules para formar una barra naranja.');
+  if([3,5,7].includes(state.mode))return speak(numberWords(t.target));
+  if(state.mode===4)return speak('¿Qué número forman las barras y los cubitos?');
+  if(state.mode===6)return speak('¿Qué número es mayor, menor, o son iguales?');
+  if(state.mode===8)return speak(numberWords(t.total));
+}
+/* ===== Botones: delegación para que funcionen después de cada renderizado. ===== */
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('[data-action]');
+  if(!btn || btn.disabled) return;
+  const action=btn.dataset.action,v=btn.dataset.value;
+  if(action==='home'){state.mode=0;state.message=null;state.busy=false;render();return;}
+  if(action==='open'){begin(Number(v));return;}
+  if(action==='next'){begin(state.mode===0?1:state.mode);return;}
+  if(action==='reset'){
+    if(state.mode===0){state.stars=0;render();}
+    else begin(state.mode);
+    return;
+  }
+  if(action==='level'){state.level=Number(v);begin(state.mode);return;}
+  if(action==='labels'){state.numbersOnPieces=!state.numbersOnPieces;render();return;}
+  if(action==='help'){state.visualHelp=!state.visualHelp;render();return;}
+  if(action==='sound'){state.sound=!state.sound;render();return;}
+  if(action==='speak'){readCurrent();return;}
+  if(action==='remove-unit'){removeBlock('unit');return;}
+  if(action==='remove-ten'){removeBlock('ten');return;}
+  if(action==='pack'){pack();return;}
+  if(action==='unpack'){unpack();return;}
+  if(action==='toggle-word'){state.task.showWord=!state.task.showWord;render();return;}
+  if(action==='check'){check();return;}
+  if(action==='choose-number'){chooseNumber(Number(v));return;}
+  if(action==='compare-answer'){compareAnswer(v);return;}
+  if(action==='focus-field'){state.task.focus=btn.dataset.field;render();return;}
+  if(action==='step'){
+    const f=btn.dataset.field,k=f==='d'?'ansD':'ansU',max=f==='d'?10:9;
+    state.task[k]=clamp(state.task[k]+Number(btn.dataset.delta),0,max);
+    render();return;
+  }
+  if(action==='key'){
+    const t=state.task,field=t.focus==='d'?'ansD':'ansU';
+    const n=v==='borrar'?null:Number(v);
+    if(field==='ansU'&&n===10){say('En unidades usamos los números del 0 al 9.','help');return;}
+    t[field]=n;
+    if(field==='ansD'&&n!==null)t.focus='u';
+    state.message=null;render();return;
+  }
+  if(action==='line-step'){
+    state.task.selected=clamp(state.task.selected+Number(btn.dataset.delta),0,maxValue());
+    state.message=null;render();return;
+  }
+  if(action==='bank-add'){
+    const t=state.task;if(t.total>=maxValue())return;
+    t.total+=10; state.message={text:`¡${t.total}! ${numberWords(t.total)}.`,type:'good'};
+    if(t.total>=maxValue()&&!t.won)award(`¡Fantástico! Has llegado hasta ${t.total} contando de diez en diez.`);
+    else {render();announce(state.message.text);}
+    return;
+  }
+  if(action==='bank-sub'){
+    state.task.total=clamp(state.task.total-10,0,maxValue());
+    state.message=null;render();return;
+  }
+});
+/* El deslizador permite tocar cualquier posición y afinar con +1 / −1. */
+document.addEventListener('input',event=>{
+  if(event.target.id==='lineRange'&&state.mode===7){
+    state.task.selected=Number(event.target.value);
+    const readout=document.getElementById('lineReadout');
+    if(readout)readout.textContent=state.task.selected;
+    state.message=null;
+  }
+});
+/* ===== Piezas arrastrables con Pointer Events (dedo, ratón o lápiz).
+   También se puede tocar simplemente una pieza de la paleta para añadirla. ===== */
+let drag=null,suppressPaletteClick=false;
+function cleanupDrag() {
+  document.querySelector('.drag-ghost')?.remove();
+  document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));
+  drag=null;
+}
+document.addEventListener('pointerdown',e=>{
+  const pal=e.target.closest('[data-palette]');
+  if(!pal||state.busy||![1,3].includes(state.mode))return;
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,kind:pal.dataset.palette,moved:false};
+  try{pal.setPointerCapture(e.pointerId);}catch(_e){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const distance=Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY);
+  if(distance>12)drag.moved=true;
+  if(!drag.moved)return;
+  let ghost=document.querySelector('.drag-ghost');
+  if(!ghost){
+    ghost=document.createElement('div');ghost.className='drag-ghost';
+    ghost.textContent=drag.kind==='ten'?'🟧 10':'🟦 1';document.body.append(ghost);
+  }
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+  document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');
+  if(drop&&drop.dataset.drop===drag.kind)drop.classList.add('drop-target');
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const wasMoved=drag.moved,kind=drag.kind;
+  let valid=false;
+  if(wasMoved){
+    const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');
+    valid=!!drop&&drop.dataset.drop===kind;
+  }
+  cleanupDrag();
+  if(wasMoved){
+    suppressPaletteClick=true;
+    setTimeout(()=>{suppressPaletteClick=false;},150);
+    if(valid)addBlock(kind);
+    else say('Suelta azul en UNIDADES o naranja en DECENAS.','help');
+  }
+});
+document.addEventListener('pointercancel',()=>cleanupDrag());
+document.addEventListener('click',e=>{
+  const pal=e.target.closest('[data-palette]');
+  if(!pal)return;
+  if(suppressPaletteClick){e.preventDefault();return;}
+  addBlock(pal.dataset.palette);
+});
+/* Pantalla inicial; no requiere ningún recurso de internet. */
+render();
+</script>
+</body>
+</html>
