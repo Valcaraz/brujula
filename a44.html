@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosco de Ratatouille - Pasapalabra Cocina</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts for Accessibility & Legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bistro: {
+                            50: '#fffdfa',
+                            100: '#fef7e8',
+                            200: '#fdebc6',
+                            300: '#fbd89a',
+                            400: '#f7bc63',
+                            500: '#f39c12',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#78350f',
+                            900: '#451a03',
+                            wine: '#722f37',
+                            wineLight: '#8c3b45',
+                            cream: '#fdfbf7',
+                            chefGreen: '#15803d'
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        quicksand: ['Quicksand', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', 'Quicksand', sans-serif;
+            background-color: #fdfbf7;
+            background-image: 
+                radial-gradient(#fdebc6 2px, transparent 2px), 
+                radial-gradient(#fdebc6 2px, #fdfbf7 2px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Active Letter Glow Pulse */
+        @keyframes activeLetterPulse {
+            0% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(114, 47, 55, 0.8); }
+            50% { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 14px rgba(114, 47, 55, 0); }
+            100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(114, 47, 55, 0); }
+        }
+
+        .letter-active {
+            animation: activeLetterPulse 1.5s infinite ease-in-out;
+            background: linear-gradient(135deg, #722f37, #8c3b45) !important;
+            border-color: #f59e0b !important;
+            color: #ffffff !important;
+            z-index: 30;
+        }
+
+        /* Rosco container positioning wrapper */
+        .rosco-circle-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 480px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 640px) {
+            .rosco-circle-wrapper {
+                max-width: 340px;
+                height: 340px;
+            }
+        }
+
+        /* Mic pulse effect when listening */
+        .mic-listening-pulse {
+            animation: micGlow 1.2s infinite ease-out;
+        }
+
+        @keyframes micGlow {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 22px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* Tactile choice buttons - min height 85px */
+        .touch-choice-btn {
+            min-height: 85px;
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .touch-choice-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Floating background Parisian icons */
+        .floating-icon {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+            animation: floatAnim 16s linear infinite;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(-10vh) rotate(0deg); }
+            100% { transform: translateY(105vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between p-2 sm:p-4 overflow-x-hidden">
+
+    <!-- Ambient floating kitchen icons -->
+    <div class="floating-icon text-5xl" style="left: 3%; animation-delay: 0s;">🐀</div>
+    <div class="floating-icon text-5xl" style="left: 25%; animation-delay: 6s;">🥖</div>
+    <div class="floating-icon text-5xl" style="left: 60%; animation-delay: 3s;">🧀</div>
+    <div class="floating-icon text-5xl" style="left: 85%; animation-delay: 9s;">👨‍🍳</div>
+
+    <!-- TOP NAVBAR -->
+    <header class="w-full max-w-6xl mx-auto bg-white/95 backdrop-blur shadow-lg rounded-2xl p-3 sm:p-4 border-2 border-bistro-300 z-10 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Branding / Title -->
+            <div class="flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl animate-bounce">🐀</span>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-bistro-wine leading-none flex items-center gap-2">
+                        Rosco de Ratatouille
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">Cocina & París</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-bistro-800 mt-0.5">Adaptado para Aula Específica</p>
+                </div>
+            </div>
+
+            <!-- Mode Selector & Controls -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Mode Switcher -->
+                <div class="bg-bistro-100 p-1 rounded-xl flex items-center gap-1 border border-bistro-300">
+                    <button id="mode-btn-mic" onclick="switchGameMode('mic')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1">
+                        🎤 Micrófono
+                    </button>
+                    <button id="mode-btn-touch" onclick="switchGameMode('touch')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1">
+                        👆 Táctil (3 Opciones)
+                    </button>
+                </div>
+
+                <!-- Settings Modal Button -->
+                <button onclick="openSettingsModal()" class="bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 p-2 rounded-xl text-lg shadow active:scale-95 transition" title="Ajustes de voz y sonido">
+                    ⚙️
+                </button>
+
+                <!-- Restart Button -->
+                <button onclick="restartGame()" class="bg-bistro-wine hover:bg-bistro-wineLight text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm shadow active:scale-95 transition flex items-center gap-1">
+                    🔄 Reiniciar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN GRID CONTAINER: 2 Columns on Landscape / Desktop, Stacked on Mobile -->
+    <main class="w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center z-10 my-1">
+        
+        <!-- LEFT COLUMN: Rosco Ring Container (Always fully visible, never overlapped) -->
+        <section class="lg:col-span-5 flex flex-col items-center justify-center w-full">
+            
+            <div class="rosco-circle-wrapper flex items-center justify-center">
+                
+                <!-- Circular Ring where letters A-Z are dynamically rendered -->
+                <div id="rosco-ring" class="absolute inset-0 w-full h-full"></div>
+
+                <!-- Center Circle inside Rosco: Stat Counter, Timer, Current Letter Badge ONLY -->
+                <div class="w-[58%] h-[58%] bg-white/95 backdrop-blur rounded-full border-4 border-bistro-wine shadow-2xl flex flex-col items-center justify-center text-center p-2 z-10 space-y-1 sm:space-y-1.5">
+                    
+                    <!-- Current Target Letter Indicator -->
+                    <div class="bg-bistro-100 border border-bistro-300 px-3 py-0.5 rounded-full flex items-center gap-1">
+                        <span class="text-xs font-bold text-bistro-800">LETRA:</span>
+                        <span id="center-current-letter" class="text-sm font-black text-bistro-wine">A</span>
+                    </div>
+
+                    <!-- Score Grid -->
+                    <div class="grid grid-cols-2 gap-1.5 w-full px-2">
+                        <!-- Correct Score -->
+                        <div class="bg-emerald-50 border border-emerald-400 rounded-xl py-1 px-1 flex flex-col items-center">
+                            <span class="text-[10px] sm:text-xs font-bold text-emerald-800">Aciertos</span>
+                            <span id="score-correct" class="text-sm sm:text-lg font-black text-emerald-700">0</span>
+                        </div>
+                        <!-- Errors Score -->
+                        <div class="bg-rose-50 border border-rose-400 rounded-xl py-1 px-1 flex flex-col items-center">
+                            <span class="text-[10px] sm:text-xs font-bold text-rose-800">Fallos</span>
+                            <span id="score-errors" class="text-sm sm:text-lg font-black text-rose-700">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Pending Badge -->
+                    <div class="bg-amber-50 border border-amber-300 rounded-xl px-2 py-0.5 flex items-center justify-center gap-1 w-full">
+                        <span class="text-[11px] font-bold text-amber-900">Pendientes:</span>
+                        <span id="score-pending" class="text-xs sm:text-sm font-black text-amber-900">27</span>
+                    </div>
+
+                    <!-- Game Timer -->
+                    <div class="text-xs font-bold text-slate-500 pt-0.5">
+                        ⏱️ <span id="timer-text">00:00</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Interactive Clue & Answer Controls Zone -->
+        <section class="lg:col-span-7 flex flex-col justify-center w-full">
+            
+            <div class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-bistro-300 flex flex-col justify-between space-y-4">
+                
+                <!-- Clue Header Banner -->
+                <div id="letter-banner" class="w-full bg-gradient-to-r from-bistro-wine to-red-800 text-white font-bold text-base sm:text-2xl py-2 px-4 rounded-2xl shadow-md flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span id="letter-prefix-text" class="text-amber-200">Empieza por</span>
+                        <span id="letter-big" class="text-2xl sm:text-4xl bg-white text-bistro-wine font-black rounded-xl px-3 py-0.5 shadow">A</span>
+                    </div>
+
+                    <!-- TTS Speech Speaker Button -->
+                    <button onclick="readCurrentDefinition()" class="bg-white/20 hover:bg-white/30 text-white font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm active:scale-95 transition" title="Repetir voz">
+                        <span>🔊 Escuchar</span>
+                    </button>
+                </div>
+
+                <!-- Clue Body: NEUTRAL Culinary Icon (Does NOT spoil the correct answer!) -->
+                <div class="flex flex-col sm:flex-row items-center gap-4 bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4">
+                    <div id="clue-emoji" class="text-6xl sm:text-7xl p-3 bg-white rounded-2xl shadow-inner border border-amber-200 cursor-pointer hover:scale-105 transition flex-shrink-0" onclick="readCurrentDefinition()" title="Pulsa para escuchar">
+                        👨‍🍳
+                    </div>
+                    <div class="flex-1 text-center sm:text-left">
+                        <p id="clue-text" class="text-lg sm:text-2xl font-bold text-slate-800 leading-snug">
+                            Cargando definición...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- MODE 1: MICROPHONE MODE CONTROLS -->
+                <div id="zone-mic-mode" class="flex flex-col items-center gap-3 w-full">
+                    
+                    <!-- Live Transcript / Microphone Status Box -->
+                    <div id="mic-status-box" class="text-sm sm:text-base font-bold text-slate-700 bg-slate-100 border-2 border-slate-200 px-4 py-2 rounded-2xl w-full text-center min-h-[48px] flex items-center justify-center">
+                        Pulsa el micrófono para responder hablando...
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                        <!-- Big Mic Trigger Button -->
+                        <button id="btn-mic-trigger" onclick="toggleMicrophone()" class="bg-red-600 hover:bg-red-700 text-white rounded-2xl py-3.5 px-4 font-black shadow-lg flex items-center justify-center gap-2 active:scale-95 transition text-lg sm:text-xl min-h-[70px]">
+                            <span id="mic-icon" class="text-3xl">🎤</span>
+                            <span id="mic-btn-label">HABLAR</span>
+                        </button>
+
+                        <!-- Pasapalabra Button -->
+                        <button onclick="handlePasapalabra()" class="bg-bistro-500 hover:bg-bistro-600 text-white rounded-2xl py-3.5 px-4 font-black shadow-lg active:scale-95 transition text-lg sm:text-xl flex items-center justify-center gap-2 min-h-[70px]">
+                            <span>PASAPALABRA</span>
+                            <span class="text-2xl">⏭️</span>
+                        </button>
+                    </div>
+
+                    <!-- Keyboard Fallback Toggle -->
+                    <button onclick="toggleManualInput()" class="text-xs sm:text-sm text-bistro-wine underline font-bold mt-1 hover:text-bistro-900">
+                        ¿No se escucha el micro? Abrir teclado ⌨️
+                    </button>
+
+                    <div id="manual-input-box" class="hidden w-full flex gap-2">
+                        <input type="text" id="manual-text-input" placeholder="Escribe la palabra..." class="flex-1 border-2 border-bistro-400 rounded-xl px-3 py-2 text-base font-bold outline-none focus:border-bistro-600">
+                        <button onclick="submitManualInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-base">Comprobar</button>
+                    </div>
+                </div>
+
+                <!-- MODE 2: TACTILE MODE (3 LARGE 85PX CHOICE CARDS WITH INDIVIDUAL PICTOGRAM EMOJIS) -->
+                <div id="zone-touch-mode" class="hidden flex-col items-center gap-3 w-full">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
+                        <!-- Choice 1 -->
+                        <button id="touch-option-0" onclick="selectTouchOption(0)" class="touch-choice-btn bg-amber-50 hover:bg-amber-100 border-3 border-amber-400 rounded-2xl p-2 flex flex-row sm:flex-col items-center justify-center gap-2 shadow-md">
+                            <span id="touch-emoji-0" class="text-3xl sm:text-4xl">🧐</span>
+                            <span id="touch-text-0" class="text-base sm:text-lg font-black text-bistro-900 text-center">Opción 1</span>
+                        </button>
+
+                        <!-- Choice 2 -->
+                        <button id="touch-option-1" onclick="selectTouchOption(1)" class="touch-choice-btn bg-amber-50 hover:bg-amber-100 border-3 border-amber-400 rounded-2xl p-2 flex flex-row sm:flex-col items-center justify-center gap-2 shadow-md">
+                            <span id="touch-emoji-1" class="text-3xl sm:text-4xl">🥖</span>
+                            <span id="touch-text-1" class="text-base sm:text-lg font-black text-bistro-900 text-center">Opción 2</span>
+                        </button>
+
+                        <!-- Choice 3 -->
+                        <button id="touch-option-2" onclick="selectTouchOption(2)" class="touch-choice-btn bg-amber-50 hover:bg-amber-100 border-3 border-amber-400 rounded-2xl p-2 flex flex-row sm:flex-col items-center justify-center gap-2 shadow-md">
+                            <span id="touch-emoji-2" class="text-3xl sm:text-4xl">🧀</span>
+                            <span id="touch-text-2" class="text-base sm:text-lg font-black text-bistro-900 text-center">Opción 3</span>
+                        </button>
+                    </div>
+
+                    <!-- Touch Mode Pasapalabra Button -->
+                    <button onclick="handlePasapalabra()" class="w-full bg-bistro-500 hover:bg-bistro-600 text-white rounded-2xl py-3 font-black shadow-lg active:scale-95 transition text-base sm:text-lg flex items-center justify-center gap-2 mt-1">
+                        <span>PASAPALABRA</span>
+                        <span class="text-xl">⏭️</span>
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto text-center text-xs font-bold text-bistro-800 py-2 z-10">
+        Pasapalabra de Ratatouille • Vocabulario de Cocina para Educación Especial y Pizarra Digital
+    </footer>
+
+    <!-- MODAL: INITIAL MIC PERMISSION SETUP -->
+    <div id="modal-start-mic" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-bistro-wine text-center text-slate-800 relative">
+            <div class="text-6xl mb-3 animate-bounce">👨‍🍳</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-bistro-wine mb-2">¡Bienvenidos a la Cocina!</h2>
+            <p class="text-sm sm:text-base font-bold text-slate-600 mb-6 leading-relaxed">
+                Para responder hablando sin que la pizarra digital o el navegador te pida permiso en cada letra, pulsa el botón rojo para **activar el micrófono una sola vez**.
+            </p>
+
+            <div class="space-y-3">
+                <button onclick="requestMicrophonePermission()" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-4 rounded-2xl text-lg sm:text-xl shadow-xl flex items-center justify-center gap-3 active:scale-95 transition">
+                    <span class="text-3xl">🎤</span>
+                    <span>Activar Micrófono e Iniciar</span>
+                </button>
+
+                <button onclick="startWithTouchMode()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-3.5 rounded-2xl text-base sm:text-lg shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                    <span>👆 Preferir Modo Táctil (Sin Micrófono)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTINGS -->
+    <div id="modal-settings" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-bistro-wine relative text-slate-800">
+            <h2 class="text-2xl font-black text-bistro-wine mb-4 flex items-center gap-2">
+                <span>⚙️</span> Ajustes de Accesibilidad
+            </h2>
+
+            <div class="space-y-4">
+                <!-- Auto TTS Toggle -->
+                <div class="flex items-center justify-between border-b pb-3">
+                    <div>
+                        <p class="font-bold text-base">Lectura Automática (TTS)</p>
+                        <p class="text-xs text-slate-500">Leer pista al pasar a cada letra</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="setting-autoread" class="sr-only peer" checked onchange="saveSettings()">
+                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                </div>
+
+                <!-- Sound Effects Toggle -->
+                <div class="flex items-center justify-between border-b pb-3">
+                    <div>
+                        <p class="font-bold text-base">Efectos de Sonido</p>
+                        <p class="text-xs text-slate-500">Sonido de acierto, fallo y pasapalabra</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="setting-sound" class="sr-only peer" checked onchange="saveSettings()">
+                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                </div>
+
+                <!-- TTS Speed Slider -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-sm font-bold">
+                        <span>Velocidad de Lectura:</span>
+                        <span id="tts-speed-val">0.85x</span>
+                    </div>
+                    <input type="range" id="setting-tts-speed" min="0.5" max="1.1" step="0.05" value="0.85" oninput="updateTtsSpeedLabel()" class="w-full accent-bistro-wine">
+                </div>
+            </div>
+
+            <button onclick="closeSettingsModal()" class="w-full mt-6 bg-bistro-wine hover:bg-bistro-wineLight text-white font-bold py-3 rounded-2xl text-center shadow active:scale-95 transition text-base">
+                ¡Guardar y Cerrar!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: RESULTS / VICTORY -->
+    <div id="modal-results" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-bistro-wine relative text-center text-slate-800 z-10 max-h-[90vh] overflow-y-auto">
+            
+            <div class="text-6xl mb-2 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-black text-bistro-wine mb-1">¡Rosco Completado!</h2>
+            <p class="text-slate-600 font-bold mb-3">¡Eres un auténtico Chef como Remy!</p>
+
+            <div id="results-stars" class="text-5xl mb-4">⭐⭐⭐</div>
+
+            <div class="grid grid-cols-3 gap-3 my-4">
+                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-2.5">
+                    <p class="text-[10px] sm:text-xs text-emerald-700 font-bold uppercase">Aciertos</p>
+                    <p id="res-correct" class="text-2xl sm:text-3xl font-black text-emerald-600">0</p>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-2.5">
+                    <p class="text-[10px] sm:text-xs text-rose-700 font-bold uppercase">Fallos</p>
+                    <p id="res-errors" class="text-2xl sm:text-3xl font-black text-rose-600">0</p>
+                </div>
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-2.5">
+                    <p class="text-[10px] sm:text-xs text-blue-700 font-bold uppercase">Acierto %</p>
+                    <p id="res-percent" class="text-2xl sm:text-3xl font-black text-blue-600">0%</p>
+                </div>
+            </div>
+
+            <div class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-3 my-4 max-h-40 overflow-y-auto space-y-1 text-xs sm:text-sm">
+                <p class="font-bold text-slate-700 border-b pb-1 mb-2">Palabras de cocina repasadas:</p>
+                <div id="results-words-list" class="space-y-1"></div>
+            </div>
+
+            <button onclick="restartGame()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-lg active:scale-95 transition text-lg mt-2">
+                🔄 Jugar Otra Vez
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        /**
+         * FULL RATATOUILLE & KITCHEN VOCABULARY DATASET (A-Z INCLUDING Ñ)
+         * Each item contains word, aliases, emoji (for tactile option), definition, and 2 distractors with their own emojis.
+         */
+        const ROSCO_DATA = [
+            {
+                letter: 'A',
+                prefix: 'Empieza por A',
+                word: 'Anton Ego',
+                aliases: ['anton ego', 'ego', 'anton'],
+                emoji: '🧐',
+                definition: 'Famoso y exigente crítico gastronómico de la película Ratatouille.',
+                distractors: [
+                    { word: 'Linguini', emoji: '👦' },
+                    { word: 'Gusteau', emoji: '👨‍🍳' }
+                ]
+            },
+            {
+                letter: 'B',
+                prefix: 'Empieza por B',
+                word: 'Baguette',
+                aliases: ['baguette', 'pan baguette', 'pan'],
+                emoji: '🥖',
+                definition: 'Pan largo y crujiente muy típico de las panaderías de Francia.',
+                distractors: [
+                    { word: 'Croissant', emoji: '🥐' },
+                    { word: 'Bizcocho', emoji: '🍰' }
+                ]
+            },
+            {
+                letter: 'C',
+                prefix: 'Empieza por C',
+                word: 'Chef',
+                aliases: ['chef', 'cocinero', 'jefe de cocina'],
+                emoji: '👨‍🍳',
+                definition: 'Es el jefe o la jefa que manda y dirige la cocina en un restaurante.',
+                distractors: [
+                    { word: 'Camarero', emoji: '🤵' },
+                    { word: 'Pinche', emoji: '🧑‍🍳' }
+                ]
+            },
+            {
+                letter: 'D',
+                prefix: 'Empieza por D',
+                word: 'Delicia',
+                aliases: ['delicia', 'delicioso', 'rico'],
+                emoji: '😋',
+                definition: 'Plato de comida que está extraordinariamente rico y sabroso.',
+                distractors: [
+                    { word: 'Desastre', emoji: '💥' },
+                    { word: 'Dulce', emoji: '🍬' }
+                ]
+            },
+            {
+                letter: 'E',
+                prefix: 'Empieza por E',
+                word: 'Especias',
+                aliases: ['especias', 'especia', 'hierbas'],
+                emoji: '🌿',
+                definition: 'Hierbas y condimentos que le dan un sabor delicioso a las comidas.',
+                distractors: [
+                    { word: 'Ensalada', emoji: '🥗' },
+                    { word: 'Espinacas', emoji: '🥬' }
+                ]
+            },
+            {
+                letter: 'F',
+                prefix: 'Empieza por F',
+                word: 'Fuego',
+                aliases: ['fuego', 'fogón', 'llama'],
+                emoji: '🔥',
+                definition: 'Se enciende en la cocina para calentar y guisar los alimentos.',
+                distractors: [
+                    { word: 'Fregadero', emoji: '🚰' },
+                    { word: 'Frigorífico', emoji: '🧊' }
+                ]
+            },
+            {
+                letter: 'G',
+                prefix: 'Empieza por G',
+                word: 'Gusteau',
+                aliases: ['gusteau', 'chef gusteau', 'auguste gusteau'],
+                emoji: '👨‍🍳',
+                definition: 'Famoso chef francés de la película que decía: "Cualquiera puede cocinar".',
+                distractors: [
+                    { word: 'Gaston', emoji: '🧔' },
+                    { word: 'Gérard', emoji: '🧑' }
+                ]
+            },
+            {
+                letter: 'H',
+                prefix: 'Empieza por H',
+                word: 'Hielo',
+                aliases: ['hielo', 'cubito'],
+                emoji: '🧊',
+                definition: 'Agua congelada muy fría que sirve para enfriar las bebidas.',
+                distractors: [
+                    { word: 'Huevo', emoji: '🥚' },
+                    { word: 'Harina', emoji: '🌾' }
+                ]
+            },
+            {
+                letter: 'I',
+                prefix: 'Empieza por I',
+                word: 'Ingrediente',
+                aliases: ['ingrediente', 'ingredientes'],
+                emoji: '🥕',
+                definition: 'Cada uno de los alimentos necesarios para preparar una receta.',
+                distractors: [
+                    { word: 'Insecto', emoji: '🦗' },
+                    { word: 'Imán', emoji: '🧲' }
+                ]
+            },
+            {
+                letter: 'J',
+                prefix: 'Empieza por J',
+                word: 'Jamón',
+                aliases: ['jamon', 'jamón'],
+                emoji: '🍖',
+                definition: 'Alimento sabroso que la ratita Remy combina con queso en el tejado.',
+                distractors: [
+                    { word: 'Jarra', emoji: '🏺' },
+                    { word: 'Juego', emoji: '🎮' }
+                ]
+            },
+            {
+                letter: 'K',
+                prefix: 'Empieza por K',
+                word: 'Kilo',
+                aliases: ['kilo', 'kilogramo'],
+                emoji: '⚖️',
+                definition: 'Medida que usamos en la cocina para pesar la harina o la fruta.',
+                distractors: [
+                    { word: 'Kiwi', emoji: '🥝' },
+                    { word: 'Ketchup', emoji: '🥫' }
+                ]
+            },
+            {
+                letter: 'L',
+                prefix: 'Empieza por L',
+                word: 'Linguini',
+                aliases: ['linguini', 'alfredo linguini'],
+                emoji: '👦',
+                definition: 'El joven y simpático cocinero que se hace gran amigo de la ratita Remy.',
+                distractors: [
+                    { word: 'Lumière', emoji: '🕯️' },
+                    { word: 'Luigi', emoji: '👨' }
+                ]
+            },
+            {
+                letter: 'M',
+                prefix: 'Contiene la M',
+                word: 'Menú',
+                aliases: ['menu', 'menú', 'carta'],
+                emoji: '📜',
+                definition: 'Lista con todos los platos y postres que se pueden pedir en el restaurante.',
+                distractors: [
+                    { word: 'Mantequilla', emoji: '🧈' },
+                    { word: 'Manzana', emoji: '🍎' }
+                ]
+            },
+            {
+                letter: 'N',
+                prefix: 'Empieza por N',
+                word: 'Nata',
+                aliases: ['nata', 'crema de leche'],
+                emoji: '🥛',
+                definition: 'Crema suave de leche que se utiliza para hacer salsas y tartas.',
+                distractors: [
+                    { word: 'Naranja', emoji: '🍊' },
+                    { word: 'Nuez', emoji: '🥜' }
+                ]
+            },
+            {
+                letter: 'Ñ',
+                prefix: 'Contiene la Ñ',
+                word: 'España',
+                aliases: ['españa', 'espana'],
+                emoji: '🇪🇸',
+                definition: 'País vecino de Francia donde nos encanta comer verduras y ratatouille.',
+                distractors: [
+                    { word: 'Champiñón', emoji: '🍄' },
+                    { word: 'Montaña', emoji: '⛰️' }
+                ]
+            },
+            {
+                letter: 'O',
+                prefix: 'Empieza por O',
+                word: 'Olla',
+                aliases: ['olla', 'cazuela', 'puchero'],
+                emoji: '🍲',
+                definition: 'Recipiente hondo con asas que usamos para cocinar sopas y guisos.',
+                distractors: [
+                    { word: 'Horno', emoji: '🧱' },
+                    { word: 'Orejera', emoji: '🎧' }
+                ]
+            },
+            {
+                letter: 'P',
+                prefix: 'Empieza por P',
+                word: 'París',
+                aliases: ['paris', 'parís'],
+                emoji: '🗼',
+                definition: 'Hermosa ciudad de Francia donde transcurre la aventura de la ratita Remy.',
+                distractors: [
+                    { word: 'Poblado', emoji: '🏡' },
+                    { word: 'Pirineos', emoji: '🏔️' }
+                ]
+            },
+            {
+                letter: 'Q',
+                prefix: 'Empieza por Q',
+                word: 'Queso',
+                aliases: ['queso', 'quesito'],
+                emoji: '🧀',
+                definition: 'El alimento favorito de la ratita Remy, muy sabroso y amarillo.',
+                distractors: [
+                    { word: 'Quiche', emoji: '🥧' },
+                    { word: 'Quinoa', emoji: '🌾' }
+                ]
+            },
+            {
+                letter: 'R',
+                prefix: 'Empieza por R',
+                word: 'Remy',
+                aliases: ['remy', 'remi', 'la ratita remy'],
+                emoji: '🐀',
+                definition: 'La ratita inteligente y con gran olfato que sueña con ser chef.',
+                distractors: [
+                    { word: 'Ratatouille', emoji: '🍆' },
+                    { word: 'Roquefort', emoji: '🧀' }
+                ]
+            },
+            {
+                letter: 'S',
+                prefix: 'Empieza por S',
+                word: 'Sopa',
+                aliases: ['sopa', 'caldo'],
+                emoji: '🥣',
+                definition: 'El primer plato delicioso que Remy arregla echándole especias en secreto.',
+                distractors: [
+                    { word: 'Sartén', emoji: '🍳' },
+                    { word: 'Salsa', emoji: '🫗' }
+                ]
+            },
+            {
+                letter: 'T',
+                prefix: 'Empieza por T',
+                word: 'Tapa',
+                aliases: ['tapa', 'tapadera'],
+                emoji: '🥘',
+                definition: 'Sirve para cubrir las ollas y sartenes mientras se guisa.',
+                distractors: [
+                    { word: 'Tenedor', emoji: '🍴' },
+                    { word: 'Tarta', emoji: '🎂' }
+                ]
+            },
+            {
+                letter: 'U',
+                prefix: 'Empieza por U',
+                word: 'Uvas',
+                aliases: ['uva', 'uvas'],
+                emoji: '🍇',
+                definition: 'Fruta dulce en ramillete que combina perfectamente con el queso.',
+                distractors: [
+                    { word: 'Utensilio', emoji: '🥄' },
+                    { word: 'Uña', emoji: '💅' }
+                ]
+            },
+            {
+                letter: 'V',
+                prefix: 'Empieza por V',
+                word: 'Verduras',
+                aliases: ['verduras', 'verdura', 'hortalizas'],
+                emoji: '🍆',
+                definition: 'Ingredientes saludables principales con los que se prepara el plato Ratatouille.',
+                distractors: [
+                    { word: 'Vinagre', emoji: '🍾' },
+                    { word: 'Vaso', emoji: '🥛' }
+                ]
+            },
+            {
+                letter: 'W',
+                prefix: 'Empieza por W',
+                word: 'Wok',
+                aliases: ['wok', 'woc'],
+                emoji: '🍳',
+                definition: 'Sartén honda de origen asiático muy útil para saltear verduras rápidamente.',
+                distractors: [
+                    { word: 'Waterpolo', emoji: '🤽' },
+                    { word: 'Waffle', emoji: '🧇' }
+                ]
+            },
+            {
+                letter: 'X',
+                prefix: 'Contiene la X',
+                word: 'Exquisito',
+                aliases: ['exquisito', 'exquisita'],
+                emoji: '⭐',
+                definition: 'Palabra que se dice cuando un plato de comida está extraordinariamente rico.',
+                distractors: [
+                    { word: 'Éxito', emoji: '🏆' },
+                    { word: 'Experto', emoji: '🎓' }
+                ]
+            },
+            {
+                letter: 'Y',
+                prefix: 'Empieza por Y',
+                word: 'Yogur',
+                aliases: ['yogur', 'yogurt'],
+                emoji: '🍦',
+                definition: 'Alimento lácteo, suave y cremoso que se come fresco con cuchara.',
+                distractors: [
+                    { word: 'Yema', emoji: '🥚' },
+                    { word: 'Yuca', emoji: '🥔' }
+                ]
+            },
+            {
+                letter: 'Z',
+                prefix: 'Empieza por Z',
+                word: 'Zanahoria',
+                aliases: ['zanahoria', 'zanahorias'],
+                emoji: '🥕',
+                definition: 'Hortaliza de color naranja muy crujiente y dulce llena de vitaminas.',
+                distractors: [
+                    { word: 'Zumo', emoji: '🧃' },
+                    { word: 'Zapallo', emoji: '🎃' }
+                ]
+            }
+        ];
+
+        // Neutral decorative icons for question box so they don't reveal the answer!
+        const NEUTRAL_QUESTION_ICONS = ['👨‍‍🍳', '🍳', '🍽️', '📜', '🥣', '🥘', '🥄'];
+
+        // GAME STATE
+        let gameMode = 'mic'; // 'mic' or 'touch'
+        let currentIndex = 0;
+        let letterStates = []; // 'pending', 'correct', 'error', 'pasapalabra'
+        let timerSeconds = 0;
+        let timerInterval = null;
+        
+        // Microphone Audio & Speech Recognition globals
+        let micStream = null;
+        let hasMicPermission = false;
+        let isListening = false;
+        let speechRecognition = null;
+
+        // ACCESSIBILITY SETTINGS
+        let settings = {
+            autoRead: true,
+            soundEnabled: true,
+            ttsSpeed: 0.85
+        };
+
+        /**
+         * SINGLE-PERMIT MICROPHONE INITIALIZATION
+         * Prompts navigator.mediaDevices.getUserMedia ONCE when user clicks start.
+         * Keeps audio stream granted so SpeechRecognition works without repeated dialog prompts.
+         */
+        async function requestMicrophonePermission() {
+            try {
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                hasMicPermission = true;
+                initSpeechRecognition();
+                closeStartModal();
+                switchGameMode('mic');
+                document.getElementById('mic-status-box').innerText = "¡Micrófono activo! Pulsa HABLAR para responder.";
+            } catch (err) {
+                console.warn("Microphone permission denied or unsupported:", err);
+                alert("No se detectó micrófono o no se dio permiso. Se activará el Modo Táctil (3 Opciones).");
+                startWithTouchMode();
+            }
+        }
+
+        function startWithTouchMode() {
+            closeStartModal();
+            switchGameMode('touch');
+        }
+
+        function closeStartModal() {
+            document.getElementById('modal-start-mic').classList.add('hidden');
+            if (!timerInterval) {
+                startTimer();
+            }
+            renderCurrentCard();
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                document.getElementById('mic-status-box').innerText = "Voz no soportada en este navegador. Usa Modo Táctil.";
+                return;
+            }
+
+            speechRecognition = new SpeechRecognition();
+            speechRecognition.continuous = false;
+            speechRecognition.interimResults = true;
+            speechRecognition.lang = 'es-ES';
+
+            speechRecognition.onstart = function() {
+                isListening = true;
+                updateMicUI();
+                document.getElementById('mic-status-box').innerText = "👂 Escuchando... Di la respuesta...";
+            };
+
+            speechRecognition.onresult = function(event) {
+                let interim = '';
+                let final = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        final += event.results[i][0].transcript;
+                    } else {
+                        interim += event.results[i][0].transcript;
+                    }
+                }
+
+                const currentText = final || interim;
+                document.getElementById('mic-status-box').innerText = `Has dicho: "${currentText}"`;
+
+                if (final) {
+                    processSpokenAnswer(final);
+                }
+            };
+
+            speechRecognition.onerror = function(e) {
+                isListening = false;
+                updateMicUI();
+                if (e.error === 'no-speech') {
+                    document.getElementById('mic-status-box').innerText = "No se escuchó voz. ¡Inténtalo de nuevo!";
+                } else {
+                    document.getElementById('mic-status-box').innerText = "Presiona HABLAR para intentar otra vez.";
+                }
+            };
+
+            speechRecognition.onend = function() {
+                isListening = false;
+                updateMicUI();
+            };
+        }
+
+        function toggleMicrophone() {
+            if (!speechRecognition) {
+                if (!hasMicPermission) {
+                    requestMicrophonePermission();
+                    return;
+                }
+                alert("Navegador no compatible con voz. Usa Modo Táctil.");
+                return;
+            }
+
+            if (isListening) {
+                speechRecognition.stop();
+            } else {
+                try {
+                    speechRecognition.start();
+                } catch(e) {
+                    speechRecognition.stop();
+                }
+            }
+        }
+
+        function updateMicUI() {
+            const btn = document.getElementById('btn-mic-trigger');
+            const icon = document.getElementById('mic-icon');
+            const label = document.getElementById('mic-btn-label');
+
+            if (isListening) {
+                btn.classList.add('mic-listening-pulse', 'bg-rose-700');
+                btn.classList.remove('bg-red-600');
+                icon.innerText = "🔴";
+                label.innerText = "ESCUCHANDO...";
+            } else {
+                btn.classList.remove('mic-listening-pulse', 'bg-rose-700');
+                btn.classList.add('bg-red-600');
+                icon.innerText = "🎤";
+                label.innerText = "HABLAR";
+            }
+        }
+
+        // TEXT TO SPEECH (VOICE READOUT)
+        function readCurrentDefinition() {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const item = ROSCO_DATA[currentIndex];
+            const textToSpeak = `${item.prefix}. ${item.definition}`;
+
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'es-ES';
+            utterance.rate = parseFloat(settings.ttsSpeed);
+
+            const voices = window.speechSynthesis.getVoices();
+            const esVoice = voices.find(v => v.lang.includes('es') && (v.name.includes('Monica') || v.name.includes('Helena') || v.name.includes('Pablo') || v.name.includes('Google')));
+            if (esVoice) utterance.voice = esVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // WEB AUDIO API SOUND EFFECTS
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!settings.soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                if (type === 'correct') {
+                    // Chef success chime (Arpeggio)
+                    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.value = f;
+                        gain.gain.setValueAtTime(0, now + i * 0.07);
+                        gain.gain.linearRampToValueAtTime(0.2, now + i * 0.07 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.07);
+                        osc.stop(now + i * 0.07 + 0.3);
+                    });
+                } else if (type === 'error') {
+                    // Soft error sound
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'pasapalabra') {
+                    // Pasapalabra slide chime
+                    [440, 659.25].forEach((f, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = f;
+                        gain.gain.setValueAtTime(0.15, now + i * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.09);
+                        osc.stop(now + i * 0.09 + 0.4);
+                    });
+                }
+            } catch(e) { console.warn("Audio Context error", e); }
+        }
+
+        window.onload = function() {
+            initRoscoRing();
+            restartGame();
+        };
+
+        function initRoscoRing() {
+            const container = document.getElementById('rosco-ring');
+            container.innerHTML = '';
+
+            const total = ROSCO_DATA.length;
+            const radiusPercent = 42;
+
+            ROSCO_DATA.forEach((item, idx) => {
+                const angle = (idx / total) * 2 * Math.PI - (Math.PI / 2);
+                const x = 50 + radiusPercent * Math.cos(angle);
+                const y = 50 + radiusPercent * Math.sin(angle);
+
+                const btn = document.createElement('div');
+                btn.id = `rosco-letter-${idx}`;
+                btn.className = `absolute w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-base border-2 shadow-md transition-all duration-300 cursor-pointer bg-slate-100 border-slate-300 text-slate-700 hover:scale-110`;
+                btn.style.left = `${x}%`;
+                btn.style.top = `${y}%`;
+                btn.style.transform = 'translate(-50%, -50%)';
+                btn.innerText = item.letter;
+                btn.onclick = () => onLetterClick(idx);
+
+                container.appendChild(btn);
+            });
+        }
+
+        function updateRoscoRingUI() {
+            ROSCO_DATA.forEach((item, idx) => {
+                const btn = document.getElementById(`rosco-letter-${idx}`);
+                if (!btn) return;
+
+                const state = letterStates[idx];
+                btn.className = `absolute w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-base border-2 shadow-md transition-all duration-300 cursor-pointer text-white transform -translate-x-1/2 -translate-y-1/2`;
+
+                if (idx === currentIndex) {
+                    btn.classList.add('letter-active');
+                    btn.innerText = item.letter;
+                } else if (state === 'correct') {
+                    btn.classList.add('bg-emerald-600', 'border-emerald-700', 'text-white');
+                    btn.innerText = '✓';
+                } else if (state === 'error') {
+                    btn.classList.add('bg-rose-600', 'border-rose-700', 'text-white');
+                    btn.innerText = '✕';
+                } else if (state === 'pasapalabra') {
+                    btn.classList.add('bg-amber-400', 'border-amber-500', 'text-bistro-900');
+                    btn.innerText = item.letter;
+                } else {
+                    btn.classList.add('bg-slate-100', 'border-slate-300', 'text-slate-700', 'hover:bg-slate-200');
+                    btn.innerText = item.letter;
+                }
+            });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerSeconds = 0;
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                const secs = (timerSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer-text').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function restartGame() {
+            currentIndex = 0;
+            letterStates = new Array(ROSCO_DATA.length).fill('pending');
+            
+            document.getElementById('modal-results').classList.add('hidden');
+            if (!document.getElementById('modal-start-mic').classList.contains('hidden')) {
+                // Keep modal open
+            } else {
+                startTimer();
+                renderCurrentCard();
+            }
+            updateScoresUI();
+        }
+
+        function renderCurrentCard() {
+            const item = ROSCO_DATA[currentIndex];
+
+            document.getElementById('center-current-letter').innerText = item.letter;
+            document.getElementById('letter-prefix-text').innerText = item.prefix;
+            document.getElementById('letter-big').innerText = item.letter;
+            
+            // NEUTRAL CLUE EMOJI: Use a generic chef/kitchen emoji so it DOES NOT reveal the answer!
+            const neutralIcon = NEUTRAL_QUESTION_ICONS[currentIndex % NEUTRAL_QUESTION_ICONS.length];
+            document.getElementById('clue-emoji').innerText = neutralIcon;
+            
+            document.getElementById('clue-text').innerText = item.definition;
+
+            if (gameMode === 'mic') {
+                document.getElementById('zone-mic-mode').classList.remove('hidden');
+                document.getElementById('zone-touch-mode').classList.add('hidden');
+                document.getElementById('manual-text-input').value = '';
+                document.getElementById('manual-input-box').classList.add('hidden');
+            } else {
+                document.getElementById('zone-mic-mode').classList.add('hidden');
+                document.getElementById('zone-touch-mode').classList.remove('hidden');
+                setupTouchOptions(item);
+            }
+
+            updateRoscoRingUI();
+            updateScoresUI();
+
+            if (settings.autoRead && document.getElementById('modal-start-mic').classList.contains('hidden')) {
+                setTimeout(() => readCurrentDefinition(), 250);
+            }
+        }
+
+        function setupTouchOptions(item) {
+            // Each option carries its OWN pictogram emoji!
+            const choices = [
+                { word: item.word, emoji: item.emoji, isCorrect: true },
+                { word: item.distractors[0].word, emoji: item.distractors[0].emoji, isCorrect: false },
+                { word: item.distractors[1].word, emoji: item.distractors[1].emoji, isCorrect: false }
+            ];
+
+            // Shuffle choice options
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach((opt, idx) => {
+                document.getElementById(`touch-emoji-${idx}`).innerText = opt.emoji;
+                document.getElementById(`touch-text-${idx}`).innerText = opt.word;
+                document.getElementById(`touch-option-${idx}`).dataset.isCorrect = opt.isCorrect;
+            });
+        }
+
+        function selectTouchOption(idx) {
+            const isCorrect = document.getElementById(`touch-option-${idx}`).dataset.isCorrect === 'true';
+            if (isCorrect) {
+                handleAnswerSuccess();
+            } else {
+                handleAnswerError();
+            }
+        }
+
+        function processSpokenAnswer(spokenRaw) {
+            const item = ROSCO_DATA[currentIndex];
+            const normSpoken = normalizeString(spokenRaw);
+
+            let isMatched = false;
+            for (let alias of item.aliases) {
+                const normAlias = normalizeString(alias);
+                if (normSpoken.includes(normAlias) || normAlias.includes(normSpoken) || isFuzzyMatch(normSpoken, normAlias)) {
+                    isMatched = true;
+                    break;
+                }
+            }
+
+            if (isMatched) {
+                handleAnswerSuccess();
+            } else {
+                handleAnswerError();
+            }
+        }
+
+        function normalizeString(str) {
+            return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        }
+
+        function isFuzzyMatch(spoken, target) {
+            if (Math.abs(spoken.length - target.length) > 3) return false;
+            let matches = 0;
+            for (let i = 0; i < Math.min(spoken.length, target.length); i++) {
+                if (spoken[i] === target[i]) matches++;
+            }
+            return (matches / target.length) >= 0.65;
+        }
+
+        function toggleManualInput() {
+            document.getElementById('manual-input-box').classList.toggle('hidden');
+        }
+
+        function submitManualInput() {
+            const val = document.getElementById('manual-text-input').value;
+            if (val.trim()) processSpokenAnswer(val);
+        }
+
+        function handleAnswerSuccess() {
+            playSound('correct');
+            letterStates[currentIndex] = 'correct';
+            advanceTurn();
+        }
+
+        function handleAnswerError() {
+            playSound('error');
+            letterStates[currentIndex] = 'error';
+            advanceTurn();
+        }
+
+        function handlePasapalabra() {
+            playSound('pasapalabra');
+            if (letterStates[currentIndex] === 'pending') {
+                letterStates[currentIndex] = 'pasapalabra';
+            }
+            advanceTurn();
+        }
+
+        function advanceTurn() {
+            if (isListening && speechRecognition) speechRecognition.stop();
+
+            const hasRemaining = letterStates.some(s => s === 'pending' || s === 'pasapalabra');
+            if (!hasRemaining) {
+                finishGame();
+                return;
+            }
+
+            let nextIdx = (currentIndex + 1) % ROSCO_DATA.length;
+            while (letterStates[nextIdx] !== 'pending' && letterStates[nextIdx] !== 'pasapalabra') {
+                nextIdx = (nextIdx + 1) % ROSCO_DATA.length;
+            }
+
+            currentIndex = nextIdx;
+            renderCurrentCard();
+        }
+
+        function onLetterClick(idx) {
+            if (letterStates[idx] === 'pending' || letterStates[idx] === 'pasapalabra') {
+                currentIndex = idx;
+                renderCurrentCard();
+            }
+        }
+
+        function switchGameMode(mode) {
+            gameMode = mode;
+            const btnMic = document.getElementById('mode-btn-mic');
+            const btnTouch = document.getElementById('mode-btn-touch');
+
+            if (mode === 'mic') {
+                btnMic.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 bg-bistro-wine text-white shadow";
+                btnTouch.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 text-bistro-900 hover:bg-bistro-200/50";
+            } else {
+                btnTouch.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 bg-bistro-wine text-white shadow";
+                btnMic.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 text-bistro-900 hover:bg-bistro-200/50";
+            }
+
+            renderCurrentCard();
+        }
+
+        function updateScoresUI() {
+            const correctCount = letterStates.filter(s => s === 'correct').length;
+            const errorCount = letterStates.filter(s => s === 'error').length;
+            const pendingCount = letterStates.filter(s => s === 'pending' || s === 'pasapalabra').length;
+
+            document.getElementById('score-correct').innerText = correctCount;
+            document.getElementById('score-errors').innerText = errorCount;
+            document.getElementById('score-pending').innerText = pendingCount;
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+
+            const correctCount = letterStates.filter(s => s === 'correct').length;
+            const errorCount = letterStates.filter(s => s === 'error').length;
+            const total = ROSCO_DATA.length;
+            const percent = Math.round((correctCount / total) * 100);
+
+            document.getElementById('res-correct').innerText = correctCount;
+            document.getElementById('res-errors').innerText = errorCount;
+            document.getElementById('res-percent').innerText = `${percent}%`;
+
+            let stars = "⭐⭐⭐";
+            if (percent < 50) stars = "⭐";
+            else if (percent < 85) stars = "⭐⭐";
+            document.getElementById('results-stars').innerText = stars;
+
+            const listContainer = document.getElementById('results-words-list');
+            listContainer.innerHTML = '';
+            ROSCO_DATA.forEach((item, idx) => {
+                const icon = letterStates[idx] === 'correct' ? '✅' : '❌';
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between py-1 border-b border-slate-200";
+                div.innerHTML = `
+                    <span><strong>${item.letter}:</strong> ${item.word} ${item.emoji}</span>
+                    <span>${icon}</span>
+                `;
+                listContainer.appendChild(div);
+            });
+
+            document.getElementById('modal-results').classList.remove('hidden');
+            triggerConfetti();
+        }
+
+        function triggerConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#722f37', '#f59e0b', '#15803d', '#3b82f6', '#ec4899'];
+
+            for (let i = 0; i < 110; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 8 + 4,
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360
+                });
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += 3;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                if (particles.some(p => p.y < canvas.height)) {
+                    requestAnimationFrame(render);
+                }
+            }
+            render();
+        }
+
+        function openSettingsModal() {
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('modal-settings').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            settings.autoRead = document.getElementById('setting-autoread').checked;
+            settings.soundEnabled = document.getElementById('setting-sound').checked;
+        }
+
+        function updateTtsSpeedLabel() {
+            const val = document.getElementById('setting-tts-speed').value;
+            document.getElementById('tts-speed-val').innerText = `${val}x`;
+            settings.ttsSpeed = val;
+        }
+    </script>
+</body>
+</html>
