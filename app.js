@@ -45,13 +45,41 @@
     return next;
   }
 
+  function showPreview(item, target) {
+    const dlg=document.createElement('dialog');
+    dlg.className='resource-preview';
+    dlg.setAttribute('aria-labelledby','peek-title');
+    const bar=document.createElement('div');
+    bar.className='peek-bar';
+    const title=document.createElement('h2');
+    title.id='peek-title';
+    title.textContent=item.title;
+    const close=document.createElement('button');
+    close.className='peek';
+    close.textContent='Cerrar';
+    close.autofocus=true;
+    close.onclick=()=>dlg.close();
+    const start=document.createElement('a');
+    start.href=target;
+    start.textContent='Abrir actividad';
+    const frame=document.createElement('iframe');
+    frame.title='Vista previa de '+item.title;
+    frame.src=item.href;
+    frame.setAttribute('allow','camera \'none\'; microphone \'none\'; autoplay \'none\'');
+    bar.append(title,start,close);
+    dlg.append(bar,frame);
+    document.body.append(dlg);
+    dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+    dlg.showModal();
+  }
+
   function card(item) {
     const article = document.createElement('article');
     article.className = 'card';
     const head = document.createElement('div');
     head.className = 'card-head';
     const img = document.createElement('img');
-    img.src = '' + skills[item.skill][1] + '.png';
+    img.src = item.cover || (skills[item.skill][1] + '.png');
     img.alt = '';
     img.width = img.height = 68;
     img.loading = 'lazy';
@@ -81,6 +109,13 @@
       link.textContent = item.href ? 'Abrir actividad' : 'Probar actividad';
       link.setAttribute('aria-label', link.textContent + ': ' + item.title);
       footer.append(link);
+      const preview = document.createElement('button');
+      preview.type='button';
+      preview.className='peek';
+      preview.textContent='Vista previa';
+      preview.setAttribute('aria-label','Vista previa de '+item.title);
+      preview.addEventListener('click',()=>showPreview(item, link.href));
+      footer.append(preview);
     } else {
       footer.textContent = 'Pendiente de revisión';
     }
@@ -92,7 +127,7 @@
     const words = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const selected = collection.filter(item => {
       if (area.value && item.area !== area.value || skill.value && item.skill !== skill.value || topic.value && item.topic !== topic.value) return false;
-      const text = normalize([item.title, item.description, item.topic, topicLabel(item.topic), skills[item.skill][0], areas[item.area][0]].join(' '));
+      const text = normalize([item.title, item.keywords, item.description, item.topic, topicLabel(item.topic), skills[item.skill][0], areas[item.area][0]].join(' '));
       return words.every(word => text.includes(word));
     }).sort((a, b) => a.title.localeCompare(b.title, 'es'));
     const pages = Math.max(1, Math.ceil(selected.length / pageSize));
@@ -152,3 +187,4 @@
   }
   draw();
 })();
+
