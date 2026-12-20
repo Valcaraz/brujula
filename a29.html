@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ABN Interactivo – Fichas Adaptadas (tipo PDF)</title>
+<style>
+  :root{
+    --bg:#f7fafc; --card:#ffffff; --ink:#111827; --muted:#475569;
+    --primary:#2563eb; --ok:#16a34a; --err:#dc2626; --warn:#f59e0b;
+    --line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif}
+  header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:100}
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 16px}
+  h1{margin:4px 0 2px;font-size:clamp(20px,3vw,28px)}
+  p.lead{margin:0;color:var(--muted)}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tab{flex:1 1 220px;border:none;background:#e2e8f0;padding:12px 14px;border-radius:12px;font-weight:800;cursor:pointer}
+  .tab.active{background:var(--primary);color:#fff;box-shadow:0 8px 24px rgba(37,99,235,.25)}
+  main{padding:14px 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  .col{flex:1 1 340px;min-width:300px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  button{cursor:pointer}
+  .big{padding:14px 18px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-weight:800;font-size:18px}
+  .ghost{background:#e2e8f0;color:#111827}
+  .success{background:var(--ok)} .danger{background:var(--err)} .warn{background:var(--warn);color:#111}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:#e5e7eb;padding:8px 12px;border-radius:999px;font-weight:800}
+  .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .chip{border:2px dashed #94a3b8;border-radius:12px;padding:14px;background:#f8fafc}
+  .chip.good{border-color:#10b981;background:#ecfeff}
+  .chip.bad{border-color:#ef4444;background:#fff1f2}
+  .feedback{font-weight:800}
+  input.big{font-size:22px;border:2px solid #cbd5e1;border-radius:12px;padding:10px 12px;width:140px;font-weight:800}
+  .palos{display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:#f1f5f9;border-radius:12px;min-height:120px}
+  .palo{width:10px;height:58px;background:#f59e0b;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15), 0 2px 0 rgba(0,0,0,.1)}
+  .palo.sel{outline:3px solid #111827;transform:translateY(-2px)}
+  .bundle{display:inline-flex;gap:4px;align-items:center;padding:6px 10px;border-radius:999px;background:#fde68a;font-weight:800}
+  table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{border-bottom:1px solid var(--line);padding:10px;text-align:center}
+  th{background:#f1f5f9}
+  .gridNums{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+  .num{border:2px solid #cbd5e1;border-radius:12px;padding:10px;text-align:center;font-weight:900;background:#fff;user-select:none}
+  .num.on{background:#dbeafe;border-color:#93c5fd}
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .list{display:grid;gap:8px}
+  .item{border:2px solid #cbd5e1;border-radius:12px;padding:10px;font-weight:800;background:#fff;user-select:none}
+  .item.sel{outline:3px solid #111827}
+  .series{display:grid;grid-template-columns:repeat(10,minmax(56px,1fr));gap:8px}
+  .slot{border:2px dashed #cbd5e1;border-radius:12px;padding:12px;text-align:center;font-weight:800;background:#fff;min-height:52px}
+  .slot input{width:100%;text-align:center;border:none;outline:none;font-weight:800;font-size:18px}
+  .kbd{display:inline-block;border:1px solid #cbd5e1;border-bottom-width:3px;border-radius:10px;padding:6px 8px;font-weight:800;background:#fff;min-width:40px;text-align:center}
+  .foot{color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>ABN Interactivo – “tipo ficha”</h1>
+    <p class="lead">Inspirado en tus fichas compartidas: palillos, decenas/unidades, 10+u, series, sumas y emparejar. Interfaz táctil.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="a1">1) ¿Hay una decena? (tacha falsas)</button>
+      <button class="tab" data-tab="a2">2) Rodea grupos de 10</button>
+      <button class="tab" data-tab="a3">3) Completa la tabla</button>
+      <button class="tab" data-tab="a4">4) Cuenta y colorea 2 en 2</button>
+      <button class="tab" data-tab="a5">5) Une con flechas (decenas)</button>
+      <button class="tab" data-tab="a6">6) Completa 10 + u</button>
+      <button class="tab" data-tab="a7">7) ¿Cuántos hay?</button>
+      <button class="tab" data-tab="a8">8) Series asc/desc + anterior/posterior</button>
+      <button class="tab" data-tab="a9">9) Suma y resultado</button>
+      <button class="tab" data-tab="a10">10) Suma decenas</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1) ¿HAY UNA DECENA? -->
+  <section id="a1" class="card">
+    <h2>1) ¿HAY UNA DECENA? <small style="font-weight:400">Tacha lo que no sea verdad</small></h2>
+    <div class="row">
+      <div class="col">
+        <div class="pill">Palillos: <span id="a1-count">0</span></div>
+        <div class="actions">
+          <button class="big ghost" id="a1-new">Aleatorio (5–25)</button>
+        </div>
+        <div id="a1-palillos" class="palos" aria-label="palillos"></div>
+      </div>
+      <div class="col">
+        <div class="board">
+          <div class="chip">
+            <label><input type="checkbox" class="a1-opt" data-kind="true10"/> Hay al menos <b>1 decena</b></label>
+          </div>
+          <div class="chip">
+            <label><input type="checkbox" class="a1-opt" data-kind="gt1"/> Hay <b>más de 1</b> decena</label>
+          </div>
+          <div class="chip">
+            <label><input type="checkbox" class="a1-opt" data-kind="none"/> <b>No</b> hay decenas</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="a1-check" class="big success">Comprobar</button>
+        </div>
+        <div id="a1-fb" class="feedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) RODEA GRUPOS DE 10 -->
+  <section id="a2" class="card hidden">
+    <h2>2) RODEA GRUPOS DE 10</h2>
+    <div class="row">
+      <div class="col">
+        <div class="pill">Selecciona 10 palillos y pulsa “Formar decena”.</div>
+        <div class="actions">
+          <button id="a2-new" class="big ghost">Aleatorio (12–38)</button>
+          <button id="a2-bundle" class="big warn">Formar decena</button>
+          <button id="a2-clearSel" class="big ghost">Quitar selección</button>
+        </div>
+        <div id="a2-palillos" class="palos"></div>
+        <div id="a2-bundles" class="actions"></div>
+      </div>
+      <div class="col">
+        <label>HAY <input id="a2-dec" class="big" inputmode="numeric"> DECENAS Y 
+          <input id="a2-uni" class="big" inputmode="numeric"> UNIDADES</label>
+        <div class="actions">
+          <button id="a2-check" class="big success">Comprobar</button>
+        </div>
+        <div id="a2-fb" class="feedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) COMPLETA LA TABLA -->
+  <section id="a3" class="card hidden">
+    <h2>3) COMPLETA LA TABLA (palillos · número · decena · unidad)</h2>
+    <div class="actions"><button id="a3-new" class="big ghost">Nuevas filas</button>
+      <button id="a3-check" class="big success">Comprobar</button></div>
+    <div class="card">
+      <table id="a3-table" aria-label="tabla DU">
+        <thead><tr><th>Palillos</th><th>Número</th><th>Decenas</th><th>Unidades</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="a3-fb" class="feedback"></div>
+  </section>
+
+  <!-- 4) CUENTA Y COLOREA 2 EN 2 -->
+  <section id="a4" class="card hidden">
+    <h2>4) CUENTA LOS PALILLOS Y ESCRIBE EL NÚMERO · COLOREA LOS NÚMEROS DE 2 EN 2 (1–30)</h2>
+    <div class="row">
+      <div class="col">
+        <div id="a4-palos" class="palos"></div>
+        <div class="actions">
+          <input id="a4-inp" class="big" placeholder="¿Cuántos?" inputmode="numeric">
+          <button id="a4-check1" class="big success">Comprobar</button>
+        </div>
+        <div id="a4-fb1" class="feedback"></div>
+      </div>
+      <div class="col">
+        <div id="a4-grid" class="gridNums"></div>
+        <div class="actions">
+          <button id="a4-check2" class="big success">Comprobar 2 en 2</button>
+          <button id="a4-new" class="big ghost">Nueva tanda</button>
+        </div>
+        <div id="a4-fb2" class="feedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5) UNE CON FLECHAS (decenas) -->
+  <section id="a5" class="card hidden">
+    <h2>5) UNE CON FLECHAS: número ↔ decenas (representación)</h2>
+    <p class="lead">Pulsa primero a la izquierda (número) y después a la derecha (representación). Se marcará el emparejamiento.</p>
+    <div class="match">
+      <div id="a5-left" class="list"></div>
+      <div id="a5-right" class="list"></div>
+    </div>
+    <div class="actions">
+      <button id="a5-check" class="big success">Comprobar</button>
+      <button id="a5-new" class="big ghost">Nuevos</button>
+    </div>
+    <div id="a5-fb" class="feedback"></div>
+  </section>
+
+  <!-- 6) COMPLETA 10 + u -->
+  <section id="a6" class="card hidden">
+    <h2>6) COMPLETA: <span class="kbd">10</span> + <span class="kbd">u</span> (11–19 / 21–23)</h2>
+    <div id="a6-board" class="board"></div>
+    <div class="actions">
+      <button id="a6-check" class="big success">Comprobar</button>
+      <button id="a6-new" class="big ghost">Nueva tanda</button>
+    </div>
+    <div id="a6-fb" class="feedback"></div>
+  </section>
+
+  <!-- 7) ¿CUÁNTOS HAY? -->
+  <section id="a7" class="card hidden">
+    <h2>7) ¿CUÁNTOS HAY?</h2>
+    <div id="a7-board" class="board"></div>
+    <div class="actions">
+      <button id="a7-check" class="big success">Comprobar</button>
+      <button id="a7-new" class="big ghost">Nuevos</button>
+    </div>
+    <div id="a7-fb" class="feedback"></div>
+  </section>
+
+  <!-- 8) SERIES + ANTERIOR/POSTERIOR -->
+  <section id="a8" class="card hidden">
+    <h2>8) SERIES (ascendente/descendente) · Número anterior y posterior</h2>
+    <div class="row">
+      <div class="col">
+        <h3>Ascendente hasta 30</h3>
+        <div id="a8-asc" class="series"></div>
+        <div class="actions"><button id="a8a-check" class="big success">Comprobar</button><button id="a8a-new" class="big ghost">Nueva</button></div>
+        <div id="a8a-fb" class="feedback"></div>
+      </div>
+      <div class="col">
+        <h3>Descendente desde 30</h3>
+        <div id="a8-desc" class="series"></div>
+        <div class="actions"><button id="a8d-check" class="big success">Comprobar</button><button id="a8d-new" class="big ghost">Nueva</button></div>
+        <div id="a8d-fb" class="feedback"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Número anterior y posterior</h3>
+      <div class="board" id="a8-ap"></div>
+      <div class="actions"><button id="a8ap-check" class="big success">Comprobar</button><button id="a8ap-new" class="big ghost">Nuevos</button></div>
+      <div id="a8ap-fb" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- 9) SUMA Y ESCRIBE EL RESULTADO -->
+  <section id="a9" class="card hidden">
+    <h2>9) SUMA Y ESCRIBE EL RESULTADO (unidades)</h2>
+    <div id="a9-board" class="board"></div>
+    <div class="actions"><button id="a9-check" class="big success">Comprobar</button><button id="a9-new" class="big ghost">Nuevos</button></div>
+    <div id="a9-fb" class="feedback"></div>
+  </section>
+
+  <!-- 10) SUMA DECENAS -->
+  <section id="a10" class="card hidden">
+    <h2>10) SUMA DECENAS Y ESCRIBE EL RESULTADO</h2>
+    <div id="a10-board" class="board"></div>
+    <div class="actions"><button id="a10-check" class="big success">Comprobar</button><button id="a10-new" class="big ghost">Nuevos</button></div>
+    <div id="a10-fb" class="feedback"></div>
+  </section>
+
+  <div class="foot">
+    <p>Procedencia pictogramas: ARASAAC (créditos y licencia CC BY-NC). Actividades inspiradas en las fichas compartidas por Begoña Lorenzo Santos (ABN – 1º E.P., CEIP Madre Teresa de Calcuta).</p>
+  </div>
+</main>
+
+<script>
+const $ = s=>document.querySelector(s), $$ = s=>Array.from(document.querySelectorAll(s));
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+// Tabs
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  $$('.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  $$('main section').forEach(s=>s.classList.add('hidden'));
+  $('#'+b.dataset.tab).classList.remove('hidden');
+}));
+
+// Helper to draw N sticks
+function drawPalos(container, n, selectable=true){
+  container.innerHTML='';
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');
+    d.className='palo';
+    if(selectable){
+      d.addEventListener('click',()=> d.classList.toggle('sel'));
+    }
+    container.appendChild(d);
+  }
+}
+
+// 1) ¿Hay una decena?
+(function(){
+  function newSet(){
+    const n = rnd(5,25);
+    drawPalos($('#a1-palillos'), n, false);
+    $('#a1-count').textContent = n;
+    $('#a1-fb').textContent='';
+    $$('.a1-opt').forEach(c=>{c.checked=false; c.parentElement.parentElement.classList.remove('good','bad');});
+  }
+  $('#a1-new').onclick=newSet;
+  $('#a1-check').onclick=()=>{
+    const n = parseInt($('#a1-count').textContent,10);
+    const truth = { true10: n>=10, gt1: n>=20, none: n<10 };
+    let ok=true;
+    $$('.a1-opt').forEach(c=>{
+      const shouldCross = !truth[c.dataset.kind]; // “tacha lo que NO sea verdad”
+      const ticked = c.checked;
+      const chip = c.closest('.chip');
+      if(ticked === shouldCross){ chip.classList.add('good'); chip.classList.remove('bad'); }
+      else { chip.classList.add('bad'); chip.classList.remove('good'); ok=false; }
+    });
+    $('#a1-fb').textContent = ok ? '¡Perfecto!' : 'Algunas no están bien tachadas.';
+  };
+  newSet();
+})();
+
+// 2) Rodea grupos de 10
+(function(){
+  let n = 0, bundles=0;
+  function newSet(){
+    n = rnd(12,38); bundles=0;
+    drawPalos($('#a2-palillos'), n, true);
+    $('#a2-bundles').innerHTML='';
+    $('#a2-dec').value=''; $('#a2-uni').value=''; $('#a2-fb').textContent='';
+  }
+  function bundle(){
+    const sel = $$('#a2-palillos .palo.sel');
+    if(sel.length<10){ $('#a2-fb').textContent = 'Selecciona 10 palillos.'; return; }
+    for(let i=0;i<10;i++) sel[i].remove();
+    bundles++;
+    const b = document.createElement('div');
+    b.className='bundle';
+    b.textContent='1 decena';
+    $('#a2-bundles').appendChild(b);
+  }
+  function clearSel(){ $$('#a2-palillos .palo.sel').forEach(d=>d.classList.remove('sel')); }
+  function check(){
+    const singles = $$('#a2-palillos .palo').length;
+    const d=parseInt($('#a2-dec').value||'NaN',10);
+    const u=parseInt($('#a2-uni').value||'NaN',10);
+    const ok = (d===bundles + Math.floor(singles/10)) && (u===singles%10);
+    $('#a2-fb').textContent = ok ? '¡Bien resuelto!' : 'Revisa decenas y unidades.';
+  }
+  $('#a2-new').onclick=newSet; $('#a2-bundle').onclick=bundle; $('#a2-check').onclick=check; $('#a2-clearSel').onclick=clearSel;
+  newSet();
+})();
+
+// 3) Completa la tabla
+(function(){
+  function makeRow(n){
+    const tr=document.createElement('tr');
+    const tdPal=document.createElement('td');
+    const wrap=document.createElement('div'); wrap.className='palos';
+    drawPalos(wrap, n, false); tdPal.appendChild(wrap);
+    const tdNum=document.createElement('td'); tdNum.innerHTML='<input class="big" inputmode="numeric">';
+    const tdD=document.createElement('td'); tdD.innerHTML='<input class="big" inputmode="numeric">';
+    const tdU=document.createElement('td'); tdU.innerHTML='<input class="big" inputmode="numeric">';
+    tr.append(tdPal,tdNum,tdD,tdU);
+    tr.dataset.n=n;
+    return tr;
+  }
+  function newTable(){
+    const tb=$('#a3-table tbody'); tb.innerHTML='';
+    [rnd(8,19), rnd(11,28), rnd(21,35), rnd(5,17)].forEach(n=> tb.appendChild(makeRow(n)));
+    $('#a3-fb').textContent='';
+  }
+  function check(){
+    let ok=true;
+    $$('#a3-table tbody tr').forEach(tr=>{
+      const n = parseInt(tr.dataset.n,10);
+      const d = Math.floor(n/10), u=n%10;
+      const [num,dv,uv] = Array.from(tr.querySelectorAll('input')).map(i=>parseInt(i.value||'NaN',10));
+      const rowOk = (num===n && dv===d && uv===u);
+      tr.style.background = rowOk? '#ecfeff' : '#fff1f2';
+      ok = ok && rowOk;
+    });
+    $('#a3-fb').textContent = ok ? '¡Todas correctas!' : 'Hay errores en la tabla.';
+  }
+  $('#a3-new').onclick=newTable; $('#a3-check').onclick=check; newTable();
+})();
+
+// 4) Cuenta y colorea 2 en 2
+(function(){
+  function newSet(){
+    const n=rnd(8,25);
+    drawPalos($('#a4-palos'), n, false);
+    $('#a4-inp').value=''; $('#a4-fb1').textContent='';
+    // grid 1..30
+    const g=$('#a4-grid'); g.innerHTML='';
+    for(let i=1;i<=30;i++){
+      const d=document.createElement('div'); d.className='num'; d.textContent=i;
+      d.addEventListener('click',()=> d.classList.toggle('on'));
+      g.appendChild(d);
+    }
+    $('#a4-fb2').textContent='';
+  }
+  function checkCount(){
+    const n=$$('#a4-palos .palo').length;
+    const v=parseInt($('#a4-inp').value||'NaN',10);
+    $('#a4-fb1').textContent = (v===n)? '¡Correcto!' : `Son ${n}.`;
+  }
+  function checkColor(){
+    let ok=true;
+    $$('#a4-grid .num').forEach(d=>{
+      const v=parseInt(d.textContent,10);
+      const should = (v%2===0);
+      const on = d.classList.contains('on');
+      if(should!==on) ok=false;
+    });
+    $('#a4-fb2').textContent = ok ? '¡Bien! Pares coloreados.' : 'Revisa: marca solo de 2 en 2 (pares).';
+  }
+  $('#a4-new').onclick=newSet; $('#a4-check1').onclick=checkCount; $('#a4-check2').onclick=checkColor; newSet();
+})();
+
+// 5) Emparejar decenas
+(function(){
+  let pairs=[]; let chosenLeft=null;
+  function make(){
+    const tens=[10,20,30,40,50,60,90];
+    const left=$('#a5-left'), right=$('#a5-right');
+    left.innerHTML=''; right.innerHTML=''; pairs=[]; chosenLeft=null; $('#a5-fb').textContent='';
+    // left numbers
+    tens.forEach(n=>{
+      const d=document.createElement('div'); d.className='item'; d.textContent=n; d.dataset.v=n;
+      d.addEventListener('click',()=>{ $$('#a5-left .item').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); chosenLeft=d; });
+      left.appendChild(d);
+    });
+    // right representations
+    const reps = tens.map(n=>({n,html:`<span class="bundle">${n/10} decena${n===10?'':'s'}</span>`}));
+    reps.sort(()=>Math.random()-0.5);
+    reps.forEach(r=>{
+      const d=document.createElement('div'); d.className='item'; d.innerHTML=r.html; d.dataset.v=r.n;
+      d.addEventListener('click',()=>{
+        if(!chosenLeft) return;
+        chosenLeft.dataset.pair = r.n;
+        chosenLeft.classList.remove('sel');
+        d.classList.add('sel'); setTimeout(()=>d.classList.remove('sel'),200);
+      });
+      right.appendChild(d);
+    });
+  }
+  function check(){
+    let good=0;
+    $$('#a5-left .item').forEach(d=>{
+      const ok = parseInt(d.dataset.pair||'-1',10)===parseInt(d.dataset.v,10);
+      d.style.background = ok? '#ecfeff' : '#fff1f2';
+      if(ok) good++;
+    });
+    $('#a5-fb').textContent = (good=== $$('#a5-left .item').length) ? '¡Perfecto!' : 'Revisa los emparejamientos.';
+  }
+  $('#a5-new').onclick=make; $('#a5-check').onclick=check; make();
+})();
+
+// 6) 10 + u
+(function(){
+  let tasks=[];
+  function make(){
+    const nums=[11,12,13,14,15,16,17,18,19,21,22,23];
+    const board=$('#a6-board'); board.innerHTML=''; tasks=[]; $('#a6-fb').textContent='';
+    nums.sort(()=>Math.random()-0.5).slice(0,8).forEach(n=>{
+      const row=document.createElement('div'); row.className='chip';
+      row.innerHTML=`<div style="font-size:22px;font-weight:900;margin-bottom:6px">${n}</div>
+      <div><span class="kbd">10</span> + <input inputmode="numeric" class="big" style="width:90px"></div>`;
+      board.appendChild(row);
+      tasks.push({n,u:n%10,row,inp:row.querySelector('input')});
+    });
+  }
+  function check(){
+    let ok=true;
+    tasks.forEach(t=>{
+      const v=parseInt(t.inp.value||'NaN',10);
+      const good = v===t.u;
+      t.row.classList.toggle('good',good);
+      t.row.classList.toggle('bad',!good);
+      ok = ok && good;
+    });
+    $('#a6-fb').textContent = ok? '¡Todo correcto!' : 'Hay fallos en algunas descomposiciones.';
+  }
+  $('#a6-new').onclick=make; $('#a6-check').onclick=check; make();
+})();
+
+// 7) ¿Cuántos hay?
+(function(){
+  let tasks=[];
+  function icon(){ // simple shape
+    const d=document.createElement('div');
+    d.style.width='22px'; d.style.height='22px'; d.style.borderRadius='6px'; d.style.border='2px solid #94a3b8'; d.style.background='#fff';
+    return d;
+  }
+  function make(){
+    const board=$('#a7-board'); board.innerHTML=''; tasks=[]; $('#a7-fb').textContent='';
+    for(let i=0;i<6;i++){
+      const n=rnd(4,12);
+      const card=document.createElement('div'); card.className='chip';
+      const box=document.createElement('div'); box.style.display='flex'; box.style.flexWrap='wrap'; box.style.gap='6px'; box.style.minHeight='60px'; box.style.padding='8px'; box.style.background='#f1f5f9'; box.style.borderRadius='10px';
+      for(let j=0;j<n;j++) box.appendChild(icon());
+      const inp=document.createElement('input'); inp.className='big'; inp.placeholder='¿Cuántos?'; inp.setAttribute('inputmode','numeric');
+      card.appendChild(box); card.appendChild(document.createElement('br')); card.appendChild(inp);
+      board.appendChild(card);
+      tasks.push({n,inp,card});
+    }
+  }
+  function check(){
+    let ok=true;
+    tasks.forEach(t=>{
+      const v=parseInt(t.inp.value||'NaN',10);
+      const good = v===t.n;
+      t.card.classList.toggle('good',good);
+      t.card.classList.toggle('bad',!good);
+      ok = ok && good;
+    });
+    $('#a7-fb').textContent = ok? '¡Todas bien!' : 'Hay algunas cantidades incorrectas.';
+  }
+  $('#a7-new').onclick=make; $('#a7-check').onclick=check; make();
+})();
+
+// 8) Series + anterior/posterior
+(function(){
+  function makeSeries(container, seq, blanks=6){
+    container.innerHTML='';
+    const holes=new Set(); while(holes.size<blanks) holes.add(rnd(0,seq.length-1));
+    seq.forEach((n,i)=>{
+      const slot=document.createElement('div'); slot.className='slot';
+      if(holes.has(i)){ const inp=document.createElement('input'); inp.setAttribute('inputmode','numeric'); slot.appendChild(inp); }
+      else slot.textContent=n;
+      container.appendChild(slot);
+    });
+  }
+  function checkSeries(container, seq, fbSel){
+    let ok=true;
+    Array.from(container.children).forEach((slot,i)=>{
+      const inp=slot.querySelector('input');
+      if(inp){
+        const v=parseInt(inp.value||'NaN',10);
+        if(v!==seq[i]) ok=false;
+      }
+    });
+    $(fbSel).textContent = ok? '¡Perfecto!' : 'Revisa la serie.';
+  }
+  function newAsc(){ makeSeries($('#a8-asc'), Array.from({length:30},(_,i)=>i+1)); $('#a8a-fb').textContent=''; }
+  function newDesc(){ makeSeries($('#a8-desc'), Array.from({length:30},(_,i)=>30-i)); $('#a8d-fb').textContent=''; }
+  function newAP(){
+    const board=$('#a8-ap'); board.innerHTML='';
+    for(let i=0;i<6;i++){
+      const n=rnd(2,29);
+      const card=document.createElement('div'); card.className='chip';
+      card.innerHTML = `<div style="font-weight:900">Número: ${n}</div>
+        <div class="actions" style="justify-content:center">
+          <label>Anterior: <input class="big" inputmode="numeric" style="width:110px"></label>
+          <label>Posterior: <input class="big" inputmode="numeric" style="width:110px"></label>
+        </div>`;
+      board.appendChild(card);
+      card.dataset.n=n;
+    }
+    $('#a8ap-fb').textContent='';
+  }
+  function checkAP(){
+    let ok=true;
+    $$('#a8-ap .chip').forEach(card=>{
+      const n=parseInt(card.dataset.n,10);
+      const [a,p]=Array.from(card.querySelectorAll('input'));
+      const good = parseInt(a.value||'NaN',10)===n-1 && parseInt(p.value||'NaN',10)===n+1;
+      card.classList.toggle('good',good); card.classList.toggle('bad',!good); ok = ok && good;
+    });
+    $('#a8ap-fb').textContent = ok? '¡Correcto!' : 'Hay errores en anterior/posterior.';
+  }
+  $('#a8a-new').onclick=newAsc; $('#a8a-check').onclick=()=>checkSeries($('#a8-asc'), Array.from({length:30},(_,i)=>i+1), '#a8a-fb');
+  $('#a8d-new').onclick=newDesc; $('#a8d-check').onclick=()=>checkSeries($('#a8-desc'), Array.from({length:30},(_,i)=>30-i), '#a8d-fb');
+  $('#a8ap-new').onclick=newAP; $('#a8ap-check').onclick=checkAP;
+  newAsc(); newDesc(); newAP();
+})();
+
+// 9) Sumas (unidades)
+(function(){
+  let tasks=[];
+  function make(){
+    const board=$('#a9-board'); board.innerHTML=''; tasks=[]; $('#a9-fb').textContent='';
+    for(let i=0;i<10;i++){
+      const a=rnd(0,9), b=rnd(0,9);
+      const row=document.createElement('div'); row.className='chip';
+      row.innerHTML = `<div style="font-size:22px;margin-bottom:6px">${a} + ${b} = <input class="big" inputmode="numeric" style="width:110px"></div>`;
+      board.appendChild(row);
+      tasks.push({a,b,inp:row.querySelector('input'),row});
+    }
+  }
+  function check(){
+    let ok=true;
+    tasks.forEach(t=>{
+      const v=parseInt(t.inp.value||'NaN',10);
+      const good = v===(t.a+t.b);
+      t.row.classList.toggle('good',good); t.row.classList.toggle('bad',!good); ok = ok && good;
+    });
+    $('#a9-fb').textContent = ok? '¡Todas correctas!' : 'Hay sumas mal.';
+  }
+  $('#a9-new').onclick=make; $('#a9-check').onclick=check; make();
+})();
+
+// 10) Suma decenas
+(function(){
+  let tasks=[];
+  function make(){
+    const tens=[10,20,30,40,50,60,70,80,90];
+    const board=$('#a10-board'); board.innerHTML=''; tasks=[]; $('#a10-fb').textContent='';
+    for(let i=0;i<10;i++){
+      const a=tens[rnd(0,tens.length-1)], b=tens[rnd(0,tens.length-1)];
+      const row=document.createElement('div'); row.className='chip';
+      row.innerHTML = `<div style="font-size:22px;margin-bottom:6px">${a} + ${b} = <input class="big" inputmode="numeric" style="width:120px"></div>`;
+      board.appendChild(row);
+      tasks.push({a,b,inp:row.querySelector('input'),row});
+    }
+  }
+  function check(){
+    let ok=true;
+    tasks.forEach(t=>{
+      const v=parseInt(t.inp.value||'NaN',10);
+      const good = v===(t.a+t.b);
+      t.row.classList.toggle('good',good); t.row.classList.toggle('bad',!good); ok = ok && good;
+    });
+    $('#a10-fb').textContent = ok? '¡Bien hecho!' : 'Hay sumas de decenas incorrectas.';
+  }
+  $('#a10-new').onclick=make; $('#a10-check').onclick=check; make();
+})();
+</script>
+<footer style="position:relative;font:12px sans-serif;text-align:center;background:white;color:#243452;padding:5px">Pictogramas de Sergio Palao · <a href="https://arasaac.org/" target="_blank" rel="noopener">ARASAAC</a> · Gobierno de Aragón · Material adaptado bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></footer></body>
+</html>
