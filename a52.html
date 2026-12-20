@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef6ff">
+<title>Lee y elige la fotografía</title>
+<style>
+  :root{--ink:#16233f;--blue:#2678d8;--blue2:#eaf3ff;--green:#1c9d65;--red:#e05b58;--bg:#f5f9ff}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at 6% 1%,#e6f5ff 0%,transparent 34%),radial-gradient(circle at 95% 100%,#fdf1dd 0%,transparent 26%),var(--bg)}
+  button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+  button:focus-visible{outline:5px solid #ffd55c;outline-offset:3px}
+  .app{max-width:1480px;min-height:100dvh;margin:0 auto;padding:16px clamp(12px,2.4vw,38px) 22px;display:flex;flex-direction:column;gap:12px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px}
+  .progress-box{display:flex;align-items:center;gap:15px;min-width:0;flex:1}
+  .count{white-space:nowrap;font-size:clamp(15px,1.5vw,21px);font-weight:800;color:#586b88;font-variant-numeric:tabular-nums}
+  .progress-track{height:12px;width:min(33vw,250px);background:#dae5f4;border-radius:100px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:#398edf;border-radius:inherit;transition:width .3s ease}
+  .toolbar{display:flex;gap:10px}
+  .circle-button{border:2px solid #d0e1f6;display:grid;place-items:center;width:clamp(49px,5.3vw,68px);height:clamp(49px,5.3vw,68px);border-radius:20px;background:white;color:#2167ba;box-shadow:0 3px 9px #426c9920}
+  .circle-button svg{width:30px;height:30px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .sentence{font-size:clamp(34px,4.9vw,75px);font-weight:850;letter-spacing:-.045em;line-height:1.18;text-align:center;margin:0;padding:clamp(6px,1vw,13px) 8px clamp(10px,1.4vw,18px);text-wrap:balance}
+  .photos{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:clamp(10px,1.6vw,23px);min-height:0;max-height:min(62vh,660px)}
+  .photo-button{position:relative;min-height:230px;overflow:hidden;border:6px solid #fff;border-radius:26px;background:#fff;box-shadow:0 4px 18px #2542692c;display:flex;align-items:center;justify-content:center;padding:0;transition:border-color .15s,transform .14s,box-shadow .15s}
+  .photo-button img{width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none;user-select:none;display:block;background:#f4f6f8}
+  .photo-button:active{transform:scale(.985)}
+  .photo-button:hover{box-shadow:0 6px 22px #1a519342}
+  .photo-button.correct{border-color:var(--green);box-shadow:0 0 0 4px #d0f5df}
+  .photo-button.wrong{border-color:var(--red);box-shadow:0 0 0 4px #ffe2e2}
+  .photo-button:disabled{cursor:default;opacity:1}
+  .photo-button:disabled:hover{box-shadow:0 4px 18px #2542692c}
+  .photo-button.correct:disabled:hover{box-shadow:0 0 0 4px #d0f5df}
+  .bottom{min-height:90px;display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap}
+  .message{min-width:180px;min-height:43px;text-align:center;display:grid;place-items:center;font-size:clamp(19px,2vw,30px);font-weight:800}
+  .message.good{color:var(--green)} .message.no{color:#c24848}
+  .next{border:0;background:#247edc;color:white;border-radius:20px;min-height:65px;min-width:180px;padding:9px 32px;font-weight:800;font-size:clamp(20px,2vw,28px);box-shadow:0 5px 0 #165caa;display:none}
+  .next.show{display:inline-block}
+  .next:active{transform:translateY(3px);box-shadow:0 2px 0 #165caa}
+  [hidden]{display:none!important}
+  .end{display:none;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:22px;text-align:center}
+  .end.show{display:flex}
+  .end .star{font-size:clamp(100px,16vw,180px);line-height:1}
+  .end h2{font-size:clamp(38px,6.5vw,83px);line-height:1.1;margin:0}
+  .end p{font-size:clamp(21px,2.4vw,34px);margin:0}
+  @media (min-width:700px) and (max-height:720px){.app{padding-top:7px;padding-bottom:8px;gap:5px}.topbar{min-height:44px}.circle-button{width:48px;height:48px;border-radius:13px}.sentence{font-size:clamp(32px,4.1vw,56px);padding:1px 5px 4px}.photos{max-height:64vh}.bottom{min-height:70px}.next{min-height:56px}}
+  @media (max-width:660px){.app{gap:10px}.photos{grid-template-columns:1fr;max-height:none;flex:initial;gap:10px}.photo-button{min-height:0;height:clamp(125px,22vh,195px);border-width:4px;border-radius:17px}.photo-button img{object-fit:cover}.sentence{font-size:clamp(28px,7vw,45px);padding:5px 2px}.count{font-size:15px}.progress-track{width:90px;height:9px}.topbar{min-height:49px}.bottom{min-height:75px}.next{min-height:58px}.message{font-size:23px;min-width:130px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="progress-box"><span class="count" id="counter">1 / 18</span><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div></div>
+    <div class="toolbar">
+      <button type="button" class="circle-button" id="listen" title="Escuchar la frase" aria-label="Escuchar la frase">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+      </button>
+      <button type="button" class="circle-button" id="restart" title="Empezar de nuevo" aria-label="Empezar de nuevo">
+        <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 7M3 4v7h7"/></svg>
+      </button>
+    </div>
+  </header>
+  <section id="activity">
+    <h1 class="sentence" id="phrase"></h1>
+    <div class="photos" id="photos" role="group" aria-label="Elige una fotografía"></div>
+    <div class="bottom"><span class="message" id="message" role="status" aria-live="polite"></span><button class="next" id="next">Siguiente <span aria-hidden="true">→</span></button></div>
+  </section>
+  <section id="end" class="end" aria-live="polite"><span class="star" aria-hidden="true">🌟</span><h2>¡Lo has conseguido!</h2><p>¡Muy buen trabajo!</p><button class="next show" id="again">Volver a jugar ↻</button></section>
+</main>
+<script>
+// Fotografías insertadas dentro del archivo para que funcione sin internet.
+const IMAGES = {"ball":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+4pq9PC90ZXh0Pjwvc3ZnPg==","banana":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+NjDwvdGV4dD48L3N2Zz4=","bath":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+bgTwvdGV4dD48L3N2Zz4=","bigCat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CI4qyG77iPPC90ZXh0Pjwvc3ZnPg==","bigDog":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CV4qyG77iPPC90ZXh0Pjwvc3ZnPg==","bigRabbit":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CH4qyG77iPPC90ZXh0Pjwvc3ZnPg==","bird":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QpjwvdGV4dD48L3N2Zz4=","boat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+4pu1PC90ZXh0Pjwvc3ZnPg==","book":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+TljwvdGV4dD48L3N2Zz4=","boyApple":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+NjjwvdGV4dD48L3N2Zz4=","boyWater":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+SpzwvdGV4dD48L3N2Zz4=","brush":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+qpTwvdGV4dD48L3N2Zz4=","butterfly":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+mizwvdGV4dD48L3N2Zz4=","cereal":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+lozwvdGV4dD48L3N2Zz4=","daisy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+MvDwvdGV4dD48L3N2Zz4=","dogBall":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CV4pq9PC90ZXh0Pjwvc3ZnPg==","elephant":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QmDwvdGV4dD48L3N2Zz4=","girlApple":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gn8J+NjjwvdGV4dD48L3N2Zz4=","glassMilk":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+lmzwvdGV4dD48L3N2Zz4=","juice":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+ngzwvdGV4dD48L3N2Zz4=","kittenMilk":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Cx8J+lmzwvdGV4dD48L3N2Zz4=","ladybug":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QnjwvdGV4dD48L3N2Zz4=","mug":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+4piVPC90ZXh0Pjwvc3ZnPg==","plane":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+4pyI77iPPC90ZXh0Pjwvc3ZnPg==","rain":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+Mp++4jzwvdGV4dD48L3N2Zz4=","redCar":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+alzwvdGV4dD48L3N2Zz4=","rose":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+MuTwvdGV4dD48L3N2Zz4=","runDogSmall":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CV8J+SqDwvdGV4dD48L3N2Zz4=","seatedCat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QiDwvdGV4dD48L3N2Zz4=","sleepBoy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+SpDwvdGV4dD48L3N2Zz4=","sleepcat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Cx8J+SpDwvdGV4dD48L3N2Zz4=","smallDog":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CV4qyH77iPPC90ZXh0Pjwvc3ZnPg==","smallRabbit":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CH4qyH77iPPC90ZXh0Pjwvc3ZnPg==","snow":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+4p2E77iPPC90ZXh0Pjwvc3ZnPg==","sun":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+4piA77iPPC90ZXh0Pjwvc3ZnPg==","sunflower":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+MuzwvdGV4dD48L3N2Zz4="};
+const QUESTIONS = [{"t":"El perro corre.","a":"bigDog","d":["bigCat","bigRabbit"]},{"t":"El gato duerme.","a":"sleepcat","d":["runDogSmall","smallRabbit"]},{"t":"La niña come una manzana.","a":"girlApple","d":["glassMilk","banana"]},{"t":"El avión vuela.","a":"plane","d":["redCar","boat"]},{"t":"El niño se baña.","a":"bath","d":["brush","sleepBoy"]},{"t":"La flor es roja.","a":"rose","d":["daisy","sunflower"]},{"t":"El libro está en la mesa.","a":"book","d":["ball","mug"]},{"t":"El pájaro está en la rama.","a":"bird","d":["butterfly","ladybug"]},{"t":"Hace sol.","a":"sun","d":["rain","snow"]},{"t":"El niño bebe agua.","a":"boyWater","d":["juice","cereal"]},{"t":"El elefante es grande.","a":"elephant","d":["seatedCat","smallDog"]},{"t":"El perro lleva una pelota.","a":"dogBall","d":["boyApple","kittenMilk"]},{"t":"El gato bebe leche.","a":"kittenMilk","d":["dogBall","boyApple"]},{"t":"El coche es rojo.","a":"redCar","d":["boat","plane"]},{"t":"El niño se cepilla los dientes.","a":"brush","d":["bath","sleepBoy"]},{"t":"La mariposa está en la flor.","a":"butterfly","d":["bird","ladybug"]},{"t":"El conejo está en la hierba.","a":"bigRabbit","d":["bigCat","bigDog"]},{"t":"El niño está durmiendo.","a":"sleepBoy","d":["bath","brush"]}];
+const POSITIONS = [2,0,1,2,1,0,2,0,1,0,2,1,0,2,1,0,2,1];
+const el = id => document.getElementById(id);
+let number=0, turn=0, correct=false, currentPhotos=[], attempted=null;
+let audioContext;
+function sound(success){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  audioContext=audioContext||new AC();
+  if(audioContext.state==='suspended')audioContext.resume();
+  const t=audioContext.currentTime;
+  const notes=success?[[560,0,.09],[740,.12,.15]]:[[260,0,.13]];
+  notes.forEach(([hz,delay,dur])=>{
+   const osc=audioContext.createOscillator(), gain=audioContext.createGain();
+   osc.type='sine';osc.frequency.value=hz;
+   gain.gain.setValueAtTime(.0001,t+delay);
+   gain.gain.exponentialRampToValueAtTime(.08,t+delay+.014);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.start(t+delay);osc.stop(t+delay+dur+.03);
+  });
+ }catch(e){}
+}
+function setupPhotos(q){
+ const correctAt=(POSITIONS[number]+turn)%3;
+ const distractors=turn%2 ? q.d.slice().reverse():q.d.slice();
+ const result=distractors.slice();result.splice(correctAt,0,q.a);
+ return result;
+}
+function render(){
+ const q=QUESTIONS[number];
+ correct=false;attempted=null;currentPhotos=setupPhotos(q);
+ el('activity').hidden=false;el('end').classList.remove('show');
+ el('counter').textContent=(number+1)+' / '+QUESTIONS.length;
+ el('progress').style.width=((number)/QUESTIONS.length*100)+'%';
+ el('phrase').textContent=q.t;
+ el('message').textContent='';el('message').className='message';
+ el('next').classList.remove('show');
+ const wrap=el('photos');wrap.innerHTML='';
+ currentPhotos.forEach((key,index)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='photo-button';
+  btn.setAttribute('aria-label','Fotografía '+(index+1));
+  const img=document.createElement('img'); img.src=IMAGES[key];img.alt='Fotografía '+(index+1);img.draggable=false;
+  btn.appendChild(img);
+  btn.addEventListener('click',()=>select(index));
+  wrap.appendChild(btn);
+ });
+}
+function select(index){
+ if(correct)return;
+ const q=QUESTIONS[number];
+ const cards=[...el('photos').children];
+ cards.forEach(b=>b.classList.remove('wrong','correct'));
+ const key=currentPhotos[index];
+ if(key===q.a){
+  correct=true;cards[index].classList.add('correct');
+  cards.forEach(b=>b.disabled=true);
+  el('message').textContent='¡Muy bien! ✓';el('message').className='message good';
+  el('next').classList.add('show');
+  sound(true);
+ } else {
+  cards[index].classList.add('wrong');
+  el('message').textContent='Prueba otra vez';el('message').className='message no';
+  sound(false);
+ }
+}
+function advance(){
+ if(!correct)return;
+ number++;
+ if(number>=QUESTIONS.length){
+   el('activity').hidden=true;el('end').classList.add('show');
+   el('counter').textContent=QUESTIONS.length+' / '+QUESTIONS.length;
+   el('progress').style.width='100%';
+   sound(true);
+ }else render();
+}
+function restart(){
+ try{window.speechSynthesis?.cancel()}catch(e){}
+ turn=(turn+1)%3;number=0;render();
+}
+function listen(){
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))return;
+ try{
+  window.speechSynthesis.cancel();
+  const speech=new SpeechSynthesisUtterance(QUESTIONS[number].t);
+  speech.lang='es-ES';speech.rate=.82;speech.pitch=1;speech.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const Spanish=voices.find(v=>v.lang.toLowerCase().startsWith('es')&&v.localService) || voices.find(v=>v.lang.toLowerCase().startsWith('es'));
+  if(Spanish)speech.voice=Spanish;
+  window.speechSynthesis.speak(speech);
+ }catch(e){}
+}
+el('listen').addEventListener('click',listen);
+el('restart').addEventListener('click',restart);
+el('again').addEventListener('click',restart);
+el('next').addEventListener('click',advance);
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='ArrowRight'&&correct&&el('end').classList.contains('show')===false)advance();
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Frases y alimentos (elige la imagen)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111;
+      --muted: #666;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --card: #f6f6f6;
+      --border: #e5e7eb;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      width: min(980px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-sizing: border-box;
+    }
+    .top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .counter {
+      font-size: 14px;
+      color: var(--muted);
+      user-select: none;
+      white-space: nowrap;
+    }
+    .instruction {
+      margin: 6px 0 14px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .options { grid-template-columns: 1fr; }
+    }
+    .opt {
+      position: relative;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.06s ease;
+      outline: none;
+    }
+    .opt:active { transform: scale(0.99); }
+    .opt img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .opt .label {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 14px;
+      color: #111;
+    }
+    .opt.ok {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.15);
+    }
+    .opt.bad {
+      border-color: var(--bad);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+    }
+    .feedback {
+      margin-top: 14px;
+      min-height: 58px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fafafa;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .msg { font-size: 18px; font-weight: 700; }
+    .msg.ok { color: var(--ok); }
+    .msg.bad { color: var(--bad); }
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .final { text-align: center; padding: 18px 6px; }
+    .final h2 { margin: 0 0 8px; font-size: 34px; }
+    .final p { margin: 6px 0; color: var(--muted); font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Actividad: elige la imagen correcta">
+      <div id="screen"></div>
+    </div>
+  </div>
+
+<script>
+  const IMG = {
+    yogurt: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+lozwvdGV4dD48L3N2Zz4=",
+    milk: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5G28J+lmzwvdGV4dD48L3N2Zz4=",
+    apple: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5G28J+NjjwvdGV4dD48L3N2Zz4=",
+    water: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+SpzwvdGV4dD48L3N2Zz4=",
+  };
+
+  const ITEMS = [{"sentence": "El niño come yogur", "correct": "yogurt", "wrong": "apple"}, {"sentence": "El bebé bebe leche", "correct": "milk", "wrong": "water"}, {"sentence": "La bebé come manzana", "correct": "apple", "wrong": "yogurt"}, {"sentence": "El niño bebe agua", "correct": "water", "wrong": "milk"}];
+
+  let idx = 0;
+  let locked = false;
+  let firstTryCorrect = 0;
+  let triedThisItem = false;
+
+  function shuffle(arr) {
+    for (let j = arr.length - 1; j > 0; j--) {
+      const k = Math.floor(Math.random() * (j + 1));
+      [arr[j], arr[k]] = [arr[k], arr[j]];
+    }
+    return arr;
+  }
+
+  function render() {
+    const root = document.getElementById("screen");
+    root.innerHTML = "";
+
+    if (idx >= ITEMS.length) {
+      root.innerHTML = `
+        <div class="final">
+          <h2>¡Terminado!</h2>
+          <p><strong>Aciertos al primer intento:</strong> ${firstTryCorrect} / ${ITEMS.length}</p>
+          <p>Pulsa <em>Repetir</em> para volver a jugar.</p>
+          <div style="margin-top:12px;">
+            <button class="btn" onclick="restart()">Repetir</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    locked = false;
+    triedThisItem = false;
+
+    const item = ITEMS[idx];
+    const options = shuffle([
+      { key: item.correct, correct: true },
+      { key: item.wrong, correct: false },
+    ]);
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "top";
+    titleRow.innerHTML = `
+      <div class="title">${item.sentence}</div>
+      <div class="counter">Frase ${idx + 1} / ${ITEMS.length}</div>
+    `;
+
+    const instruction = document.createElement("div");
+    instruction.className = "instruction";
+    instruction.textContent = "Elige la imagen correcta.";
+
+    const optWrap = document.createElement("div");
+    optWrap.className = "options";
+
+    function makeOpt(opt, n) {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.setAttribute("type", "button");
+      btn.innerHTML = `
+        <img alt="Opción ${n}" src="${IMG[opt.key]}">
+        <div class="label">Opción ${n}</div>
+      `;
+      btn.addEventListener("click", () => pick(opt.correct, btn));
+      return btn;
+    }
+
+    const btnA = makeOpt(options[0], 1);
+    const btnB = makeOpt(options[1], 2);
+    optWrap.appendChild(btnA);
+    optWrap.appendChild(btnB);
+
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+    feedback.innerHTML = `
+      <div>
+        <div id="msg" class="msg"> </div>
+        <div id="sub" class="sub"> </div>
+      </div>
+      <button id="nextBtn" class="btn" disabled>Siguiente</button>
+    `;
+
+    root.appendChild(titleRow);
+    root.appendChild(instruction);
+    root.appendChild(optWrap);
+    root.appendChild(feedback);
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      idx++;
+      render();
+    });
+
+    function pick(isCorrect, btnEl) {
+      if (locked) return;
+
+      if (!triedThisItem) {
+        triedThisItem = true;
+        if (isCorrect) firstTryCorrect++;
+      }
+
+      const msg = document.getElementById("msg");
+      const sub = document.getElementById("sub");
+      const nextBtn = document.getElementById("nextBtn");
+
+      if (isCorrect) {
+        locked = true;
+        btnEl.classList.add("ok");
+        msg.textContent = "¡Muy bien!";
+        msg.className = "msg ok";
+        sub.textContent = "Has elegido la imagen correcta.";
+        nextBtn.disabled = false;
+      } else {
+        btnEl.classList.add("bad");
+        msg.textContent = "Inténtalo de nuevo";
+        msg.className = "msg bad";
+        sub.textContent = "Mira la frase y vuelve a elegir.";
+      }
+    }
+  }
+
+  function restart() {
+    idx = 0;
+    locked = false;
+    firstTryCorrect = 0;
+    triedThisItem = false;
+    render();
+  }
+
+  render();
+</script>
+
+
+</body>
+</html>

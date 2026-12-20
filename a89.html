@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Precios y cambio (10 problemas)</title>
+  <style>
+    :root { --pad: 18px; }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:#f6f7fb;
+      color:#111;
+      height:100vh;
+      overflow:hidden;
+    }
+    .wrap{
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: var(--pad);
+    }
+    .card{
+      width:min(980px, 100%);
+      height:min(640px, 100%);
+      background:#fff;
+      border-radius:22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.10);
+      padding: clamp(14px, 2.2vw, 28px);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap: 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .title{
+      margin:0;
+      font-weight:1000;
+      font-size: clamp(20px, 3vw, 34px);
+      line-height:1.1;
+    }
+    .chips{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .chip{
+      background:#f1f3ff;
+      border:1px solid #e2e6ff;
+      border-radius:999px;
+      padding: 8px 12px;
+      font-weight: 900;
+      font-size: clamp(13px, 2vw, 16px);
+      opacity:.92;
+      white-space:nowrap;
+    }
+
+    .story{
+      margin:0;
+      text-align:center;
+      font-size: clamp(15px, 2.2vw, 20px);
+      font-weight: 900;
+      opacity:.9;
+    }
+
+    .scene{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+      flex-wrap:wrap;
+      padding: 6px 0 2px;
+    }
+    .emoji{
+      font-size: clamp(42px, 7vw, 78px);
+      line-height:1;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.07));
+      user-select:none;
+    }
+
+    .q{
+      margin:0;
+      text-align:center;
+      font-size: clamp(16px, 2.3vw, 22px);
+      font-weight: 1000;
+    }
+
+    .options{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+    .btn{
+      border: 2px solid #e7e7ee;
+      background:#fff;
+      border-radius:18px;
+      padding: 14px 10px;
+      cursor:pointer;
+      font-size: clamp(16px, 2.2vw, 20px);
+      font-weight: 1000;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap: 8px;
+      min-height: 96px;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{ background:#f2f4ff; border-color:#d9defc; }
+    .btn:active{ transform: scale(.99); }
+    .btn .oemoji{ font-size: clamp(26px, 5vw, 44px); }
+    .btn[disabled]{ opacity:.55; cursor:not-allowed; }
+
+    /* overlay feedback */
+    .overlay{
+      position:absolute;
+      inset:0;
+      background: rgba(15,18,35,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 16px;
+    }
+    .overlay.show{ display:flex; }
+    .pop{
+      width:min(560px, 100%);
+      background:#fff;
+      border-radius:22px;
+      padding: 18px;
+      text-align:center;
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .big{ font-size: clamp(46px, 7vw, 74px); margin: 6px 0 8px 0; }
+    .pop h2{ margin:0 0 6px 0; font-size: clamp(22px, 3vw, 30px); font-weight:1000; }
+    .pop p{ margin:0; font-size: clamp(16px, 2.2vw, 20px); font-weight:900; opacity:.9; }
+    .mini{ margin-top: 10px; font-size: clamp(14px, 2vw, 16px); font-weight:800; opacity:.75; }
+
+    /* final */
+    .finalBox{
+      display:none;
+      height:100%;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .finalBox.show{ display:flex; }
+    .finalEmoji{ font-size: clamp(56px, 10vw, 110px); }
+    .finalTitle{ font-size: clamp(24px, 3.5vw, 40px); font-weight: 1000; margin:0; }
+    .finalText{ font-size: clamp(16px, 2.2vw, 20px); font-weight: 900; margin:0; opacity:.9; }
+    .restart{
+      margin-top: 8px;
+      border:none;
+      background:#111;
+      color:#fff;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor:pointer;
+    }
+
+    @media (max-width: 700px){
+      .options{ grid-template-columns: 1fr; }
+      .btn{ min-height: 78px; flex-direction:row; justify-content:center; gap: 12px; }
+      .btn .oemoji{ font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div id="game">
+        <div class="top">
+          <h1 class="title" id="title">Precios y cambio 🛒</h1>
+          <div class="chips">
+            <span class="chip" id="progress">Pantalla 1/10</span>
+            <span class="chip" id="score">Aciertos (1er intento): 0 · Fallos (1er intento): 0</span>
+          </div>
+        </div>
+
+        <p class="story" id="story"></p>
+        <div class="scene" id="scene"></div>
+        <p class="q" id="question"></p>
+
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="finalBox" id="finalBox">
+        <div class="finalEmoji" id="finalEmoji">🎉</div>
+        <h2 class="finalTitle" id="finalTitle">¡Compra terminada!</h2>
+        <p class="finalText" id="finalText"></p>
+        <button class="restart" id="restartBtn">Repetir</button>
+      </div>
+
+      <div class="overlay" id="overlay" aria-live="polite">
+        <div class="pop">
+          <div class="big" id="popEmoji">✅</div>
+          <h2 id="popTitle">¡Muy bien!</h2>
+          <p id="popText">Seguimos…</p>
+          <div class="mini" id="popMini">Pasa automáticamente…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Nivel 12: más pasos mentales (sumas/restas con varias unidades, “packs”, comparación, cambio con monedas)
+  const items = [{"title":"Problema 1","story":"Precio de pera · 2 €","scene":["🍐","🍞"],"question":"Añades un producto más (pan) por 1 €. ¿Cuánto pagas en total?","options":[{"label":"3 €","emoji":"💶","correct":true},{"label":"4 €","emoji":"💶","correct":false},{"label":"5 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 2 + 1 = 3 €","no":"Suma los dos precios."},{"title":"Problema 2","story":"Precio de libreta · 4 €","scene":["📒","🖊️"],"question":"Añades un producto más (bolígrafo) por 2 €. ¿Cuánto pagas en total?","options":[{"label":"5 €","emoji":"💶","correct":false},{"label":"6 €","emoji":"💶","correct":true},{"label":"7 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 4 + 2 = 6 €","no":"Suma los dos precios."},{"title":"Problema 3","story":"Precio de balón · 7 €","scene":["⚽","🧢"],"question":"Añades un producto más (gorra) por 5 €. ¿Cuánto pagas en total?","options":[{"label":"10 €","emoji":"💶","correct":false},{"label":"11 €","emoji":"💶","correct":false},{"label":"12 €","emoji":"💶","correct":true}],"ok":"¡Muy bien! 7 + 5 = 12 €","no":"Suma los dos precios."},{"title":"Problema 4","story":"Precio de peluche · 9 €","scene":["🧸","🎁"],"question":"Añades un producto más (regalo) por 6 €. ¿Cuánto pagas en total?","options":[{"label":"15 €","emoji":"💶","correct":true},{"label":"16 €","emoji":"💶","correct":false},{"label":"17 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 9 + 6 = 15 €","no":"Suma los dos precios."},{"title":"Problema 5","story":"Precio de tren · 12 €","scene":["🚂","🧩"],"question":"Añades un producto más (puzle) por 8 €. ¿Cuánto pagas en total?","options":[{"label":"19 €","emoji":"💶","correct":false},{"label":"20 €","emoji":"💶","correct":true},{"label":"21 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 12 + 8 = 20 €","no":"Suma los dos precios."},{"title":"Problema 6","story":"Precio de leche · 2 €","scene":["🥛","💶"],"question":"Pagas con 5 €. ¿Cuánto te devuelven?","options":[{"label":"1 €","emoji":"💶","correct":false},{"label":"2 €","emoji":"💶","correct":false},{"label":"3 €","emoji":"💶","correct":true}],"ok":"¡Muy bien! 5 − 2 = 3 €","no":"Resta el precio al dinero que entregas."},{"title":"Problema 7","story":"Precio de libro · 6 €","scene":["📗","💶"],"question":"Pagas con 10 €. ¿Cuánto te devuelven?","options":[{"label":"4 €","emoji":"💶","correct":true},{"label":"5 €","emoji":"💶","correct":false},{"label":"6 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 10 − 6 = 4 €","no":"Resta el precio al dinero que entregas."},{"title":"Problema 8","story":"Precio de mochila · 14 €","scene":["🎒","💶"],"question":"Pagas con 20 €. ¿Cuánto te devuelven?","options":[{"label":"5 €","emoji":"💶","correct":false},{"label":"6 €","emoji":"💶","correct":true},{"label":"7 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 20 − 14 = 6 €","no":"Resta el precio al dinero que entregas."},{"title":"Problema 9","story":"Precio de dado · 3 €","scene":["🎲","💶"],"question":"Pagas con 10 €. ¿Cuánto te devuelven?","options":[{"label":"5 €","emoji":"💶","correct":false},{"label":"6 €","emoji":"💶","correct":false},{"label":"7 €","emoji":"💶","correct":true}],"ok":"¡Muy bien! 10 − 3 = 7 €","no":"Resta el precio al dinero que entregas."},{"title":"Problema 10","story":"Precio de gorra · 8 €","scene":["🧢","💶"],"question":"Pagas con 20 €. ¿Cuánto te devuelven?","options":[{"label":"12 €","emoji":"💶","correct":true},{"label":"13 €","emoji":"💶","correct":false},{"label":"14 €","emoji":"💶","correct":false}],"ok":"¡Muy bien! 20 − 8 = 12 €","no":"Resta el precio al dinero que entregas."}];
+
+  let idx = 0;
+  let firstAttempt = true;
+  let firstAttemptCorrect = 0;
+  let firstAttemptWrong = 0;
+
+  const elTitle = document.getElementById("title");
+  const elStory = document.getElementById("story");
+  const elScene = document.getElementById("scene");
+  const elQuestion = document.getElementById("question");
+  const elOptions = document.getElementById("options");
+  const elProgress = document.getElementById("progress");
+  const elScore = document.getElementById("score");
+
+  const overlay = document.getElementById("overlay");
+  const popEmoji = document.getElementById("popEmoji");
+  const popTitle = document.getElementById("popTitle");
+  const popText = document.getElementById("popText");
+  const popMini = document.getElementById("popMini");
+
+  const game = document.getElementById("game");
+  const finalBox = document.getElementById("finalBox");
+  const finalText = document.getElementById("finalText");
+  const finalEmoji = document.getElementById("finalEmoji");
+  const finalTitle = document.getElementById("finalTitle");
+  const restartBtn = document.getElementById("restartBtn");
+
+  function beep(ok=true){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = ok ? 880 : 220;
+      g.gain.value = 0.06;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(() => { o.stop(); ctx.close(); }, 130);
+    }catch(e){}
+  }
+  function speak(text){
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      u.rate = 1.0;
+      u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  function showOverlay({title, text, emoji, auto=true}){
+    popEmoji.textContent = emoji;
+    popTitle.textContent = title;
+    popText.textContent = text;
+    popMini.textContent = auto ? "Pasa automáticamente…" : "Prueba otra vez…";
+    overlay.classList.add("show");
+  }
+  function hideOverlay(){ overlay.classList.remove("show"); }
+
+  function setOptionsEnabled(enabled){
+    [...elOptions.querySelectorAll("button")].forEach(b => b.disabled = !enabled);
+  }
+
+  function updateScore(){
+    elScore.textContent = `Aciertos (1er intento): ${firstAttemptCorrect} · Fallos (1er intento): ${firstAttemptWrong}`;
+  }
+
+  function render(){
+    const q = items[idx];
+    firstAttempt = true;
+
+    elTitle.textContent = q.title;
+    elStory.textContent = q.story;
+
+    elScene.innerHTML = "";
+    q.scene.forEach(e => {
+      const s = document.createElement("div");
+      s.className = "emoji";
+      s.textContent = e;
+      elScene.appendChild(s);
+    });
+
+    elQuestion.textContent = q.question;
+
+    elOptions.innerHTML = "";
+    q.options.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.innerHTML = `<div class="oemoji">${opt.emoji}</div><div>${opt.label}</div>`;
+      b.addEventListener("click", () => choose(i));
+      elOptions.appendChild(b);
+    });
+
+    elProgress.textContent = `Pantalla ${idx+1}/10`;
+    updateScore();
+
+    speak("Lee y responde.");
+  }
+
+  function choose(optionIndex){
+    const q = items[idx];
+    const opt = q.options[optionIndex];
+
+    setOptionsEnabled(false);
+
+    if(opt.correct){
+      beep(true);
+      speak("¡Muy bien!");
+      showOverlay({ title:"¡Muy bien!", text:q.ok, emoji:"✅", auto:true });
+      if(firstAttempt) firstAttemptCorrect++;
+
+      setTimeout(() => {
+        hideOverlay();
+        idx++;
+        if(idx >= items.length){
+          finish();
+        }else{
+          render();
+          setOptionsEnabled(true);
+        }
+      }, 1100);
+
+    }else{
+      beep(false);
+      speak("Inténtalo de nuevo");
+      showOverlay({ title:"Inténtalo de nuevo", text:q.no, emoji:"🔁", auto:false });
+      if(firstAttempt) firstAttemptWrong++;
+      firstAttempt = false;
+      updateScore();
+
+      setTimeout(() => {
+        hideOverlay();
+        setOptionsEnabled(true);
+      }, 1100);
+    }
+
+    updateScore();
+  }
+
+  function finish(){
+    game.style.display = "none";
+    finalBox.classList.add("show");
+    finalText.textContent = `Aciertos (1er intento): ${firstAttemptCorrect} · Fallos (1er intento): ${firstAttemptWrong} · Total: 10`;
+
+    if(firstAttemptWrong === 0){
+      finalEmoji.textContent = "🏆";
+      finalTitle.textContent = "¡Compra PERFECTA!";
+      speak("¡Compra perfecta! Ole ahí.");
+      beep(true);
+    }else{
+      finalEmoji.textContent = "🎉";
+      finalTitle.textContent = "¡Compra terminada!";
+      speak("¡Muy bien! Has terminado la compra.");
+      beep(true);
+    }
+  }
+
+  restartBtn.addEventListener("click", () => {
+    idx = 0;
+    firstAttemptCorrect = 0;
+    firstAttemptWrong = 0;
+    finalBox.classList.remove("show");
+    game.style.display = "";
+    render();
+    setOptionsEnabled(true);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

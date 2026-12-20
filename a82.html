@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primer día - Aula Específica</title>
+<style>
+  :root{
+    --bg:#fffdf8; --card:#ffffff; --text:#24313a; --accent:#7cc7b7;
+    --accent2:#f5b8c7; --accent3:#f7d889; --accent4:#a9c7f5;
+    --ok:#6fcf97; --bad:#ff8a8a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#fffdf8,#f7fbff);
+    color:var(--text);min-height:100vh;
+  }
+  header{
+    padding:18px 20px;text-align:center;background:white;border-bottom:3px solid #eef1f3;
+    position:sticky;top:0;z-index:10;
+  }
+  h1{margin:0;font-size:clamp(24px,4vw,42px)}
+  .sub{font-size:clamp(14px,2vw,20px);margin-top:6px}
+  .wrap{max-width:1100px;margin:auto;padding:20px}
+  .menu{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;
+  }
+  button{
+    border:none;border-radius:20px;padding:18px;font-size:clamp(18px,2.6vw,28px);cursor:pointer;
+    min-height:86px;box-shadow:0 5px 0 rgba(0,0,0,.08);transition:.15s transform;
+  }
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+  .b1{background:#dff5ef}.b2{background:#fde6ed}.b3{background:#fff1c9}.b4{background:#e4efff}
+  .b5{background:#efe6ff}.b6{background:#e8f7dc}.b7{background:#ffe7d6}.b8{background:#e7f3f6}
+  .screen{display:none}
+  .screen.active{display:block}
+  .card{
+    background:white;border-radius:24px;padding:22px;margin-top:14px;box-shadow:0 8px 25px rgba(0,0,0,.08);
+  }
+  .title{font-size:clamp(26px,4vw,44px);text-align:center;margin:6px 0 18px}
+  .biggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+  .choice{font-size:clamp(22px,4vw,38px);min-height:120px;background:#f8fafb;border:3px solid #edf0f2}
+  .feedback{
+    min-height:64px;margin:18px 0 4px;text-align:center;font-size:clamp(24px,4vw,42px);font-weight:bold;
+  }
+  .nav{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .nav button{min-height:60px;padding:12px 20px;font-size:22px;background:#eef3f6}
+  .emoji{font-size:60px;display:block}
+  .memory{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:720px;margin:auto}
+  .mcard{font-size:48px;min-height:110px;background:#eaf3ff}
+  .mcard.matched{background:#dff6e7;opacity:.8}
+  .counter{font-size:72px;text-align:center;margin:12px 0}
+  .stars{font-size:58px;letter-spacing:8px;text-align:center}
+  .scene{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px
+  }
+  .scene button{background:#f6f7f8}
+  .tiny{font-size:16px;text-align:center;color:#6b747b}
+  @media (max-width:600px){.memory{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌈 Nuestro primer día 🌈</h1>
+  <div class="sub">Toca una actividad</div>
+</header>
+
+<div class="wrap">
+  <section id="home" class="screen active">
+    <div class="menu">
+      <button class="b1" onclick="go('welcome')">👋 Bienvenida</button>
+      <button class="b2" onclick="go('emotion')">😊 ¿Cómo estoy?</button>
+      <button class="b3" onclick="go('classroom')">🏫 Conozco mi clase</button>
+      <button class="b4" onclick="go('memory')">🧠 Memory</button>
+      <button class="b5" onclick="go('match')">🔎 ¿Qué va junto?</button>
+      <button class="b6" onclick="go('count')">⭐ Contamos</button>
+      <button class="b7" onclick="go('turns')">🎲 Turnos</button>
+      <button class="b8" onclick="go('bye')">🎉 Despedida</button>
+    </div>
+    <p class="tiny">Funciona sin internet. Audio mediante la voz del navegador cuando esté disponible.</p>
+  </section>
+
+  <section id="welcome" class="screen">
+    <div class="card">
+      <div class="title">👋 ¡Hola!</div>
+      <p style="text-align:center;font-size:26px">Toca cómo quieres saludar.</p>
+      <div class="biggrid">
+        <button class="choice" onclick="good('¡Choca esos cinco! 🙌','¡Choca esos cinco!')">🙌<br>Choca cinco</button>
+        <button class="choice" onclick="good('¡Hola con la mano! 👋','¡Hola!')">👋<br>Hola</button>
+        <button class="choice" onclick="good('¡Sonrisa! 😄','¡Qué alegría verte!')">😄<br>Sonrisa</button>
+        <button class="choice" onclick="good('¡Saludo especial! ✨','¡Bienvenido!')">✨<br>Especial</button>
+      </div>
+      <div id="fb-welcome" class="feedback"></div>
+    </div>
+    <navBtns/>
+  </section>
+
+  <section id="emotion" class="screen">
+    <div class="card">
+      <div class="title">😊 ¿Cómo me siento?</div>
+      <div class="biggrid">
+        <button class="choice" onclick="sayEmotion('contento')"><span class="emoji">😄</span>Contento</button>
+        <button class="choice" onclick="sayEmotion('tranquilo')"><span class="emoji">🙂</span>Tranquilo</button>
+        <button class="choice" onclick="sayEmotion('cansado')"><span class="emoji">😴</span>Cansado</button>
+        <button class="choice" onclick="sayEmotion('nervioso')"><span class="emoji">😬</span>Nervioso</button>
+        <button class="choice" onclick="sayEmotion('triste')"><span class="emoji">😢</span>Triste</button>
+        <button class="choice" onclick="sayEmotion('enfadado')"><span class="emoji">😠</span>Enfadado</button>
+      </div>
+      <div id="fb-emotion" class="feedback"></div>
+    </div>
+    <div class="nav"><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+
+  <section id="classroom" class="screen">
+    <div class="card">
+      <div class="title">🏫 Conozco mi clase</div>
+      <p style="text-align:center;font-size:24px">¿Dónde encontramos…?</p>
+      <div class="scene">
+        <button onclick="classAnswer(this,'agua',true)">🚰 Agua</button>
+        <button onclick="classAnswer(this,'agua',false)">📚 Libros</button>
+        <button onclick="classAnswer(this,'agua',false)">🧸 Juguetes</button>
+      </div>
+      <div id="fb-classroom" class="feedback">Busca: 💧 AGUA</div>
+    </div>
+    <div class="nav"><button onclick="nextClassQ()">➡️ Otra</button><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+
+  <section id="memory" class="screen">
+    <div class="card">
+      <div class="title">🧠 Memory</div>
+      <div id="memory-grid" class="memory"></div>
+      <div id="fb-memory" class="feedback"></div>
+    </div>
+    <div class="nav"><button onclick="setupMemory()">🔄 Reiniciar</button><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+
+  <section id="match" class="screen">
+    <div class="card">
+      <div class="title">🔎 ¿Qué va junto?</div>
+      <p id="matchQ" style="text-align:center;font-size:30px"></p>
+      <div id="matchOptions" class="biggrid"></div>
+      <div id="fb-match" class="feedback"></div>
+    </div>
+    <div class="nav"><button onclick="newMatch()">➡️ Otra</button><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+
+  <section id="count" class="screen">
+    <div class="card">
+      <div class="title">⭐ Contamos</div>
+      <div id="stars" class="stars"></div>
+      <p style="text-align:center;font-size:26px">¿Cuántas estrellas hay?</p>
+      <div id="countBtns" class="biggrid"></div>
+      <div id="fb-count" class="feedback"></div>
+    </div>
+    <div class="nav"><button onclick="newCount()">➡️ Otra</button><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+
+  <section id="turns" class="screen">
+    <div class="card">
+      <div class="title">🎲 ¿A quién le toca?</div>
+      <p style="text-align:center;font-size:24px">Pulsa el botón para elegir turno.</p>
+      <div id="turnResult" class="counter">🎲</div>
+      <div style="text-align:center"><button class="b3" onclick="pickTurn()">🎯 Elegir turno</button></div>
+      <p class="tiny">Puedes cambiar los nombres editando la lista “students” al final del archivo.</p>
+    </div>
+    <div class="nav"><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+
+  <section id="bye" class="screen">
+    <div class="card">
+      <div class="title">🎉 ¡Primer día superado!</div>
+      <p style="text-align:center;font-size:30px">Elige lo que más te ha gustado.</p>
+      <div class="biggrid">
+        <button class="choice" onclick="good('¡Los juegos! 🎮','Te han gustado los juegos')">🎮<br>Juegos</button>
+        <button class="choice" onclick="good('¡Los amigos! 🧑‍🤝‍🧑','Te han gustado los amigos')">🧑‍🤝‍🧑<br>Amigos</button>
+        <button class="choice" onclick="good('¡La clase! 🏫','Te ha gustado la clase')">🏫<br>Clase</button>
+        <button class="choice" onclick="good('¡Todo! 🌟','¡Te ha gustado todo!')">🌟<br>Todo</button>
+      </div>
+      <div id="fb-bye" class="feedback"></div>
+    </div>
+    <div class="nav"><button onclick="go('home')">🏠 Menú</button></div>
+  </section>
+</div>
+
+<script>
+let current='home';
+function go(id){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); current=id;
+  if(id==='memory') setupMemory();
+  if(id==='match') newMatch();
+  if(id==='count') newCount();
+}
+function speak(t){
+  try{speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}
+}
+function sparkle(){
+  const d=document.createElement('div');d.textContent='✨ ⭐ ✨';d.style.cssText='position:fixed;left:50%;top:25%;transform:translate(-50%,-50%);font-size:70px;z-index:50;pointer-events:none';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),900);
+}
+function good(txt,voice){
+  const el=document.querySelector('#'+current+' .feedback');
+  if(el)el.textContent=txt;speak(voice||'¡Muy bien!');sparkle();
+}
+function sayEmotion(x){
+  const el=document.getElementById('fb-emotion');
+  el.textContent='Hoy me siento '+x+' '+({contento:'😄',tranquilo:'🙂',cansado:'😴',nervioso:'😬',triste:'😢',enfadado:'😠'}[x]);
+  speak('Hoy me siento '+x);
+}
+let classQs=[
+  {q:'💧 AGUA',correct:'🚰 Agua',opts:['🚰 Agua','📚 Libros','🧸 Juguetes']},
+  {q:'📚 LIBROS',correct:'📚 Libros',opts:['🖍️ Colores','📚 Libros','🚪 Puerta']},
+  {q:'🚪 PUERTA',correct:'🚪 Puerta',opts:['🪑 Silla','🚪 Puerta','⚽ Pelota']},
+  {q:'🖍️ COLORES',correct:'🖍️ Colores',opts:['🖍️ Colores','🥪 Desayuno','🧸 Juguetes']}
+], classIndex=0;
+function renderClass(){
+  const q=classQs[classIndex];
+  document.getElementById('fb-classroom').textContent='Busca: '+q.q;
+  const scene=document.querySelector('#classroom .scene'); scene.innerHTML='';
+  q.opts.forEach(o=>{
+    const b=document.createElement('button');b.textContent=o;b.onclick=()=>classAnswer2(o===q.correct,o);scene.appendChild(b)
+  })
+}
+function nextClassQ(){classIndex=(classIndex+1)%classQs.length;renderClass()}
+function classAnswer2(ok,label){
+  if(ok){document.getElementById('fb-classroom').textContent='✅ ¡Muy bien! '+label;speak('¡Muy bien!');sparkle()}
+  else{document.getElementById('fb-classroom').textContent='🔁 Prueba otra vez';speak('Prueba otra vez')}
+}
+function classAnswer(){}
+
+let memFirst=null,memLock=false,memMatched=0;
+function setupMemory(){
+  const icons=['🐶','🐱','🚗','🌞','🐶','🐱','🚗','🌞'].sort(()=>Math.random()-.5);
+  const g=document.getElementById('memory-grid');g.innerHTML='';memFirst=null;memLock=false;memMatched=0;
+  icons.forEach((ic,i)=>{
+    let b=document.createElement('button');b.className='mcard';b.dataset.icon=ic;b.dataset.i=i;b.textContent='❓';
+    b.onclick=()=>flipMem(b);g.appendChild(b);
+  });
+  document.getElementById('fb-memory').textContent='';
+}
+function flipMem(b){
+  if(memLock||b.classList.contains('matched')||b===memFirst)return;
+  b.textContent=b.dataset.icon;
+  if(!memFirst){memFirst=b;return}
+  if(memFirst.dataset.icon===b.dataset.icon){
+    memFirst.classList.add('matched');b.classList.add('matched');memMatched+=2;
+    memFirst=null;speak('¡Pareja!');sparkle();
+    if(memMatched===8){document.getElementById('fb-memory').textContent='🏆 ¡Memory completado!';speak('¡Memory completado!')}
+  }else{
+    memLock=true;let a=memFirst;setTimeout(()=>{a.textContent='❓';b.textContent='❓';memFirst=null;memLock=false},800);
+  }
+}
+
+let matches=[
+  {q:'🐶 Perro',good:'🦴 Hueso',opts:['🦴 Hueso','📘 Libro','🚲 Bici']},
+  {q:'🪥 Cepillo de dientes',good:'🦷 Dientes',opts:['🦷 Dientes','👟 Zapato','🍎 Manzana']},
+  {q:'☔ Paraguas',good:'🌧️ Lluvia',opts:['🌧️ Lluvia','☀️ Sol','🔥 Fuego']},
+  {q:'✏️ Lápiz',good:'📄 Papel',opts:['📄 Papel','🥄 Cuchara','⚽ Pelota']}
+], matchIdx=0;
+function newMatch(){
+  matchIdx=Math.floor(Math.random()*matches.length);let m=matches[matchIdx];
+  document.getElementById('matchQ').textContent='¿Qué va con '+m.q+'?';
+  const o=document.getElementById('matchOptions');o.innerHTML='';
+  m.opts.sort(()=>Math.random()-.5).forEach(x=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=x;b.onclick=()=>answerMatch(x===m.good);o.appendChild(b)
+  });
+  document.getElementById('fb-match').textContent='';
+}
+function answerMatch(ok){
+  let f=document.getElementById('fb-match');
+  if(ok){f.textContent='✅ ¡Correcto!';speak('¡Correcto!');sparkle()} else {f.textContent='🔁 Prueba otra vez';speak('Prueba otra vez')}
+}
+
+let countN=1;
+function newCount(){
+  countN=1+Math.floor(Math.random()*5);
+  document.getElementById('stars').textContent='⭐ '.repeat(countN);
+  const box=document.getElementById('countBtns');box.innerHTML='';
+  [1,2,3,4,5].forEach(n=>{
+    let b=document.createElement('button');b.className='choice';b.textContent=n;b.onclick=()=>answerCount(n);box.appendChild(b)
+  });document.getElementById('fb-count').textContent='';
+}
+function answerCount(n){
+  const f=document.getElementById('fb-count');
+  if(n===countN){f.textContent='✅ ¡Sí! Hay '+countN;speak('¡Muy bien! Hay '+countN);sparkle()}
+  else{f.textContent='🔁 Cuenta otra vez';speak('Cuenta otra vez')}
+}
+
+const students=['Equipo 1','Equipo 2','Equipo 3','Equipo 4'];
+function pickTurn(){
+  const name=students[Math.floor(Math.random()*students.length)];
+  document.getElementById('turnResult').textContent='👉 '+name;
+  speak('Le toca a '+name);sparkle();
+}
+
+renderClass();
+</script>
+</body>
+</html>

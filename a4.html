@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arrastra y une - Alimentos (Lectura global)</title>
+  <style>
+    :root{
+      --bg:#ffffff; --text:#111111; --muted:#666666; --box:#ffffff; --line:#222222;
+      --ok:#18a957; --bad:#d92b2b; --shadow:0 6px 14px rgba(0,0,0,.10); --r:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg); color:var(--text);
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      padding:18px; user-select:none; overflow:hidden;
+    }
+    .app{ width:min(1200px,98vw); padding:18px 18px 22px; }
+    .row{ display:flex; gap:18px; justify-content:space-between; align-items:flex-start; width:100%; }
+    .pictoCard{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:12px; padding:10px 8px; }
+    .picto{ width:min(170px,19vw); height:min(170px,19vw); max-width:190px; max-height:190px; object-fit:contain; display:block; }
+    .drop{
+      width:100%; max-width:220px; height:72px; border:3px solid var(--line); border-radius:var(--r);
+      background:var(--box); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow);
+      transition:transform .12s ease,border-color .12s ease,background .12s ease;
+    }
+    .drop.hint{ transform:scale(1.03); background:rgba(0,0,0,.03); }
+    .drop.ok{ border-color:var(--ok); background:rgba(24,169,87,.08); }
+    .drop.bad{ border-color:var(--bad); background:rgba(217,43,43,.08); }
+    .dropText{ font-weight:900; letter-spacing:.8px; font-size:clamp(18px,2vw,26px); line-height:1; padding:0 10px; text-align:center; }
+    .dropPlaceholder{ color:var(--muted); font-weight:800; letter-spacing:.5px; font-size:14px; }
+    .wordsRow{ margin-top:30px; display:flex; gap:18px; justify-content:space-between; align-items:center; width:100%; }
+    .word{
+      flex:1 1 0; max-width:260px; border:3px solid var(--line); border-radius:var(--r); padding:16px 14px;
+      text-align:center; font-size:clamp(20px,2.2vw,30px); font-weight:1000; letter-spacing:1px;
+      background:#fff; box-shadow:var(--shadow); cursor:grab; touch-action:none; user-select:none;
+      transition:opacity .15s ease,border-color .15s ease,background .15s ease;
+    }
+    .word:active{ cursor:grabbing; }
+    .word.done{ opacity:.55; cursor:default; border-color:var(--ok); background:rgba(24,169,87,.06); box-shadow:none; }
+    .dragging{
+      position:fixed !important; left:0; top:0; z-index:9999; width:240px;
+      cursor:grabbing !important; pointer-events:none; transform:translate3d(0,0,0);
+    }
+    .overlay{
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+      background:rgba(255,255,255,.92); opacity:0; pointer-events:none; transition:opacity .18s ease;
+    }
+    .overlay.show{ opacity:1; pointer-events:auto; }
+    .msg{ border:3px solid var(--line); border-radius:22px; padding:22px; text-align:center; background:#fff; box-shadow:var(--shadow); width:min(560px,92vw); }
+    .msg .t1{ font-weight:1000; letter-spacing:1px; font-size:clamp(28px,4vw,46px); margin-bottom:8px; }
+    .msg .t2{ font-weight:800; color:var(--muted); font-size:clamp(16px,2.3vw,22px); margin-bottom:14px; }
+    .btn{ display:inline-block; border:3px solid var(--line); border-radius:16px; padding:10px 14px; font-weight:1000; letter-spacing:.6px; cursor:pointer; background:#fff; }
+    .shake{ animation:shake .25s ease-in-out; }
+    @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }
+    .hintBar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; }
+    .hintBar .small{ font-weight:900; letter-spacing:.6px; }
+    .hintBar .tiny{ color:var(--muted); font-weight:800; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="hintBar">
+      <div class="small">ALIMENTOS · ARRASTRA Y UNE</div>
+      <div class="tiny" id="progress">Pantalla 1</div>
+    </div>
+    <div class="row" id="pictosRow"></div>
+    <div class="wordsRow" id="wordsRow"></div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="msg">
+      <div class="t1" id="ovT1">¡MUY BIEN!</div>
+      <div class="t2" id="ovT2">Pasamos a la siguiente…</div>
+      <div class="btn" id="restartBtn" style="display:none;">REPETIR</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const ITEMS = [{"key": "agua", "word": "AGUA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%92%A7%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EAGUA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "zumo", "word": "ZUMO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%A4%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EZUMO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "leche", "word": "LECHE", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%9B%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3ELECHE%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "yogur", "word": "YOGUR", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%A3%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EYOGUR%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "queso", "word": "QUESO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A7%80%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EQUESO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "manzana", "word": "MANZANA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%8E%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EMANZANA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "platano", "word": "PLÁTANO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%8C%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EPL%C3%81TANO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "naranja", "word": "NARANJA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%8A%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3ENARANJA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "limon", "word": "LIMÓN", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%8B%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3ELIM%C3%93N%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "pan", "word": "PAN", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%9E%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EPAN%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "galleta", "word": "GALLETA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%AA%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EGALLETA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "arroz", "word": "ARROZ", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%9A%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EARROZ%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "pasta", "word": "PASTA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%9D%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EPASTA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "sopa", "word": "SOPA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%A3%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3ESOPA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "ensalada", "word": "ENSALADA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%97%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EENSALADA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "huevo", "word": "HUEVO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%9A%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EHUEVO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "pollo", "word": "POLLO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%97%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EPOLLO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "pescado", "word": "PESCADO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%90%9F%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EPESCADO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "jamon", "word": "JAMÓN", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%93%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EJAM%C3%93N%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "tomate", "word": "TOMATE", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%85%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3ETOMATE%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "zanahoria", "word": "ZANAHORIA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%95%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EZANAHORIA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "patata", "word": "PATATA", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A5%94%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EPATATA%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "chocolate", "word": "CHOCOLATE", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%AB%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3ECHOCOLATE%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}, {"key": "helado", "word": "HELADO", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%3E%0A%20%20%20%20%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%2264%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23222222%22%20stroke-width%3D%2216%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22240%22%20font-size%3D%22160%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8D%A6%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22392%22%20font-size%3D%2254%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23111111%22%3EHELADO%3C/text%3E%0A%20%20%20%20%3C/svg%3E"}];
+  const PER_SCREEN = 4;
+
+  const pictosRow = document.getElementById("pictosRow");
+  const wordsRow  = document.getElementById("wordsRow");
+  const overlay   = document.getElementById("overlay");
+  const ovT1      = document.getElementById("ovT1");
+  const ovT2      = document.getElementById("ovT2");
+  const restartBtn= document.getElementById("restartBtn");
+  const progress  = document.getElementById("progress");
+
+  let order = [];
+  let screen = 0;
+  let matchedThisScreen = 0;
+
+  let active = null;
+  let ghost = null;
+  let pointerId = null;
+  let offsetX = 0, offsetY = 0;
+
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  };
+
+  function speak(text){
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES"; u.rate = 1.05;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  function beep(ok=true){
+    try{
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = ok ? 880 : 220;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(ok ? 0.18 : 0.14, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (ok ? 0.18 : 0.22));
+      o.stop(ctx.currentTime + (ok ? 0.20 : 0.25));
+      setTimeout(()=>ctx.close(), 450);
+    }catch(e){}
+  }
+
+  function showOverlay(t1, t2, showRestart=false){
+    ovT1.textContent = t1;
+    ovT2.textContent = t2;
+    restartBtn.style.display = showRestart ? "inline-block" : "none";
+    overlay.classList.add("show");
+  }
+  function hideOverlay(){ overlay.classList.remove("show"); }
+
+  function chunk(){
+    const start = screen * PER_SCREEN;
+    return order.slice(start, start + PER_SCREEN);
+  }
+
+  function render(){
+    hideOverlay();
+    pictosRow.innerHTML = "";
+    wordsRow.innerHTML = "";
+    matchedThisScreen = 0;
+
+    const totalScreens = Math.ceil(order.length / PER_SCREEN);
+    progress.textContent = `Pantalla ${screen+1} / ${totalScreens}`;
+
+    const c = chunk();
+    const pictos = c;
+    const words  = shuffle(c);
+
+    pictos.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "pictoCard";
+
+      const img = document.createElement("img");
+      img.className = "picto";
+      img.alt = item.word;
+      img.src = item.src;
+      img.draggable = false;
+
+      const drop = document.createElement("div");
+      drop.className = "drop";
+      drop.dataset.key = item.key;
+
+      const ph = document.createElement("div");
+      ph.className = "dropPlaceholder";
+      ph.textContent = "⬇️";
+      drop.appendChild(ph);
+
+      card.appendChild(img);
+      card.appendChild(drop);
+      pictosRow.appendChild(card);
+    });
+
+    words.forEach(item => {
+      const w = document.createElement("div");
+      w.className = "word";
+      w.textContent = item.word;
+      w.dataset.key = item.key;
+      w.addEventListener("pointerdown", onDown, {passive:false});
+      wordsRow.appendChild(w);
+    });
+  }
+
+  function getDropAtPoint(x, y){
+    const drops = Array.from(document.querySelectorAll(".drop"));
+    for(const d of drops){
+      const r = d.getBoundingClientRect();
+      if(x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return d;
+    }
+    return null;
+  }
+  function clearHints(){ document.querySelectorAll(".drop").forEach(d => d.classList.remove("hint")); }
+
+  function lockIntoDrop(wordEl, dropEl){
+    dropEl.classList.remove("hint","bad");
+    dropEl.classList.add("ok");
+    dropEl.innerHTML = "";
+    const t = document.createElement("div");
+    t.className = "dropText";
+    t.textContent = wordEl.textContent;
+    dropEl.appendChild(t);
+
+    wordEl.classList.add("done");
+    wordEl.style.visibility = "hidden";
+  }
+
+  function onDown(e){
+    const w = e.currentTarget;
+    if(w.classList.contains("done")) return;
+    e.preventDefault();
+
+    pointerId = e.pointerId;
+    active = w;
+
+    const r = w.getBoundingClientRect();
+    ghost = w.cloneNode(true);
+    ghost.classList.add("dragging");
+    ghost.style.width = r.width + "px";
+    document.body.appendChild(ghost);
+
+    offsetX = e.clientX - r.left;
+    offsetY = e.clientY - r.top;
+    moveGhost(e.clientX, e.clientY);
+
+    w.setPointerCapture(pointerId);
+    w.addEventListener("pointermove", onMove, {passive:false});
+    w.addEventListener("pointerup", onUp, {passive:false});
+    w.addEventListener("pointercancel", onUp, {passive:false});
+  }
+
+  function moveGhost(clientX, clientY){
+    if(!ghost) return;
+    ghost.style.left = (clientX - offsetX) + "px";
+    ghost.style.top  = (clientY - offsetY) + "px";
+  }
+
+  function onMove(e){
+    if(!active || e.pointerId !== pointerId) return;
+    e.preventDefault();
+
+    moveGhost(e.clientX, e.clientY);
+
+    const d = getDropAtPoint(e.clientX, e.clientY);
+    clearHints();
+    if(d) d.classList.add("hint");
+  }
+
+  function cleanupDrag(){
+    clearHints();
+    if(ghost){ ghost.remove(); ghost=null; }
+    if(active){
+      active.removeEventListener("pointermove", onMove);
+      active.removeEventListener("pointerup", onUp);
+      active.removeEventListener("pointercancel", onUp);
+    }
+    active = null;
+    pointerId = null;
+  }
+
+  function onUp(e){
+    if(!active || e.pointerId !== pointerId) return;
+    e.preventDefault();
+
+    const w = active;
+    const drop = getDropAtPoint(e.clientX, e.clientY);
+
+    if(!drop){ cleanupDrag(); return; }
+
+    if(drop.classList.contains("ok")){
+      beep(false); speak("Ese ya está");
+      drop.classList.add("bad"); setTimeout(()=>drop.classList.remove("bad"), 220);
+      cleanupDrag(); return;
+    }
+
+    const correct = (drop.dataset.key === w.dataset.key);
+
+    if(correct){
+      matchedThisScreen++;
+      beep(true);
+      speak(shuffle(["¡Muy bien!", "¡Genial!", "¡Estupendo!", "¡Perfecto!", "¡Magnífico!"])[0]);
+      lockIntoDrop(w, drop);
+      cleanupDrag();
+
+      if(matchedThisScreen >= PER_SCREEN) setTimeout(nextScreenOrFinish, 750);
+    } else {
+      beep(false); speak("Inténtalo otra vez");
+      drop.classList.add("bad");
+      if(ghost) ghost.classList.add("shake");
+      setTimeout(()=>drop.classList.remove("bad"), 260);
+      cleanupDrag();
+    }
+  }
+
+  function nextScreenOrFinish(){
+    const totalScreens = Math.ceil(order.length / PER_SCREEN);
+    const last = (screen + 1 >= totalScreens);
+
+    if(!last){
+      showOverlay("¡MUY BIEN!", "Pasamos a la siguiente…");
+      setTimeout(() => { screen++; render(); }, 650);
+    } else {
+      showOverlay("TERMINADO", "¡Has unido todas las palabras!", true);
+      speak("¡Terminado!"); beep(true);
+    }
+  }
+
+  function start(){
+    order = shuffle(ITEMS);
+    screen = 0;
+    matchedThisScreen = 0;
+    render();
+  }
+
+  restartBtn.addEventListener("click", start);
+  start();
+})();
+</script>
+</body>
+</html>

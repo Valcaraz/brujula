@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lectura visual · Un sueño en la cocina</title>
+<style>
+:root {
+  --bg:#fff8ec; --card:#ffffff; --ink:#24313d; --accent:#d85b35;
+  --accent2:#2e7d6e; --line:#eadcc9; --ok:#2e8b57; --bad:#c94a4a;
+  --soft:#fff1df; --soft2:#eef8f4; --yellow:#fff5b8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:ui-rounded,"Trebuchet MS",Arial,sans-serif;
+  background:linear-gradient(180deg,#fff8ec,#fffdf8); color:var(--ink);
+  min-height:100vh; -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit}
+.app{max-width:1100px;margin:auto;padding:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.title{font-size:clamp(24px,4vw,42px);font-weight:900;line-height:1.05}
+.badge{background:var(--accent);color:white;border-radius:999px;padding:9px 15px;font-size:17px;font-weight:900;white-space:nowrap}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:0 10px 30px rgba(80,55,30,.08)}
+.reading-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;padding:22px}
+.story h2{font-size:clamp(24px,3vw,34px);margin:0 0 12px;color:var(--accent2)}
+.story p{font-size:clamp(20px,2.4vw,27px);line-height:1.55;margin:0 0 14px}
+.story strong{background:var(--yellow);padding:0 4px;border-radius:5px}
+.hero{display:flex;align-items:center;justify-content:center;min-height:330px;background:var(--soft);border-radius:22px;padding:14px}
+.hero img{max-width:100%;max-height:320px;object-fit:contain;border-radius:18px}
+.summary{margin-top:20px;padding:18px;background:var(--soft2);border:3px solid #cfe5dc;border-radius:22px}
+.summary h3{margin:0 0 12px;font-size:24px;color:var(--accent2)}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sum-card{background:white;border:2px solid #d8e8e2;border-radius:16px;padding:13px 14px;font-size:18px;line-height:1.25}
+.sum-card b{display:block;font-size:19px;margin-bottom:4px}
+.arrow{font-weight:900;color:var(--accent)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:18px 0 4px}
+.bigbtn{border:0;border-radius:18px;padding:15px 22px;min-height:58px;background:var(--accent2);color:white;font-weight:900;font-size:20px;box-shadow:0 5px 0 rgba(0,0,0,.10);cursor:pointer}
+.bigbtn.secondary{background:#6f7680}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.10)}
+.quiz{display:none;padding:22px}
+.quiz.active{display:block}
+.progress-wrap{height:18px;background:#f0e7da;border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress{height:100%;background:var(--accent2);width:0%;transition:width .3s}
+.qgrid{display:grid;grid-template-columns:.68fr 1.32fr;gap:22px;align-items:center}
+.qimg{background:var(--soft);border-radius:22px;min-height:280px;padding:12px;display:flex;align-items:center;justify-content:center}
+.qimg img{max-width:100%;max-height:320px;object-fit:contain;border-radius:18px}
+.qtext{font-size:clamp(25px,3.5vw,40px);font-weight:900;line-height:1.15;margin:0 0 18px}
+.options{display:grid;gap:14px}
+.option{width:100%;text-align:left;border:3px solid var(--line);border-radius:20px;background:white;padding:17px 20px;min-height:70px;font-size:clamp(20px,2.5vw,28px);font-weight:800;cursor:pointer}
+.option.correct{background:#e7f7ee;border-color:var(--ok)}
+.option.wrong{background:#fdeaea;border-color:var(--bad)}
+.feedback{min-height:42px;margin-top:14px;font-size:22px;font-weight:900;text-align:center}
+.final{display:none;text-align:center;padding:32px}
+.final.active{display:block}
+.final h2{font-size:clamp(30px,5vw,54px);margin:0 0 8px;color:var(--accent2)}
+.final p{font-size:clamp(20px,2.8vw,30px)}
+.stars{font-size:48px;letter-spacing:4px;margin:10px 0}
+.small{font-size:16px;color:#6b6b6b;text-align:center;margin-top:10px}
+@media(max-width:760px){
+  .reading-grid,.qgrid{grid-template-columns:1fr}
+  .hero{min-height:220px}
+  .hero img{max-height:240px}
+  .summary-grid{grid-template-columns:1fr}
+  .qimg{min-height:200px}
+  .qimg img{max-height:230px}
+  .app{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title">🍲 Un sueño en la cocina</div>
+    <div class="badge">Lectura visual</div>
+  </div>
+
+  <section id="reading" class="panel">
+    <div class="reading-grid">
+      <div class="story">
+        <h2>Lee despacio</h2>
+        
+<p><strong>Remy</strong> es un ratón que sueña con ser <strong>cocinero</strong>. 
+Tiene un <strong>olfato extraordinario</strong> y distingue sabores que otros no notan.</p>
+
+<p>Un día conoce a <strong>Linguini</strong>, un joven que trabaja en un restaurante y todavía no sabe cocinar bien.</p>
+
+<p><strong>Remy piensa las recetas</strong> y <strong>Linguini sigue sus indicaciones</strong>. 
+Juntos forman un buen <strong>equipo</strong>, aunque deben guardar su <strong>secreto</strong>.</p>
+
+<p><strong>Colette</strong> ayuda a Linguini a aprender y <strong>Skinner</strong> empieza a sospechar. 
+La historia nos recuerda que el <strong>talento</strong> puede aparecer donde menos lo esperamos.</p>
+
+
+        <div class="summary">
+          <h3>🧠 Esquema rápido</h3>
+          <div class="summary-grid">
+            <div class="sum-card"><b>🐭 Remy</b>Sueña con ser <strong>cocinero</strong>.</div>
+            <div class="sum-card"><b>👨‍🍳 Linguini</b>Necesita <strong>ayuda</strong> para cocinar.</div>
+            <div class="sum-card"><b>🤝 Juntos</b><span class="arrow">Remy piensa → Linguini actúa.</span></div>
+            <div class="sum-card"><b>💡 Idea clave</b>El <strong>talento</strong> puede aparecer donde menos lo esperamos.</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="bigbtn" id="speakBtn">🔊 Escuchar</button>
+          <button class="bigbtn" id="quizBtn">✅ Preguntas</button>
+        </div>
+      </div>
+      <div class="hero">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CA8J+lhDwvdGV4dD48L3N2Zz4=" alt="Ratón cocinero con cuchara">
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="panel quiz">
+    <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+    <div class="qgrid">
+      <div class="qimg"><img id="qimg" alt=""></div>
+      <div>
+        <div id="counter" class="badge" style="display:inline-block;margin-bottom:14px"></div>
+        <h2 id="qtext" class="qtext"></h2>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="bigbtn secondary" id="backReading">📖 Volver a la lectura</button>
+    </div>
+  </section>
+
+  <section id="final" class="panel final">
+    <div class="stars">⭐ ⭐ ⭐</div>
+    <h2>¡Muy bien!</h2>
+    <p id="score"></p>
+    <div class="controls">
+      <button class="bigbtn" id="restart">🔁 Repetir preguntas</button>
+      <button class="bigbtn secondary" id="readAgain">📖 Leer otra vez</button>
+    </div>
+  </section>
+
+  <div class="small">Lectura breve, palabras clave destacadas, esquema visual y respuestas táctiles.</div>
+</div>
+
+<script>
+const IMAGES = {"remy": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QgDwvdGV4dD48L3N2Zz4=", "skinner": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+nkeKAjfCfjbM8L3RleHQ+PC9zdmc+", "emile": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+QrTwvdGV4dD48L3N2Zz4=", "remy_spoon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CA8J+lhDwvdGV4dD48L3N2Zz4=", "colette": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+RqeKAjfCfjbM8L3RleHQ+PC9zdmc+", "linguini": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+RqOKAjfCfjbM8L3RleHQ+PC9zdmc+", "remy_cheese": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CA8J+ngDwvdGV4dD48L3N2Zz4="};
+const QUESTIONS = [{"q": "¿Cuál es el sueño de Remy?", "opts": ["Ser cantante", "Ser cocinero", "Ser conductor"], "correct": 1, "img": "remy_spoon"}, {"q": "¿Qué hace especialmente bien Remy?", "opts": ["Tocar música", "Correr muy rápido", "Distinguir olores y sabores"], "correct": 2, "img": "remy"}, {"q": "¿Cómo trabajan Remy y Linguini?", "opts": ["Remy piensa y Linguini sigue sus indicaciones", "Linguini enseña a Remy a cocinar", "Los dos hacen cosas distintas sin ayudarse"], "correct": 0, "img": "linguini"}, {"q": "¿Quién ayuda a Linguini a aprender en la cocina?", "opts": ["Emile", "Colette", "Skinner"], "correct": 1, "img": "colette"}, {"q": "¿Qué problema tienen Remy y Linguini?", "opts": ["No encuentran el restaurante", "No tienen comida", "Deben guardar su secreto"], "correct": 2, "img": "skinner"}, {"q": "¿Qué idea transmite mejor la lectura?", "opts": ["El talento puede aparecer donde menos se espera", "Solo aprende quien ya sabe mucho", "Trabajar en equipo no sirve"], "correct": 0, "img": "remy_cheese"}];
+let index=0, score=0, locked=false;
+
+const reading=document.getElementById('reading');
+const quiz=document.getElementById('quiz');
+const final=document.getElementById('final');
+const qtext=document.getElementById('qtext');
+const qimg=document.getElementById('qimg');
+const options=document.getElementById('options');
+const feedback=document.getElementById('feedback');
+const progress=document.getElementById('progress');
+const counter=document.getElementById('counter');
+
+function showQuiz(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  reading.style.display='none';
+  final.classList.remove('active');
+  quiz.classList.add('active');
+  renderQuestion();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderQuestion(){
+  locked=false; feedback.textContent='';
+  const q=QUESTIONS[index];
+  qtext.textContent=q.q; qimg.src=IMAGES[q.img];
+  counter.textContent=`Pregunta ${index+1} de ${QUESTIONS.length}`;
+  progress.style.width=`${(index/QUESTIONS.length)*100}%`;
+  options.innerHTML='';
+  q.opts.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='option'; b.textContent=t;
+    b.onclick=()=>choose(i,b);
+    options.appendChild(b);
+  });
+}
+function choose(i,btn){
+  if(locked) return;
+  const q=QUESTIONS[index];
+  if(i===q.correct){
+    locked=true; score++; btn.classList.add('correct'); feedback.textContent='✅ ¡Muy bien!';
+    setTimeout(()=>{index++; index<QUESTIONS.length?renderQuestion():finish();},700);
+  } else {
+    btn.classList.add('wrong'); feedback.textContent='🔎 Mira la lectura y prueba otra vez.';
+    setTimeout(()=>btn.classList.remove('wrong'),650);
+  }
+}
+function finish(){
+  quiz.classList.remove('active'); final.classList.add('active');
+  document.getElementById('score').textContent=`Has acertado ${score} de ${QUESTIONS.length} preguntas.`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('quizBtn').onclick=()=>{index=0;score=0;showQuiz();};
+document.getElementById('restart').onclick=()=>{index=0;score=0;showQuiz();};
+document.getElementById('backReading').onclick=()=>{quiz.classList.remove('active');reading.style.display='block';window.scrollTo({top:0,behavior:'smooth'});};
+document.getElementById('readAgain').onclick=()=>{final.classList.remove('active');reading.style.display='block';window.scrollTo({top:0,behavior:'smooth'});};
+document.getElementById('speakBtn').onclick=()=>{
+  if(!('speechSynthesis' in window)) return alert('Este navegador no permite lectura en voz alta.');
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance("Remy es un ratón que sueña con ser cocinero. Tiene un olfato extraordinario y distingue sabores que otros no notan. Un día conoce a Linguini, un joven que trabaja en un restaurante y todavía no sabe cocinar bien. Remy piensa las recetas y Linguini sigue sus indicaciones. Juntos forman un buen equipo, aunque deben guardar su secreto. Colette ayuda a Linguini a aprender y Skinner empieza a sospechar que algo extraño ocurre. La historia nos recuerda que el talento puede aparecer donde menos lo esperamos y que aprender requiere práctica, confianza y ayuda.");
+  u.lang='es-ES'; u.rate=.88; speechSynthesis.speak(u);
+};
+</script>
+</body>
+</html>

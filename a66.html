@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lectura de frases sencillas</title>
+  <style>
+    :root {
+      --bg1: #f7fbff;
+      --bg2: #eaf5ff;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --ok: #13a10e;
+      --bad: #d13438;
+      --blue: #2563eb;
+      --yellow: #fff4c2;
+      --shadow: 0 14px 35px rgba(15, 23, 42, 0.16);
+      --radius: 28px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+    .app {
+      width: min(1180px, 100%);
+      background: rgba(255,255,255,0.9);
+      border-radius: 34px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,0.9);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+    }
+    .badge {
+      background: var(--yellow);
+      border: 3px solid #ffd84d;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 18px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 18px;
+      border: 2px solid #bfdbfe;
+    }
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      transition: width 0.35s ease;
+    }
+    .sentence-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: clamp(18px, 3vw, 34px);
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+      border: 3px solid #dbeafe;
+    }
+    .instruction {
+      color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .sentence {
+      font-size: clamp(2.1rem, 6vw, 5.2rem);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(12px, 2vw, 24px);
+      margin-top: 12px;
+    }
+    .option {
+      appearance: none;
+      border: 5px solid transparent;
+      background: white;
+      border-radius: 26px;
+      padding: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13);
+      transition: transform 0.15s ease, border 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: unset;
+    }
+    .option:hover, .option:focus-visible {
+      transform: translateY(-3px);
+      border-color: #93c5fd;
+      outline: none;
+    }
+    .option img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 18px;
+      display: block;
+      background: #f1f5f9;
+    }
+    .option-label {
+      display: none;
+    }
+    .option.correct {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 7px rgba(19, 161, 14, 0.16), 0 8px 20px rgba(19, 161, 14, 0.18);
+    }
+    .option.incorrect {
+      border-color: var(--bad);
+      animation: shake 0.25s;
+    }
+    .option.disabled {
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    .feedback {
+      margin-top: 18px;
+      min-height: 72px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.7rem, 4vw, 3.4rem);
+      font-weight: 900;
+      text-align: center;
+      padding: 12px;
+      background: #f8fafc;
+      border: 3px dashed #cbd5e1;
+    }
+    .feedback.ok {
+      color: var(--ok);
+      background: #ecfdf3;
+      border-color: #86efac;
+    }
+    .feedback.bad {
+      color: var(--bad);
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      background: var(--blue);
+      color: white;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.25);
+    }
+    .btn.secondary {
+      background: #475569;
+      box-shadow: 0 8px 16px rgba(71, 85, 105, 0.20);
+    }
+    .final {
+      display: none;
+      text-align: center;
+      padding: 38px 20px;
+      background: #ffffff;
+      border-radius: 30px;
+      border: 4px solid #bfdbfe;
+    }
+    .final h1 {
+      font-size: clamp(2.3rem, 7vw, 5rem);
+      margin: 0 0 18px;
+    }
+    .final p {
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 800;
+      margin: 8px 0;
+    }
+    .stars {
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      margin: 18px 0;
+    }
+    @media (max-width: 780px) {
+      body { align-items: flex-start; padding: 10px; }
+      .app { padding: 14px; border-radius: 24px; }
+      header { flex-direction: column; align-items: stretch; }
+      .title, .badge { justify-content: center; text-align: center; }
+      .options { grid-template-columns: 1fr; }
+      .option { min-height: unset; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="game">
+      <header>
+        <div class="title">📖 lectura de frases sencillas</div>
+        <div class="badge" id="counter">1 / 9</div>
+      </header>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress" id="progress"></div>
+      </div>
+      <section class="sentence-card">
+        <div class="instruction">lee la frase y toca la imagen correcta</div>
+        <div class="sentence" id="sentence"></div>
+      </section>
+      <section class="options" id="options"></section>
+      <div class="feedback" id="feedback">elige una imagen</div>
+      <div class="controls">
+        <button class="btn secondary" id="restartBtn" type="button">reiniciar</button>
+      </div>
+    </section>
+
+    <section class="final" id="final">
+      <h1>¡terminado!</h1>
+      <div class="stars">⭐ ⭐ ⭐</div>
+      <p id="scoreText"></p>
+      <button class="btn" id="againBtn" type="button">volver a jugar</button>
+    </section>
+  </main>
+
+  <script>
+    const imageData = {"niña_bebe_leche": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gn8J+lmzwvdGV4dD48L3N2Zz4=", "niña_come_manzana": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gn8J+NjjwvdGV4dD48L3N2Zz4=", "niño_bebe_leche": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+lmzwvdGV4dD48L3N2Zz4=", "niño_lee_libro": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+TljwvdGV4dD48L3N2Zz4=", "niño_monta_bici": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+asjwvdGV4dD48L3N2Zz4=", "niño_come_pan": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm8J+NnjwvdGV4dD48L3N2Zz4=", "perro_duerme": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CV8J+SpDwvdGV4dD48L3N2Zz4=", "perro_corre": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CV8J+SqDwvdGV4dD48L3N2Zz4=", "gato_duerme": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CI8J+SpDwvdGV4dD48L3N2Zz4="};
+    const labels = {"niña_bebe_leche": "niña bebe leche", "niña_come_manzana": "niña come manzana", "niño_bebe_leche": "niño bebe leche", "niño_lee_libro": "niño lee libro", "niño_monta_bici": "niño monta en bici", "niño_come_pan": "niño come pan", "perro_duerme": "perro duerme", "perro_corre": "perro corre", "gato_duerme": "gato duerme"};
+    const baseActivities = [{"frase": "La niña bebe leche", "correcta": "niña_bebe_leche", "opciones": ["niña_bebe_leche", "niña_come_manzana", "niño_bebe_leche"]}, {"frase": "La niña come manzana", "correcta": "niña_come_manzana", "opciones": ["niña_come_manzana", "niña_bebe_leche", "niño_come_pan"]}, {"frase": "El niño bebe leche", "correcta": "niño_bebe_leche", "opciones": ["niño_bebe_leche", "niña_bebe_leche", "niño_lee_libro"]}, {"frase": "El niño lee un libro", "correcta": "niño_lee_libro", "opciones": ["niño_lee_libro", "niño_bebe_leche", "niño_monta_bici"]}, {"frase": "El niño monta en bici", "correcta": "niño_monta_bici", "opciones": ["niño_monta_bici", "niño_lee_libro", "perro_corre"]}, {"frase": "El niño come pan", "correcta": "niño_come_pan", "opciones": ["niño_come_pan", "niño_bebe_leche", "niña_come_manzana"]}, {"frase": "El perro duerme", "correcta": "perro_duerme", "opciones": ["perro_duerme", "perro_corre", "gato_duerme"]}, {"frase": "El perro corre", "correcta": "perro_corre", "opciones": ["perro_corre", "perro_duerme", "niño_monta_bici"]}, {"frase": "El gato duerme", "correcta": "gato_duerme", "opciones": ["gato_duerme", "perro_duerme", "niño_lee_libro"]}];
+
+    let activities = [];
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    const sentenceEl = document.getElementById("sentence");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const counterEl = document.getElementById("counter");
+    const progressEl = document.getElementById("progress");
+    const gameEl = document.getElementById("game");
+    const finalEl = document.getElementById("final");
+    const scoreTextEl = document.getElementById("scoreText");
+    const restartBtn = document.getElementById("restartBtn");
+    const againBtn = document.getElementById("againBtn");
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      activities = shuffle(baseActivities).map(item => ({
+        ...item,
+        opciones: shuffle(item.opciones)
+      }));
+      current = 0;
+      score = 0;
+      locked = false;
+      gameEl.style.display = "block";
+      finalEl.style.display = "none";
+      render();
+    }
+
+    function render() {
+      locked = false;
+      const item = activities[current];
+      sentenceEl.textContent = item.frase;
+      counterEl.textContent = `${current + 1} / ${activities.length}`;
+      progressEl.style.width = `${(current / activities.length) * 100}%`;
+      feedbackEl.className = "feedback";
+      feedbackEl.textContent = "elige una imagen";
+      optionsEl.innerHTML = "";
+
+      item.opciones.forEach(key => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.type = "button";
+        btn.setAttribute("aria-label", labels[key]);
+
+        const img = document.createElement("img");
+        img.src = imageData[key];
+        img.alt = labels[key];
+
+        btn.appendChild(img);
+        btn.addEventListener("click", () => choose(key, btn));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function choose(key, button) {
+      if (locked) return;
+      const item = activities[current];
+
+      if (key === item.correcta) {
+        locked = true;
+        score++;
+        button.classList.add("correct");
+        document.querySelectorAll(".option").forEach(btn => btn.classList.add("disabled"));
+        feedbackEl.className = "feedback ok";
+        feedbackEl.textContent = "¡muy bien!";
+
+        setTimeout(() => {
+          current++;
+          if (current >= activities.length) finish();
+          else render();
+        }, 950);
+      } else {
+        button.classList.add("incorrect");
+        feedbackEl.className = "feedback bad";
+        feedbackEl.textContent = "prueba otra vez";
+
+        setTimeout(() => {
+          button.classList.remove("incorrect");
+          feedbackEl.className = "feedback";
+          feedbackEl.textContent = "elige una imagen";
+        }, 850);
+      }
+    }
+
+    function finish() {
+      progressEl.style.width = "100%";
+      gameEl.style.display = "none";
+      finalEl.style.display = "block";
+      scoreTextEl.textContent = `has acertado ${score} de ${activities.length} frases`;
+    }
+
+    restartBtn.addEventListener("click", startGame);
+    againBtn.addEventListener("click", startGame);
+    startGame();
+  </script>
+</body>
+</html>

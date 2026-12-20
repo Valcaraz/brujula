@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Frases y alimentos — Elige la imagen</title>
+  <style>
+    :root{
+      --bg:#fff;
+      --text:#111;
+      --muted:#666;
+      --border:#e6e6e6;
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .card{
+      width:min(980px,100%);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      padding:18px;
+      background:#fff;
+    }
+    .top{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .title{
+      font-size:clamp(26px,4vw,40px);
+      font-weight:900;
+      letter-spacing:.2px;
+      margin:0;
+    }
+    .meta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-weight:800;
+      font-size:14px;
+      user-select:none;
+    }
+    .pill{
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+      background:#fff;
+      white-space:nowrap;
+    }
+    .prompt{
+      margin-top:12px;
+      font-size:clamp(26px,3.6vw,44px);
+      font-weight:950;
+      text-align:center;
+      padding:12px 10px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:#fafafa;
+      user-select:none;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
+    .opt{
+      border:2px solid var(--border);
+      border-radius:var(--r);
+      background:#fff;
+      padding:0;
+      cursor:pointer;
+      overflow:hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+      transition: transform .06s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+    .opt:active{ transform:scale(.99); }
+    .opt[disabled]{ cursor:default; opacity:.95; }
+    .opt.ok{ border-color:rgba(22,163,74,.7); box-shadow: 0 0 0 4px rgba(22,163,74,.12), 0 6px 18px rgba(0,0,0,.06); }
+    .opt.bad{ border-color:rgba(220,38,38,.7); box-shadow: 0 0 0 4px rgba(220,38,38,.12), 0 6px 18px rgba(0,0,0,.06); }
+    .imgbox{
+      width:100%;
+      aspect-ratio: 4 / 3;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .imgbox img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .label{
+      padding:10px 12px;
+      font-weight:900;
+      color:var(--muted);
+      text-align:center;
+      user-select:none;
+    }
+    .feedback{
+      margin-top:12px;
+      border-radius:16px;
+      border:2px solid var(--border);
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      min-height:62px;
+      background:#fafafa;
+    }
+    .msg{
+      font-size:clamp(18px,2.4vw,26px);
+      font-weight:950;
+    }
+    .msg.ok{ color:var(--ok); }
+    .msg.bad{ color:var(--bad); }
+    .sub{
+      color:var(--muted);
+      font-weight:700;
+      font-size:14px;
+      margin-top:2px;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:14px;
+      padding:10px 14px;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:disabled{ opacity:.55; cursor:default; }
+    .final{
+      text-align:center;
+      padding:18px 8px 6px;
+    }
+    .final h2{ margin:0 0 6px; font-size:36px; }
+    .final p{ margin:6px 0; color:var(--muted); font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="card" role="application" aria-label="Actividad: elige la imagen correcta">
+    <div class="top">
+      <h1 class="title">Elige la imagen</h1>
+      <div class="meta">
+        <div class="pill" id="counter">1 / 6</div>
+        <div class="pill" id="score">Aciertos 0 · Fallos 0</div>
+      </div>
+    </div>
+
+    <div class="prompt" id="prompt">—</div>
+    <div class="grid" id="grid"></div>
+
+    <div class="feedback" id="fb">
+      <div>
+        <div class="msg" id="msg">Toca una imagen</div>
+        <div class="sub" id="sub"> </div>
+      </div>
+      <button class="btn" id="next" disabled>Siguiente</button>
+    </div>
+  </div>
+
+<script>
+  const IMG = {"agua": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+SpzwvdGV4dD48L3N2Zz4=", "leche": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+lmzwvdGV4dD48L3N2Zz4=", "manzana": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+NjjwvdGV4dD48L3N2Zz4=", "pan": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+NnjwvdGV4dD48L3N2Zz4=", "platano": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+NjDwvdGV4dD48L3N2Zz4=", "yogur": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+lozwvdGV4dD48L3N2Zz4="};
+  const ITEMS = [{"sentence": "El niño bebe agua", "correct": "agua"}, {"sentence": "La niña bebe leche", "correct": "leche"}, {"sentence": "La niña come manzana", "correct": "manzana"}, {"sentence": "El niño come pan", "correct": "pan"}, {"sentence": "La niña come plátano", "correct": "platano"}, {"sentence": "El niño come yogur", "correct": "yogur"}];
+
+  let order = shuffle([...ITEMS]);
+  let idx = 0;
+  let locked = false;
+
+  let hits = 0;
+  let misses = 0;
+  let firstTryHits = 0;
+  let triedThis = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function shuffle(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function setHeader(){
+    $("counter").textContent = `${idx + 1} / ${order.length}`;
+    $("score").textContent = `Aciertos ${hits} · Fallos ${misses}`;
+  }
+
+  function setMsg(text, kind, sub=""){
+    const m = $("msg");
+    m.classList.remove("ok","bad");
+    if (kind) m.classList.add(kind);
+    m.textContent = text;
+    $("sub").textContent = sub;
+  }
+
+  function pickDistractor(correctKey){
+    const keys = Object.keys(IMG).filter(k => k !== correctKey);
+    return keys[Math.floor(Math.random() * keys.length)];
+  }
+
+  function render(){
+    if (idx >= order.length){
+      // Final screen
+      document.querySelector(".prompt").textContent = "FIN";
+      $("grid").innerHTML = "";
+      $("fb").innerHTML = `
+        <div class="final" style="width:100%">
+          <h2>¡Terminado!</h2>
+          <p>Aciertos al primer intento: <strong>${firstTryHits}</strong> / ${order.length}</p>
+          <p>Aciertos totales: <strong>${hits}</strong> · Fallos: <strong>${misses}</strong></p>
+          <div style="margin-top:12px;">
+            <button class="btn" id="restart">Repetir</button>
+          </div>
+        </div>
+      `;
+      $("counter").textContent = `${order.length} / ${order.length}`;
+      $("score").textContent = `Aciertos ${hits} · Fallos ${misses}`;
+      document.getElementById("restart").onclick = () => {
+        order = shuffle([...ITEMS]);
+        idx = 0; locked = false; hits = 0; misses = 0; firstTryHits = 0; triedThis = false;
+        location.reload(); // simple, robust
+      };
+      return;
+    }
+
+    locked = false;
+    triedThis = false;
+    $("next").disabled = true;
+
+    const it = order[idx];
+    $("prompt").textContent = it.sentence;
+
+    setHeader();
+    setMsg("Toca una imagen", null, " ");
+
+    // Build two options: correct + random distractor from the same 6
+    const distractor = pickDistractor(it.correct);
+    const opts = shuffle([
+      { key: it.correct, ok: true },
+      { key: distractor, ok: false }
+    ]);
+
+    const grid = $("grid");
+    grid.innerHTML = "";
+
+    const buttons = [];
+
+    opts.forEach((o, n) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.type = "button";
+      btn.innerHTML = `
+        <div class="imgbox"><img src="${IMG[o.key]}" alt="Opción ${n+1}"></div>
+        <div class="label">Opción ${n+1}</div>
+      `;
+      btn.onclick = () => onPick(o.ok, btn, buttons);
+      buttons.push(btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function onPick(isOk, btn, buttons){
+    if (locked) return;
+
+    if (!triedThis){
+      triedThis = true;
+      if (isOk) firstTryHits++;
+    }
+
+    if (isOk){
+      locked = true;
+      hits++;
+      btn.classList.add("ok");
+      buttons.forEach(b => b.disabled = true);
+      setMsg("¡Muy bien!", "ok", "Has elegido la imagen correcta.");
+      $("next").disabled = false;
+      $("next").focus();
+    } else {
+      misses++;
+      btn.classList.add("bad");
+      setMsg("Inténtalo de nuevo", "bad", "Vuelve a leer la frase y elige otra.");
+      // no lock: can keep trying
+    }
+    setHeader();
+  }
+
+  $("next").onclick = () => { idx++; render(); };
+
+  render();
+</script>
+</body>
+</html>

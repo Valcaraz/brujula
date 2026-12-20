@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABN Interactivo • Palillos con borde negro</title>
+<style>
+  :root{
+    --bg:#f7f8fc;
+    --card:#ffffff;
+    --ink:#111;
+    --muted:#6b7280;
+    --brand:#2563eb;
+    --ok:#0a8f2d;
+    --warn:#d97706;
+    --bad:#b91c1c;
+    --radius:22px;
+    --stroke:#000; /* borde negro para palillos */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1100px;margin:18px auto;padding:12px}
+  h1{margin:4px 0 8px;font-size:clamp(22px,3vw,30px)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabbtn{border:none;border-radius:16px;padding:12px 16px;font-weight:800;cursor:pointer;background:#e5e7eb}
+  .tabbtn.active{background:var(--brand);color:#fff}
+  .panel{display:none}
+  .panel.show{display:block}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 10px 30px rgba(0,0,0,.07);padding:14px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .grow{flex:1 1 320px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .btn{border:none;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ok{background:var(--ok);color:#fff}
+  .btn.warn{background:var(--warn);color:#000}
+  .btn.bad{background:var(--bad);color:#fff}
+  .btn.ghost{background:#eef2ff;color:#111}
+  .input{border:2px solid #d1d5db;border-radius:12px;padding:10px 12px;font-size:16px;min-width:120px}
+  .status{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+  .status.good{outline:3px solid var(--ok)}
+  .status.bad{outline:3px solid var(--bad)}
+  /* Zona de palillos */
+  .board{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .column{background:#f2f4f8;border-radius:16px;padding:10px;min-width:180px;flex:1 1 220px}
+  .column h3{margin:4px 0 8px;font-size:18px}
+  .pile{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:flex-end}
+  /* Palillo individual con borde negro notable */
+  .stick{
+    width:18px;height:70px;border-radius:10px;
+    background:#ffe7c7; /* madera suave */
+    border:3px solid var(--stroke); /* BORDE NEGRO */
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.05);
+  }
+  /* Haz de diez (decena): 10 palillos agrupados con goma */
+  .bundle{
+    position:relative;
+    width:40px;height:90px;border-radius:10px;
+    background:linear-gradient(90deg,#ffe7c7 0 50%,#ffd9a8 50% 100%);
+    border:4px solid var(--stroke); /* BORDE NEGRO */
+    display:flex;align-items:center;justify-content:center;font-weight:900;
+  }
+  .bundle::after{
+    content:"";
+    position:absolute;left:4px;right:4px;top:40%;
+    height:14px;border-radius:8px;background:#f59e0b;border:3px solid var(--stroke);
+  }
+  .big{font-size:20px;font-weight:900;margin-left:6px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(min-width:900px){ .grid2{grid-template-columns:repeat(4,minmax(0,1fr));} }
+  .problem{background:#fff;border:2px dashed #d1d5db;border-radius:14px;padding:12px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,"Courier New",monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ABN Interactivo — Palillos con <span class="mono">borde negro</span></h1>
+  <div class="tabs">
+    <button class="tabbtn active" data-tab="rep">1) Representa el número</button>
+    <button class="tabbtn" data-tab="sum">2) Suma ABN</button>
+    <button class="tabbtn" data-tab="prob">3) Problemas</button>
+  </div>
+
+  <!-- Panel 1: Representa el número -->
+  <section id="rep" class="panel show">
+    <div class="card">
+      <div class="row">
+        <div class="grow">
+          <label>Objetivo (0–99): <input id="repTarget" class="input" type="number" min="0" max="99" value="37"></label>
+          <div class="controls">
+            <button class="btn primary" id="repSet">Establecer</button>
+            <button class="btn ghost" id="repClear">Limpiar</button>
+            <button class="btn ok" id="repCheck">Comprobar</button>
+          </div>
+          <div class="status" id="repStatus">Pon decenas y unidades hasta llegar al objetivo.</div>
+        </div>
+        <div class="grow">
+          <div class="board">
+            <div class="column">
+              <h3>Decenas (x10)</h3>
+              <div class="controls">
+                <button class="btn" id="dPlus">+1 decena</button>
+                <button class="btn" id="dMinus">−1 decena</button>
+              </div>
+              <div id="decenas" class="pile" aria-live="polite"></div>
+            </div>
+            <div class="column">
+              <h3>Unidades</h3>
+              <div class="controls">
+                <button class="btn" id="uPlus">+1</button>
+                <button class="btn" id="uMinus">−1</button>
+                <button class="btn warn" id="autoAgrupar">Agrupar 10→1 decena</button>
+              </div>
+              <div id="unidades" class="pile" aria-live="polite"></div>
+            </div>
+            <div class="column">
+              <h3>Total</h3>
+              <div><span class="big">=</span> <span id="repTotal" class="big">0</span></div>
+              <div class="hint">Se actualiza automáticamente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 2: Suma ABN -->
+  <section id="sum" class="panel">
+    <div class="card">
+      <div class="row">
+        <div class="grow">
+          <label>A: <input id="aVal" class="input" type="number" min="0" max="99" value="28"></label>
+          <label>B: <input id="bVal" class="input" type="number" min="0" max="99" value="36"></label>
+          <div class="controls">
+            <button class="btn primary" id="sumSet">Construir A y B</button>
+            <button class="btn ok" id="sumCheck">Comprobar</button>
+            <button class="btn ghost" id="sumClear">Limpiar</button>
+          </div>
+          <div class="status" id="sumStatus">Mueve unidades para completar decenas si quieres, como en ABN.</div>
+        </div>
+        <div class="grow">
+          <div class="board">
+            <div class="column">
+              <h3>A</h3>
+              <div id="Adec" class="pile"></div>
+              <div id="Auni" class="pile"></div>
+            </div>
+            <div class="column">
+              <h3>B</h3>
+              <div id="Bdec" class="pile"></div>
+              <div id="Buni" class="pile"></div>
+            </div>
+            <div class="column">
+              <h3>Total</h3>
+              <div id="SUMdec" class="pile"></div>
+              <div id="SUMuni" class="pile"></div>
+              <div class="big">= <span id="sumTotal" class="big">0</span></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn warn" id="sumAgrupar">Agrupar unidades en decenas</button>
+            <button class="btn" id="sumMover">Mover 1 unidad de B→A</button>
+            <button class="btn" id="sumUnir">Unir A y B en Total</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 3: Problemas -->
+  <section id="prob" class="panel">
+    <div class="card">
+      <div class="grid2">
+        <div class="problem">
+          <p><strong>Problema 1</strong>. En una caja hay <input id="p1a" class="input" type="number" min="0" max="99" value="23"> palillos. Se añaden <input id="p1b" class="input" type="number" min="0" max="99" value="18"> más. ¿Cuántos hay en total?</p>
+          <div class="controls">
+            <button class="btn primary" data-p="1" id="p1Build">Representar</button>
+            <button class="btn ok" data-p="1" id="p1Check">Comprobar</button>
+            <span>Respuesta: <input id="p1Res" class="input" type="number" min="0" max="198" value="41"></span>
+          </div>
+          <div class="board">
+            <div class="column"><h3>Caja</h3><div id="p1Dec" class="pile"></div><div id="p1Uni" class="pile"></div></div>
+          </div>
+        </div>
+        <div class="problem">
+          <p><strong>Problema 2</strong>. Tengo <input id="p2a" class="input" type="number" value="40" min="0" max="99"> palillos y regalo <input id="p2b" class="input" type="number" value="7" min="0" max="99">. ¿Cuántos me quedan?</p>
+          <div class="controls">
+            <button class="btn primary" id="p2Build">Representar</button>
+            <button class="btn ok" id="p2Check">Comprobar</button>
+            <span>Respuesta: <input id="p2Res" class="input" type="number" min="0" max="99" value="33"></span>
+          </div>
+          <div class="board">
+            <div class="column"><h3>Palillos</h3><div id="p2Dec" class="pile"></div><div id="p2Uni" class="pile"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="status" id="probStatus">Usa los botones “Representar” y “Comprobar”.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+// Utilidades de dibujo
+function makeStick(){ const d=document.createElement('div'); d.className='stick'; return d; }
+function makeBundle(){ const b=document.createElement('div'); b.className='bundle'; b.textContent='10'; return b; }
+
+function drawNumber(n, decEl, uniEl){
+  decEl.innerHTML=''; uniEl.innerHTML='';
+  const d = Math.floor(n/10), u = n%10;
+  for(let i=0;i<d;i++) decEl.appendChild(makeBundle());
+  for(let i=0;i<u;i++) uniEl.appendChild(makeStick());
+}
+function readNumber(decEl, uniEl){
+  return decEl.querySelectorAll('.bundle').length*10 + uniEl.querySelectorAll('.stick').length;
+}
+function addUnit(uniEl){ uniEl.appendChild(makeStick()); }
+function removeUnit(uniEl){ const s=uniEl.querySelector('.stick:last-child'); if(s) s.remove(); }
+function addDec(decEl){ decEl.appendChild(makeBundle()); }
+function removeDec(decEl){ const b=decEl.querySelector('.bundle:last-child'); if(b) b.remove(); }
+function groupUnitsToDec(uniEl, decEl){
+  let u = uniEl.querySelectorAll('.stick').length;
+  while(u>=10){
+    // quitar 10 sticks
+    for(let i=0;i<10;i++){ const s=uniEl.querySelector('.stick:last-child'); if(s) s.remove(); }
+    addDec(decEl);
+    u -= 10;
+  }
+}
+
+// Tabs
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('show');
+  });
+});
+
+// Panel 1
+const repTarget = document.getElementById('repTarget');
+const decenas = document.getElementById('decenas');
+const unidades = document.getElementById('unidades');
+const repTotal = document.getElementById('repTotal');
+const repStatus = document.getElementById('repStatus');
+
+function updateRepTotal(){
+  const t = readNumber(decenas, unidades);
+  repTotal.textContent = t;
+}
+
+document.getElementById('dPlus').onclick = ()=>{ addDec(decenas); updateRepTotal(); }
+document.getElementById('dMinus').onclick= ()=>{ removeDec(decenas); updateRepTotal(); }
+document.getElementById('uPlus').onclick = ()=>{ addUnit(unidades); updateRepTotal(); }
+document.getElementById('uMinus').onclick= ()=>{ removeUnit(unidades); updateRepTotal(); }
+document.getElementById('autoAgrupar').onclick= ()=>{ groupUnitsToDec(unidades, decenas); updateRepTotal(); }
+
+document.getElementById('repSet').onclick = ()=>{
+  const n = Math.max(0, Math.min(99, parseInt(repTarget.value||0)));
+  drawNumber(n, decenas, unidades);
+  updateRepTotal();
+  repStatus.className='status';
+  repStatus.textContent='Construye el número con decenas y unidades.';
+}
+document.getElementById('repClear').onclick = ()=>{
+  decenas.innerHTML=''; unidades.innerHTML=''; updateRepTotal();
+  repStatus.className='status'; repStatus.textContent='Limpio. Pon decenas y unidades.';
+}
+document.getElementById('repCheck').onclick = ()=>{
+  const t = readNumber(decenas, unidades);
+  const obj = parseInt(repTarget.value||0);
+  const ok = t===obj;
+  repStatus.className='status '+(ok?'good':'bad');
+  repStatus.textContent = ok? '¡Correcto! 🥳' : `Aún no: tienes ${t} y el objetivo es ${obj}.`;
+};
+
+// Inicial
+drawNumber(0, decenas, unidades); updateRepTotal();
+
+// Panel 2 SUMA
+const aVal = document.getElementById('aVal');
+const bVal = document.getElementById('bVal');
+const Adec = document.getElementById('Adec');
+const Auni = document.getElementById('Auni');
+const Bdec = document.getElementById('Bdec');
+const Buni = document.getElementById('Buni');
+const SUMdec = document.getElementById('SUMdec');
+const SUMuni = document.getElementById('SUMuni');
+const sumTotal = document.getElementById('sumTotal');
+const sumStatus = document.getElementById('sumStatus');
+
+function updateSumTotal(){
+  sumTotal.textContent = readNumber(SUMdec,SUMuni);
+}
+
+document.getElementById('sumSet').onclick = ()=>{
+  const A = Math.max(0, Math.min(99, parseInt(aVal.value||0)));
+  const B = Math.max(0, Math.min(99, parseInt(bVal.value||0)));
+  drawNumber(A, Adec, Auni);
+  drawNumber(B, Bdec, Buni);
+  SUMdec.innerHTML=''; SUMuni.innerHTML='';
+  updateSumTotal();
+  sumStatus.className='status'; sumStatus.textContent='Puedes agrupar unidades o mover 1 de B a A para completar decenas.';
+};
+document.getElementById('sumClear').onclick = ()=>{
+  [Adec,Auni,Bdec,Buni,SUMdec,SUMuni].forEach(el=>el.innerHTML='');
+  updateSumTotal();
+  sumStatus.className='status'; sumStatus.textContent='Limpio.';
+};
+document.getElementById('sumAgrupar').onclick = ()=>{
+  groupUnitsToDec(Auni,Adec);
+  groupUnitsToDec(Buni,Bdec);
+  groupUnitsToDec(SUMuni,SUMdec);
+};
+document.getElementById('sumMover').onclick = ()=>{
+  // mover 1 unidad de B→A (si hay)
+  const s = Buni.querySelector('.stick:last-child');
+  if(s){ s.remove(); addUnit(Auni); }
+};
+document.getElementById('sumUnir').onclick = ()=>{
+  // Copiar todo A y B a SUM
+  SUMdec.innerHTML=''; SUMuni.innerHTML='';
+  const total = readNumber(Adec,Auni) + readNumber(Bdec,Buni);
+  drawNumber(total, SUMdec, SUMuni);
+  updateSumTotal();
+};
+
+document.getElementById('sumCheck').onclick = ()=>{
+  const A = readNumber(Adec,Auni);
+  const B = readNumber(Bdec,Buni);
+  const res = readNumber(SUMdec,SUMuni);
+  const ok = res === (A+B);
+  sumStatus.className='status '+(ok?'good':'bad');
+  sumStatus.textContent = ok? `¡Bien! ${A} + ${B} = ${res}` : `Revisa: ${A} + ${B} = ${A+B}, pero tienes ${res}.`;
+};
+
+// Panel 3 PROBLEMAS
+function buildProblem(pn){
+  if(pn===1){
+    const a = parseInt(document.getElementById('p1a').value||0);
+    const b = parseInt(document.getElementById('p1b').value||0);
+    const n = a+b;
+    drawNumber(n, document.getElementById('p1Dec'), document.getElementById('p1Uni'));
+  }
+  if(pn===2){
+    const a = parseInt(document.getElementById('p2a').value||0);
+    const b = parseInt(document.getElementById('p2b').value||0);
+    const n = Math.max(0, a-b);
+    drawNumber(n, document.getElementById('p2Dec'), document.getElementById('p2Uni'));
+  }
+}
+function checkProblem(pn){
+  if(pn===1){
+    const a = parseInt(document.getElementById('p1a').value||0);
+    const b = parseInt(document.getElementById('p1b').value||0);
+    const res = parseInt(document.getElementById('p1Res').value||0);
+    const ok = res === a+b;
+    document.getElementById('probStatus').className='status '+(ok?'good':'bad');
+    document.getElementById('probStatus').textContent = ok? '¡Correcto en el Problema 1! 🥇' : `En el 1 debería dar ${a+b}.`;
+  }
+  if(pn===2){
+    const a = parseInt(document.getElementById('p2a').value||0);
+    const b = parseInt(document.getElementById('p2b').value||0);
+    const res = parseInt(document.getElementById('p2Res').value||0);
+    const ok = res === Math.max(0,a-b);
+    document.getElementById('probStatus').className='status '+(ok?'good':'bad');
+    document.getElementById('probStatus').textContent = ok? '¡Correcto en el Problema 2! 🥇' : `En el 2 debería dar ${Math.max(0,a-b)}.`;
+  }
+}
+
+document.getElementById('p1Build').onclick = ()=>buildProblem(1);
+document.getElementById('p1Check').onclick = ()=>checkProblem(1);
+document.getElementById('p2Build').onclick = ()=>buildProblem(2);
+document.getElementById('p2Check').onclick = ()=>checkProblem(2);
+</script>
+</body>
+</html>

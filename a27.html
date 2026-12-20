@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ficha táctil: asociar número y cantidad</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #f0f4ff;
+    }
+    header {
+      text-align: center;
+      padding: 10px;
+      background: #2b8cff;
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    .numbers, .dots {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 20px;
+    }
+    .num, .dotCard {
+      background: #fff;
+      border: 2px solid #2b8cff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 24px;
+      color: #111;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      min-height: 100px;
+    }
+    .dotCard {
+      flex-direction: column;
+      font-size: 0;
+    }
+    .dot {
+      width: 15px;
+      height: 15px;
+      background: #111;
+      border-radius: 50%;
+      display: inline-block;
+      margin: 2px;
+    }
+    .controls {
+      text-align: center;
+      padding: 10px;
+      background: #e0eaff;
+    }
+    .controls button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #2b8cff;
+      color: white;
+      font-weight: bold;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>Ficha táctil: asociar número y cantidad</header>
+  <div class="container">
+    <div id="numbers" class="numbers"></div>
+    <div id="dots" class="dots"></div>
+  </div>
+  <div class="controls">
+    <button onclick="prevFicha()">Ficha anterior</button>
+    <button onclick="nextFicha()">Ficha siguiente</button>
+    <button onclick="resetGame()">Reiniciar</button>
+  </div>
+
+  <script>
+    let fichas = [];
+    let currentFicha = 0;
+    let selectedNum = null;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function createFichas() {
+      const nums = shuffle(Array.from({ length: 20 }, (_, i) => i + 1));
+      fichas = [];
+      for (let i = 0; i < 20; i += 5) {
+        fichas.push(nums.slice(i, i + 5));
+      }
+    }
+
+    function showFicha(index) {
+      const numbersDiv = document.getElementById("numbers");
+      const dotsDiv = document.getElementById("dots");
+      numbersDiv.innerHTML = "";
+      dotsDiv.innerHTML = "";
+      const fichaNums = fichas[index];
+      fichaNums.forEach(num => {
+        const numBtn = document.createElement("div");
+        numBtn.className = "num";
+        numBtn.textContent = num;
+        numBtn.onclick = () => selectNumber(numBtn, num);
+        numbersDiv.appendChild(numBtn);
+
+        const dotCard = document.createElement("div");
+        dotCard.className = "dotCard";
+        for (let i = 0; i < num; i++) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dotCard.appendChild(dot);
+        }
+        dotCard.onclick = () => checkMatch(num, dotCard);
+        dotsDiv.appendChild(dotCard);
+      });
+      shuffleChildren(dotsDiv);
+    }
+
+    function shuffleChildren(parent) {
+      for (let i = parent.children.length; i >= 0; i--) {
+        parent.appendChild(parent.children[Math.random() * i | 0]);
+      }
+    }
+
+    function selectNumber(element, num) {
+      document.querySelectorAll(".num").forEach(n => n.style.background = "#fff");
+      element.style.background = "#a3d1ff";
+      selectedNum = num;
+    }
+
+    function checkMatch(num, card) {
+      if (selectedNum === num) {
+        card.style.background = "#90ee90";
+        document.querySelector(`.num:contains('${num}')`);
+        document.querySelectorAll(".num").forEach(n => {
+          if (n.textContent == num) n.style.background = "#90ee90";
+        });
+        selectedNum = null;
+      } else {
+        card.style.background = "#ffcccb";
+        setTimeout(() => card.style.background = "#fff", 500);
+      }
+    }
+
+    function prevFicha() {
+      if (currentFicha > 0) {
+        currentFicha--;
+        showFicha(currentFicha);
+      }
+    }
+
+    function nextFicha() {
+      if (currentFicha < fichas.length - 1) {
+        currentFicha++;
+        showFicha(currentFicha);
+      }
+    }
+
+    function resetGame() {
+      createFichas();
+      currentFicha = 0;
+      showFicha(currentFicha);
+    }
+
+    // iniciar
+    createFichas();
+    showFicha(currentFicha);
+  </script>
+</body>
+</html>

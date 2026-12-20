@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c44">
+<title>El misterio de la Luna verde | Lectura interactiva</title>
+<style>
+  :root{--navy:#182447;--navy2:#273761;--violet:#6654dc;--violetlight:#eeebff;--green:#16835c;--greenlight:#d8f6e7;--orange:#ffb044;--paper:#fffdf9;--muted:#5d6782;--stroke:#e1e4ef;--scale:1}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(145deg,#eef0fb 0%,#faf6ef 75%);color:var(--navy);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:calc(18px * var(--scale));min-height:100dvh}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #f2a62e;outline-offset:4px}
+  .app{max-width:1260px;min-height:100dvh;margin:auto;padding:clamp(12px,2vw,26px)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 auto 20px;flex-wrap:wrap}
+  .brand{font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.12em;color:#46547d;display:flex;align-items:center;gap:9px}
+  .brand-mark{width:33px;height:33px;border-radius:12px;background:#eee6ff;display:grid;place-items:center;color:var(--violet);font-size:24px}
+  .tools{display:flex;gap:7px;align-items:center}.tool{border:2px solid #dce1ed;color:#34446d;background:#fff;padding:9px 12px;min-height:46px;border-radius:14px;font-size:14px;font-weight:800}
+  .tool[aria-pressed="false"]{opacity:.65}
+  .screen[hidden]{display:none!important}
+  .sheet{border:1px solid rgba(223,226,240,.95);border-radius:30px;background:rgba(255,255,255,.94);box-shadow:0 14px 40px rgba(35,47,92,.09);overflow:hidden}
+  .hero{display:grid;grid-template-columns:1.02fr .98fr;min-height:590px}
+  .hero-copy{padding:clamp(25px,5vw,72px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;border-radius:99px;background:var(--violetlight);padding:10px 15px;color:#4d3cbb;font-size:.77em;font-weight:900;letter-spacing:.04em}
+  h1{font-size:clamp(40px,5.1vw,77px);line-height:1.03;letter-spacing:-.052em;margin:24px 0 19px;font-weight:950}
+  h1 em{font-style:normal;color:var(--green)}
+  .hero-copy p{font-size:clamp(20px,2vw,27px);line-height:1.5;color:#4f5d7f;margin:0 0 26px;max-width:520px}
+  .primary,.secondary{border:none;border-radius:17px;min-height:66px;padding:14px 29px;font-size:1.12em;font-weight:900;transition:transform .12s ease,background .12s ease}
+  .primary{background:var(--violet);color:#fff;box-shadow:0 7px 0 #4938ae}.primary:hover{background:#5745c8}.primary:active{transform:translateY(4px);box-shadow:0 3px 0 #4938ae}
+  .secondary{color:var(--navy2);background:#f1f2fa;border:2px solid #e0e3f2}.secondary:hover{background:#e7eafb}
+  .hero-art{background:radial-gradient(circle at 50% 22%,#435589,#202d5d 55%,#152044);position:relative;min-height:430px;display:grid;place-items:center;overflow:hidden}
+  .hero-art svg{max-width:100%;width:100%;height:100%;max-height:640px}
+  .art-caption{position:absolute;right:22px;bottom:18px;background:#fff;box-shadow:0 5px 13px #10193a55;border-radius:17px;padding:11px 15px;font-size:.78em;font-weight:900;color:#2e3b5f;transform:rotate(3deg)}
+  .page{padding:clamp(18px,3vw,38px)}
+  .sectiontop{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+  .step{font-size:.82em;font-weight:900;color:#5543c7;background:#efedff;border-radius:99px;padding:10px 16px}
+  .sectiontitle{font-size:clamp(27px,3vw,41px);letter-spacing:-.025em;line-height:1.12;margin:0 0 22px}
+  .read-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(270px,.78fr);gap:22px;align-items:stretch}
+  .reading{background:var(--paper);border:2px solid #ece7df;border-radius:23px;padding:clamp(22px,3.2vw,42px);box-shadow:inset 0 0 0 6px #fff}
+  .reading p{font-size:calc(clamp(22px,2.35vw,30px) * var(--scale));line-height:1.72;margin:0 0 24px;letter-spacing:.004em}
+  .reading p:last-child{margin-bottom:0}
+  .reading strong{font-weight:950;color:#294ab5;background:linear-gradient(transparent 67%,#e6eafe 67%)}
+  .reading .green-word{color:#147b56;background:linear-gradient(transparent 67%,#d5f1df 67%)}
+  .reading .dialog{color:#5b4595;font-weight:750}
+  .reading .part{border-bottom:2px dashed #e5e4ee;padding:0 0 12px;margin-bottom:18px}.reading .part:last-child{border:none;margin-bottom:0;padding-bottom:0}
+  .aside{border-radius:24px;border:2px solid #dee5ee;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;gap:19px;background:linear-gradient(#f2f6ff,#eaf4f4);text-align:center}
+  .aside h3{margin:0;font-size:1.06em;color:#304168}
+  .viewer{border-radius:100%;width:min(285px,95%);aspect-ratio:1;position:relative;border:14px solid #384765;background:radial-gradient(circle at 32% 25%,#3b5078,#0d1b36 67%);box-shadow:0 10px 25px #27376135,0 0 0 5px #bac7d6;overflow:hidden;display:grid;place-items:center}
+  .viewer:before,.viewer:after{content:"✦";position:absolute;color:#fff;font-size:28px;left:16%;top:14%;opacity:.8}.viewer:after{left:auto;top:auto;right:14%;bottom:18%;font-size:14px}
+  .moon{width:70%;height:70%;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 28%,#d3f8a9 0%,#92d56c 62%,#48975f 100%);box-shadow:0 0 32px 10px #92e99c70,inset -12px -14px 0 #3c874d24;transition:background .5s,box-shadow .5s,transform .5s;transform:rotate(-12deg)}
+  .crater{position:absolute;border-radius:50%;background:#56995855;box-shadow:inset 3px 4px 1px #1b67301c}.crater.a{width:32%;height:25%;left:17%;top:23%}.crater.b{width:20%;height:19%;right:18%;top:47%}.crater.c{width:17%;height:15%;left:36%;bottom:12%}
+  .viewer.clean .moon{background:radial-gradient(circle at 35% 28%,#f7f6ee 0%,#c7d0d6 56%,#929faa 100%);box-shadow:0 0 30px #f4f8ff70,inset -12px -14px 0 #60718130;transform:rotate(0)}
+  .viewer.clean .crater{background:#8596a055}
+  .sticker{height:58px;padding:12px 18px;background:#fff;border:2px solid #cbdadf;color:#234f59;border-radius:16px;font-weight:900;min-width:205px;box-shadow:0 4px 0 #beced8}.sticker:active{transform:translateY(3px)}
+  .sticker[disabled]{opacity:.8;cursor:default}
+  .aside-note{font-size:.87em;color:#51627b;line-height:1.5;min-height:45px;font-weight:650}
+  .read-actions{display:flex;flex-wrap:wrap;gap:13px;align-items:center;justify-content:space-between;margin-top:23px}
+  .read-actions .left-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .minibtn{border:2px solid #dce1ed;background:#fff;color:#3a4875;padding:12px 17px;border-radius:14px;font-weight:850;min-height:58px}
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .progress{height:14px;width:100%;background:#e9eaf4;border-radius:99px;overflow:hidden;margin-bottom:26px}
+  .progress-inner{height:100%;width:0;background:linear-gradient(90deg,#8270fa,#48bf8d);border-radius:99px;transition:width .4s ease}
+  .question-wrap{background:#f6f7ff;border:1px solid #e4e8fb;border-radius:26px;padding:clamp(21px,3vw,40px)}
+  .question-num{display:inline-block;background:#fff;border:2px solid #dadff7;color:#5541b1;border-radius:13px;padding:7px 13px;font-weight:900;font-size:.86em;margin-bottom:12px}
+  .question-text{font-size:calc(clamp(27px,3.2vw,41px) * var(--scale));line-height:1.25;font-weight:950;margin:0 0 24px;letter-spacing:-.025em;max-width:960px}
+  .options{display:grid;grid-template-columns:1fr;gap:13px}
+  .choice{display:flex;align-items:center;gap:20px;min-height:77px;border:3px solid #e0e3f1;border-radius:19px;background:#fff;text-align:left;padding:12px 18px;font-size:calc(clamp(20px,2.1vw,27px) * var(--scale));line-height:1.3;font-weight:730;color:#283757;transition:transform .12s,border-color .12s,background .12s}
+  .choice:not(:disabled):hover{border-color:#8f84e5;background:#faf9ff;transform:translateX(3px)}
+  .choice .letter{width:48px;height:48px;min-width:48px;background:#eff0fb;border-radius:12px;color:#6458af;font-weight:950;display:grid;place-items:center;font-size:.83em}
+  .choice.correct{background:#dff9ea;border-color:#28a474;color:#0f6948}.choice.correct .letter{background:#25a475;color:#fff}
+  .choice.wrong{background:#fff0ee;border-color:#eb9a92;color:#934840}.choice.wrong .letter{background:#f4cac5;color:#924e4a}
+  .choice:disabled{cursor:default}
+  .feedback{min-height:84px;display:flex;align-items:center;gap:14px;padding:13px 20px;margin-top:20px;background:#fff;border:2px solid #e4e6f2;border-radius:20px;font-size:calc(19px * var(--scale));line-height:1.4;font-weight:740}
+  .feedback.is-good{background:#ecfff2;border-color:#8dd8aa;color:#16623e}.feedback.is-wrong{background:#fff7eb;border-color:#efcf9b;color:#7b5433}
+  .feedback-icon{font-size:28px;min-width:40px;text-align:center}
+  .quiz-bottom{margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .quiet-link{background:transparent;border:0;color:#5443b8;font-size:.94em;text-decoration:underline;text-underline-offset:5px;padding:11px;font-weight:850}
+  .finish{padding:clamp(25px,5vw,70px);text-align:center;background:radial-gradient(circle at 50% 0%,#f0fff5,#fff 60%)}
+  .trophy{width:132px;height:132px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(140deg,#ffe5a2,#ffb94c);display:grid;place-items:center;font-size:74px;box-shadow:0 10px 0 #ffe4a3,0 15px 32px #ffa60035;animation:pop .75s both}
+  .finish h2{font-size:clamp(37px,5vw,66px);letter-spacing:-.045em;margin:12px auto;line-height:1.06}.finish p{font-size:clamp(20px,2.5vw,28px);line-height:1.4;color:#4d5b7b;max-width:700px;margin:12px auto 26px}
+  .recap{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:24px auto 31px}
+  .recap span{background:#f1f3fc;border:2px solid #e2e6f4;padding:13px 17px;border-radius:15px;font-size:1.0em;font-weight:900}
+  .footer-note{font-size:.72em;color:#67738f;text-align:center;padding:16px 6px 0}
+  @keyframes pop{0%{transform:scale(.4) rotate(-25deg)}60%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes floaty{50%{transform:translateY(-9px)}}
+  .floaty{animation:floaty 5s ease-in-out infinite}
+  @media(min-width:850px) and (min-height:740px){.hero{min-height:min(73dvh,690px)}}
+  @media(max-width:850px){.hero{grid-template-columns:1fr}.hero-copy{padding:32px}.hero-art{min-height:300px;max-height:375px;order:-1}.hero-art svg{max-height:375px}.hero h1{font-size:clamp(38px,9vw,58px)}.art-caption{bottom:10px;right:12px}.read-grid{grid-template-columns:1fr}.aside{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px}.aside h3,.aside-note{grid-column:1/-1}.viewer{width:min(240px,100%);grid-column:1;grid-row:2;justify-self:center}.sticker{grid-column:2;grid-row:2;min-width:0}.read-actions{justify-content:center}}
+  @media(max-width:520px){.topbar{margin-bottom:12px}.brand{letter-spacing:.03em;font-size:11px}.brand-mark{width:25px;height:25px}.tool{padding:7px 8px;min-height:39px;font-size:12px}.hero-art{min-height:270px;max-height:300px}.hero-copy{padding:25px}.hero-copy p{font-size:20px}.sheet{border-radius:22px}.page{padding:14px}.reading{padding:18px}.reading p{font-size:calc(21px * var(--scale));line-height:1.6}.aside{display:flex}.viewer{width:215px}.sticker{width:100%}.question-wrap{padding:14px}.question-text{font-size:calc(26px * var(--scale))}.choice{font-size:calc(20px * var(--scale));padding:12px;min-height:71px;gap:12px}.choice .letter{width:40px;height:40px;min-width:40px}.feedback{font-size:calc(17px * var(--scale));padding:12px}.read-actions .primary{width:100%}.finish{padding:26px 15px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">✦</span> MISIÓN LECTURA · CIENCIA DIVERTIDA</div>
+  <div class="tools" aria-label="Herramientas"><button class="tool" id="soundBtn" type="button" aria-pressed="true">🔊 Sonido</button><button class="tool" id="sizeDown" type="button" aria-label="Reducir letra">A−</button><button class="tool" id="sizeUp" type="button" aria-label="Aumentar letra">A+</button></div>
+</header>
+<main>
+<section class="screen sheet hero" id="intro" aria-labelledby="introTitle">
+  <div class="hero-copy">
+    <span class="eyebrow">🔎 UN MISTERIO EN EL ESPACIO</span>
+    <h1 id="introTitle">El misterio de la <em>Luna verde</em></h1>
+    <p>Un pequeño robot descubre algo muy extraño… ¿Podrás resolver el misterio?</p>
+    <button class="primary" type="button" id="goRead">¡Empezar la aventura! &nbsp;→</button>
+  </div>
+  <div class="hero-art" aria-label="Ilustración de un robot mirando con un telescopio una Luna de color verde" role="img">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 540" aria-hidden="true">
+      <defs>
+        <radialGradient id="spaceglow"><stop stop-color="#43578f"/><stop offset="1" stop-color="#1b295a"/></radialGradient>
+        <radialGradient id="lunagrad" cx="35%" cy="30%"><stop stop-color="#e4ffbe"/><stop offset=".67" stop-color="#a4e886"/><stop offset="1" stop-color="#548a60"/></radialGradient>
+        <linearGradient id="robot"><stop stop-color="#fbfdff"/><stop offset="1" stop-color="#a9bed5"/></linearGradient>
+        <linearGradient id="tube" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#99b8d6"/><stop offset="1" stop-color="#465878"/></linearGradient>
+        <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+      </defs>
+      <g fill="#fff8d6">
+        <circle cx="78" cy="65" r="3"/><circle cx="145" cy="120" r="2"/><circle cx="330" cy="50" r="2"/><circle cx="463" cy="158" r="3"/><circle cx="50" cy="210" r="2"/><circle cx="400" cy="235" r="2"/><circle cx="282" cy="145" r="2"/><circle cx="170" cy="46" r="1.6"/><circle cx="472" cy="325" r="2.5"/>
+        <path d="M424 61v23m-11-11h23M107 207v17m-9-9h18M363 172v18m-9-9h18" fill="none" stroke="#f6e8ba" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="356" cy="174" rx="115" ry="115" fill="#91e5a6" opacity=".16" filter="url(#shadow)"/>
+      <g class="floaty">
+        <circle cx="355" cy="170" r="95" fill="url(#lunagrad)" stroke="#d0f9a1" stroke-width="5"/>
+        <ellipse cx="330" cy="135" rx="26" ry="20" fill="#68b36c" opacity=".44"/><circle cx="401" cy="174" r="19" fill="#579b65" opacity=".42"/><circle cx="345" cy="220" r="17" fill="#6ab371" opacity=".4"/><circle cx="302" cy="195" r="10" fill="#6aaa6a" opacity=".47"/>
+        <path d="M289 107q40-45 95-19" fill="none" stroke="#eeffc7" stroke-opacity=".48" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <path d="M0 450Q90 385 184 438Q297 385 395 425Q474 400 520 438V540H0Z" fill="#233564"/><path d="M0 473Q130 442 230 469Q371 445 520 469V540H0Z" fill="#182447"/>
+      <ellipse cx="208" cy="471" rx="142" ry="20" fill="#101a36" opacity=".4"/>
+      <!-- Telescope -->
+      <g transform="rotate(-27 221 326)">
+        <rect x="157" y="294" width="225" height="56" rx="19" fill="url(#tube)" stroke="#d9ecf9" stroke-width="5"/>
+        <rect x="345" y="282" width="38" height="79" rx="9" fill="#e5eefd" stroke="#53678b" stroke-width="6"/>
+        <rect x="143" y="304" width="27" height="34" rx="9" fill="#273757" stroke="#a7b4d5" stroke-width="5"/>
+        <path d="M229 299v47" stroke="#3d5580" stroke-width="9"/><path d="M235 317h48" stroke="#dcefff" stroke-width="5" opacity=".45"/>
+      </g>
+      <path d="M239 335L211 443m28-108 43 115m-43-115-76 109" stroke="#b5c6e1" stroke-width="10" stroke-linecap="round"/><circle cx="239" cy="335" r="13" fill="#ebd58d"/>
+      <!-- Robot -->
+      <g transform="translate(55 278)">
+        <path d="M90 81v-19" stroke="#b7d0e5" stroke-width="9"/><circle cx="90" cy="56" r="12" fill="#ffca6a"/>
+        <rect x="23" y="92" width="134" height="111" rx="33" fill="url(#robot)" stroke="#5d7699" stroke-width="7"/>
+        <rect x="37" y="105" width="105" height="60" rx="22" fill="#283c68"/>
+        <circle cx="70" cy="135" r="13" fill="#66dcca"/><circle cx="115" cy="135" r="13" fill="#66dcca"/><circle cx="66" cy="129" r="4" fill="#fff"/><circle cx="111" cy="129" r="4" fill="#fff"/>
+        <path d="M73 152q20 19 39-1" stroke="#9ff7d8" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <rect x="37" y="197" width="106" height="89" rx="23" fill="url(#robot)" stroke="#5d7699" stroke-width="7"/>
+        <rect x="65" y="213" width="53" height="39" rx="15" fill="#aec6e5"/><circle cx="91" cy="232" r="12" fill="#ffd47d"/>
+        <path d="M29 218q-29 0-24 43m143-43q23-17 34-8" stroke="#d1e1f0" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <circle cx="7" cy="261" r="13" fill="#ffcb77"/><circle cx="181" cy="210" r="13" fill="#ffcb77"/>
+        <path d="M62 285v16m60-16v16" stroke="#6680a6" stroke-width="22" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(395 350) rotate(-15)"><rect width="90" height="56" rx="15" fill="#fff"/><text x="45" y="37" text-anchor="middle" font-size="29" font-family="system-ui">¿?</text></g>
+    </svg>
+    <div class="art-caption">🔭 ¿De verdad es verde?</div>
+  </div>
+</section>
+<section class="screen sheet page" id="story" aria-labelledby="storyTitle" hidden>
+  <div class="sectiontop"><span class="step">📖 PASO 1 DE 2 · LA HISTORIA</span><button type="button" class="minibtn" id="backHome">⌂ Inicio</button></div>
+  <h2 id="storyTitle" class="sectiontitle">El misterio de la Luna verde</h2>
+  <div class="read-grid">
+    <article class="reading" id="storyText">
+      <div class="part"><p>Una noche, <strong>Nilo</strong>, un pequeño robot, miró la <strong>Luna</strong> con su telescopio. ¡Era de color <strong class="green-word">verde</strong>!</p><p class="dialog">—¡Increíble! ¿Habrá un bosque en la Luna? —preguntó Nilo.</p></div>
+      <div class="part"><p>Su amiga <strong>Vega</strong>, una astronauta, tuvo una idea:</p><p class="dialog">—Antes de imaginar, vamos a <strong>comprobarlo</strong>.</p><p>Primero miraron la Luna <strong>sin telescopio</strong>. Se veía gris y blanca.</p></div>
+      <div class="part"><p>Después revisaron el aparato. ¡Había una <strong class="green-word">pegatina verde</strong> sobre la lente!</p><p>La quitaron y miraron otra vez. La Luna ya no era verde.</p><p class="dialog">—¡He aprendido a buscar pruebas! —dijo Nilo, riendo.</p><p class="dialog">—¡Eso es pensar como un <strong>científico</strong>! —respondió Vega.</p></div>
+    </article>
+    <aside class="aside" aria-label="Experimento visual del cuento">
+      <h3>🔭 MIRA POR EL TELESCOPIO</h3>
+      <div class="viewer" id="viewer" role="img" aria-label="La Luna se ve verde por una pegatina en la lente"><div class="moon"><span class="crater a"></span><span class="crater b"></span><span class="crater c"></span></div></div>
+      <button type="button" class="sticker" id="stickerBtn">🟢 Quitar pegatina</button>
+      <div class="aside-note" id="asideNote" aria-live="polite">¿Por qué se ve verde? ¡Prueba a quitar la pegatina!</div>
+    </aside>
+  </div>
+  <div class="read-actions"><div class="left-actions"><button class="minibtn" type="button" id="narrate">▶ Escuchar lectura</button><button class="minibtn" type="button" id="resetLens">↻ Repetir experimento</button></div><button class="primary" id="goQuiz" type="button">Responder preguntas →</button></div>
+</section>
+<section class="screen sheet page" id="quiz" aria-labelledby="quizTitle" hidden>
+  <div class="quiz-header"><span class="step">🧠 PASO 2 DE 2 · EL RETO</span><button class="minibtn" id="reviewStory" type="button">📖 Volver al cuento</button></div>
+  <h2 class="sectiontitle" id="quizTitle">¡Resuelve el misterio!</h2>
+  <div class="progress" role="progressbar" aria-label="Progreso del cuestionario" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="progressBar"><div class="progress-inner" id="progressInner"></div></div>
+  <div class="question-wrap"><div class="question-num" id="questionCount">PREGUNTA 1 DE 8</div><h3 class="question-text" id="questionText" tabindex="-1"></h3><div class="options" id="options"></div><div class="feedback" id="feedback" role="status" aria-live="polite"><span class="feedback-icon" id="feedbackIcon">💡</span><span id="feedbackText">Toca la respuesta que creas correcta.</span></div></div>
+  <div class="quiz-bottom"><span id="completedLabel" style="color:#5c6882;font-weight:850">0 de 8 preguntas superadas</span><button type="button" class="quiet-link" id="restartQuiz">↻ Empezar preguntas de nuevo</button></div>
+</section>
+<section class="screen sheet finish" id="end" aria-labelledby="endTitle" hidden>
+  <div class="trophy" aria-hidden="true">🏆</div>
+  <span class="eyebrow">⭐ RETO COMPLETADO ⭐</span>
+  <h2 id="endTitle">¡Misterio resuelto!</h2>
+  <p>¡Buen trabajo! Has descubierto que los científicos no se quedan con la primera idea: <strong>buscan pruebas</strong>.</p>
+  <div class="recap" aria-label="Pasos para pensar como un científico"><span>👀 Observo</span><span>🔎 Compruebo</span><span>💡 Descubro</span></div>
+  <button class="primary" id="restartAll" type="button">↻ Jugar otra vez</button>
+</section>
+</main>
+<div class="footer-note">Lectura interactiva · Sin conexión a internet · Responde tocando una opción</div>
+</div>
+<script>
+'use strict';
+(function(){
+  const $ = id => document.getElementById(id);
+  const screens=['intro','story','quiz','end'];
+  const quizData=[
+    {q:'¿Quién vio la Luna verde con el telescopio?',answers:['Nilo, el robot','Vega, la astronauta','Un extraterrestre'],correct:0,why:'Nilo fue el primero en mirar con el telescopio.',hint:'Vuelve al principio: «Una noche, Nilo…»'},
+    {q:'¿De qué color parecía la Luna al principio?',answers:['Roja','Verde','Azul'],correct:1,why:'Nilo la veía verde a través del telescopio.',hint:'Recuerda el color que sorprendió a Nilo.'},
+    {q:'¿Qué hicieron primero para investigar?',answers:['Buscar un mapa','Pintar la Luna','Mirar sin telescopio'],correct:2,why:'Primero miraron la Luna sin utilizar el telescopio.',hint:'Busca la palabra «Primero» en el cuento.'},
+    {q:'¿Qué encontraron en la lente?',answers:['Una pegatina verde','Un trozo de queso','Una piedra'],correct:0,why:'¡Había una pegatina verde sobre la lente!',hint:'Piensa en lo que Nilo y Vega quitaron del aparato.'},
+    {q:'¿Por qué parecía verde la Luna?',answers:['Porque había árboles','Porque la pegatina cambiaba lo que veían','Porque brillaba el Sol'],correct:1,why:'La pegatina verde hacía que la Luna pareciera verde.',hint:'Cuando quitaron la pegatina, el color cambió.'},
+    {q:'¿Qué ocurrió al quitar la pegatina?',answers:['Desapareció la Luna','El telescopio dejó de funcionar','La Luna se veía gris y blanca'],correct:2,why:'Sin la pegatina, la Luna dejó de verse verde.',hint:'Recuerda qué pasó al mirar por segunda vez.'},
+    {q:'En esta historia, ¿qué significa «comprobar»?',answers:['Buscar pruebas para saber la verdad','Imaginar cosas sorprendentes','Mirar muy deprisa'],correct:0,why:'Comprobar es buscar pruebas para saber si una idea es cierta.',hint:'Vega no se conformó con imaginar: decidió investigar.'},
+    {q:'Si vuelven a poner la pegatina verde, ¿qué pasará?',answers:['La Luna se hará más pequeña','La Luna volverá a parecer verde','Aparecerá un bosque de verdad'],correct:1,why:'La pegatina cambia el color que vemos, no la Luna de verdad.',hint:'Recuerda la diferencia entre cómo se ve y cómo es.'}
+  ];
+  let questionIndex=0,variants=[],answeredWrong=false,locked=false,correctCompleted=0,soundOn=true,fontLevel=0,advanceTimer=null;
+  const show=id=>{clearTimeout(advanceTimer);if('speechSynthesis' in window)window.speechSynthesis.cancel();$('narrate').textContent='▶ Escuchar lectura';screens.forEach(s=>{$(s).hidden=s!==id});window.scrollTo({top:0,behavior:'instant'});};
+  function shuffle(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+  function prepare(){
+    // La posición correcta cambia, sin patrones fijos de A/B/C.
+    variants=quizData.map(item=>{const opts=shuffle(item.answers.map((value,i)=>({value,correct:i===item.correct})));return {...item,opts};});
+    questionIndex=0;correctCompleted=0;answeredWrong=false;locked=false;resetExperiment();renderQuestion();
+  }
+  function renderQuestion(){
+    locked=false;answeredWrong=false;
+    const item=variants[questionIndex];
+    $('questionCount').textContent=`PREGUNTA ${questionIndex+1} DE ${variants.length}`;
+    $('questionText').textContent=item.q;
+    $('options').replaceChildren();
+    item.opts.forEach((op,i)=>{
+      const btn=document.createElement('button');btn.type='button';btn.className='choice';
+      const marker=document.createElement('span');marker.className='letter';marker.textContent=['A','B','C'][i];marker.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');label.textContent=op.value;
+      btn.append(marker,label);btn.addEventListener('click',()=>choose(btn,op.correct,item));$('options').append(btn);
+    });
+    $('feedback').className='feedback';$('feedbackIcon').textContent='💡';$('feedbackText').textContent='Toca la respuesta que creas correcta.';
+    $('progressInner').style.width=`${correctCompleted/variants.length*100}%`;
+    $('progressBar').setAttribute('aria-valuenow',String(correctCompleted));
+    $('completedLabel').textContent=`${correctCompleted} de ${variants.length} preguntas superadas`;
+    requestAnimationFrame(()=>{$('questionText').focus({preventScroll:true});});
+  }
+  function choose(btn,isCorrect,item){
+    if(locked || btn.disabled)return;
+    if(!isCorrect){
+      answeredWrong=true;btn.classList.add('wrong');btn.disabled=true;
+      $('feedback').className='feedback is-wrong';$('feedbackIcon').textContent='🔎';$('feedbackText').textContent='¡Sigue buscando! '+item.hint;
+      play(false);return;
+    }
+    locked=true;btn.classList.add('correct');$('options').querySelectorAll('button').forEach(x=>x.disabled=true);
+    $('feedback').className='feedback is-good';$('feedbackIcon').textContent='🌟';$('feedbackText').textContent='¡Muy bien! '+item.why;
+    play(true);correctCompleted++;
+    $('progressInner').style.width=`${correctCompleted/variants.length*100}%`;
+    $('progressBar').setAttribute('aria-valuenow',String(correctCompleted));
+    $('completedLabel').textContent=`${correctCompleted} de ${variants.length} preguntas superadas`;
+    advanceTimer=setTimeout(()=>{
+      if(questionIndex+1>=variants.length){show('end');playVictory();}
+      else{questionIndex++;renderQuestion();}
+    },1900);
+  }
+  let audioContext=null;
+  function tone(freq,start,duration,volume=.055){
+    try{audioContext ??=new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=freq;
+      gain.gain.setValueAtTime(.0001,audioContext.currentTime+start);gain.gain.exponentialRampToValueAtTime(volume,audioContext.currentTime+start+.02);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+start+duration);
+      osc.connect(gain);gain.connect(audioContext.destination);osc.start(audioContext.currentTime+start);osc.stop(audioContext.currentTime+start+duration+.03);
+    }catch(_){/* audio opcional */}
+  }
+  function play(ok){if(!soundOn)return;if(ok){tone(523,0,.19);tone(659,.13,.2);tone(784,.27,.26);}else{tone(330,0,.16,.03);tone(294,.17,.18,.03);}}
+  function playVictory(){if(!soundOn)return;[523,659,784,1047].forEach((hz,i)=>tone(hz,i*.16,.3,.05));}
+  function resetExperiment(){$('viewer').classList.remove('clean');$('viewer').setAttribute('aria-label','La Luna se ve verde por una pegatina en la lente');$('stickerBtn').textContent='🟢 Quitar pegatina';$('asideNote').textContent='¿Por qué se ve verde? ¡Prueba a quitar la pegatina!';}
+  $('goRead').addEventListener('click',()=>show('story'));
+  $('backHome').addEventListener('click',()=>show('intro'));
+  $('goQuiz').addEventListener('click',()=>{if(variants.length===0)prepare();show('quiz');renderQuestion();});
+  $('reviewStory').addEventListener('click',()=>show('story'));
+  $('stickerBtn').addEventListener('click',()=>{const clean=$('viewer').classList.toggle('clean');$('viewer').setAttribute('aria-label',clean?'La Luna se ve gris y blanca después de quitar la pegatina':'La Luna se ve verde por una pegatina en la lente');$('stickerBtn').textContent=clean?'↩ Volver a ponerla':'🟢 Quitar pegatina';$('asideNote').textContent=clean?'¡Así es! El color verde venía de la pegatina.':'¡Otra vez parece verde! ¿Será realmente así?';if(soundOn)tone(clean?660:440,0,.14);});
+  $('resetLens').addEventListener('click',resetExperiment);
+  $('restartQuiz').addEventListener('click',()=>{prepare();show('quiz');});
+  $('restartAll').addEventListener('click',()=>{prepare();show('intro');});
+  $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').setAttribute('aria-pressed',String(soundOn));$('soundBtn').textContent=soundOn?'🔊 Sonido':'🔇 Sin sonido';if(soundOn)tone(587,0,.14);});
+  function changeSize(change){fontLevel=Math.max(-1,Math.min(3,fontLevel+change));document.documentElement.style.setProperty('--scale',String(1+fontLevel*.09));}
+  $('sizeUp').addEventListener('click',()=>changeSize(1));$('sizeDown').addEventListener('click',()=>changeSize(-1));
+  $('narrate').addEventListener('click',()=>{
+    if(!('speechSynthesis' in window)){$('narrate').textContent='Lectura de voz no disponible';return;}
+    if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();$('narrate').textContent='▶ Escuchar lectura';return;}
+    const msg=new SpeechSynthesisUtterance($('storyText').innerText);msg.lang='es-ES';msg.rate=.84;msg.pitch=1.04;
+    const voices=window.speechSynthesis.getVoices();const spanish=voices.find(v=>v.lang.toLowerCase().startsWith('es'));if(spanish)msg.voice=spanish;
+    msg.onend=()=>{$('narrate').textContent='▶ Escuchar lectura'};msg.onerror=()=>{$('narrate').textContent='▶ Escuchar lectura'};
+    window.speechSynthesis.speak(msg);$('narrate').textContent='■ Detener lectura';
+  });
+  prepare();
+})();
+</script>
+</body>
+</html>

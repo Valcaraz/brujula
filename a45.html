@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lecturas Interactivas: Nemo</title>
+  <style>
+    :root{
+      --bg:#f3fbff;
+      --card:#ffffff;
+      --ink:#0e3a59;
+      --accent:#008db0;
+      --accent-2:#ff8c42;
+      --ok:#1f9d55;
+      --focus:#004e64;
+      --ring:#9be8ff;
+    }
+    *{box-sizing:border-box}
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink);
+      background:radial-gradient(1200px 600px at 20% -10%, #e7f7ff 0%, var(--bg) 60%);
+      padding: 16px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:8px 0 20px;
+      border-bottom: 3px dashed #cfefff;
+      margin-bottom: 18px;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(22px, 3.4vw, 34px);
+      line-height:1.1;
+      letter-spacing:0.2px
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap:16px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:22px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.08);
+      border:1px solid #e7f3ff;
+      padding:16px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px; font-weight:600;
+      background:#eafaff; color:var(--accent);
+      border:1px solid #c7f1ff; font-size:14px;
+    }
+    .reading-title{ margin:10px 0 6px; font-size:22px }
+    .reading-text{ font-size:19px; line-height:1.45; margin:10px 0 12px }
+    fieldset{ border:0; margin:8px 0 14px; padding:0 }
+    .q{
+      background:#f7fbff; border:1px solid #dfefff; border-radius:18px;
+      padding:12px; margin:12px 0;
+    }
+    .q p{
+      font-weight:800; margin:4px 6px 12px; font-size:18px
+    }
+    /* --- TOUCH-FRIENDLY OPTIONS --- */
+    .option{
+      display:flex; align-items:center; gap:14px;
+      padding:16px 14px; margin:10px 6px;
+      border-radius:16px;
+      border:2px solid #d9eefb;
+      background:#ffffff;
+      box-shadow: 0 2px 0 rgba(0,0,0,.03);
+      cursor:pointer; user-select:none;
+      min-height:56px;
+      transition: transform .03s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .option:active{ transform: scale(0.995) }
+    .option:hover{ background:#f4fbff }
+    .option input{
+      appearance:none; -webkit-appearance:none; -moz-appearance:none;
+      width:28px; height:28px; border-radius:8px;
+      border:2px solid #9bd8f0; background:#fff; flex:0 0 auto;
+      display:inline-grid; place-items:center;
+    }
+    .option input::after{
+      content:"";
+      width:18px; height:18px; border-radius:5px; transform:scale(0);
+      background: var(--accent);
+      transition: transform .12s ease;
+    }
+    .option:has(input:checked){
+      border-color: var(--accent);
+      box-shadow: 0 0 0 6px var(--ring);
+      background:#f0fbff;
+    }
+    .option input:checked::after{ transform:scale(1) }
+    .opt-text{ font-size:18px; line-height:1.35 }
+    .btnbar{
+      display:flex; gap:12px; flex-wrap:wrap; margin-top: 18px;
+    }
+    button{
+      font-size:18px; font-weight:800; border:0; padding:16px 20px;
+      border-radius:16px; cursor:pointer;
+      box-shadow: 0 6px 0 rgba(0,0,0,.07);
+    }
+    .primary{ background:var(--accent); color:white }
+    .ghost{ background:white; color:var(--accent); border:3px solid var(--accent) }
+    .result{
+      margin-top:18px; padding:14px; border-radius:18px; display:none;
+      border:1px dashed #cfefff; background:#f6fcff;
+      font-size:18px;
+    }
+    .score{ font-size:20px; font-weight:900 }
+    .medal-box{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:8px }
+    .legend{ font-size:14px; color:#456; display:flex; gap:10px; flex-wrap:wrap }
+    .legend span{ display:inline-flex; gap:6px; align-items:center }
+    .legend .dot{ width:10px; height:10px; border-radius:999px; display:inline-block }
+    .footer-note{ font-size:12px; color:#467; opacity:.8; margin-top: 8px }
+    .imgwrap{
+      display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg, #e5fbff, #fff5ea);
+      border:1px solid #e7f3ff;
+      border-radius:16px; padding:8px; min-height:140px; margin-bottom:8px;
+      overflow:hidden;
+    }
+    .visually-hidden{ position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px) }
+    :focus-visible{ outline:3px solid var(--focus); outline-offset:3px }
+  </style>
+</head>
+<body>
+  <header>
+    <svg width="72" height="72" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="sea" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#4fc3f7"/>
+          <stop offset="100%" stop-color="#0288d1"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="url(#sea)" stroke="#e7f3ff" stroke-width="2"/>
+      <g transform="translate(18,30)">
+        <ellipse cx="44" cy="30" rx="36" ry="20" fill="#ff8c42" stroke="#5c3a18" stroke-width="2"/>
+        <rect x="20" y="14" width="8" height="32" fill="#fff" opacity="0.9"/>
+        <rect x="40" y="12" width="8" height="36" fill="#fff" opacity="0.9"/>
+        <rect x="58" y="14" width="8" height="32" fill="#fff" opacity="0.9"/>
+        <circle cx="26" cy="28" r="3.5" fill="#0e3a59"/>
+        <path d="M6,22 Q-2,30 6,38" fill="#ff8c42" stroke="#5c3a18" stroke-width="2"/>
+        <path d="M80,22 Q90,30 80,38" fill="#ff8c42" stroke="#5c3a18" stroke-width="2"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Lecturas interactivas: Aventuras de Nemo</h1>
+      <div class="badge" aria-label="Nivel recomendado: 1º–2º de Primaria">Nivel: 1º–2º Primaria · 3 lecturas · 9 preguntas</div>
+    </div>
+  </header>
+
+  <main class="grid" id="quiz">
+    <section class="card">
+      <div class="imgwrap" aria-hidden="true">
+        <svg width="100%" height="150" viewBox="0 0 800 220">
+          <defs>
+            <linearGradient id="bg1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#cfefff"/>
+              <stop offset="100%" stop-color="#e0fff7"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="800" height="220" fill="url(#bg1)"/>
+          <g fill="#8bc34a" opacity="0.9">
+            <path d="M80 210 Q90 150 80 120 Q70 160 72 210 Z"/>
+            <path d="M120 210 Q130 140 122 115 Q110 160 114 210 Z"/>
+            <path d="M700 210 Q710 160 702 125 Q692 165 694 210 Z"/>
+          </g>
+          <g fill="#ff8c42" stroke="#5c3a18" stroke-width="2">
+            <g transform="translate(200,80)">
+              <ellipse cx="0" cy="0" rx="36" ry="18"/><rect x="-18" y="-18" width="8" height="36" fill="#fff" opacity=".95"/>
+              <rect x="4" y="-20" width="8" height="40" fill="#fff" opacity=".95"/><circle cx="-6" cy="-2" r="3.5" fill="#0e3a59"/>
+              <path d="M-36,-4 Q-50,0 -36,4" fill="#ff8c42" stroke="#5c3a18" stroke-width="2"/>
+            </g>
+            <g transform="translate(320,110) scale(0.8)">
+              <ellipse cx="0" cy="0" rx="36" ry="18"/><rect x="-18" y="-18" width="8" height="36" fill="#fff" opacity=".95"/>
+              <rect x="4" y="-20" width="8" height="40" fill="#fff" opacity=".95"/><circle cx="-6" cy="-2" r="3.5" fill="#0e3a59"/>
+              <path d="M-36,-4 Q-50,0 -36,4" fill="#ff8c42" stroke="#5c3a18" stroke-width="2"/>
+            </g>
+          </g>
+          <rect x="0" y="200" width="800" height="20" fill="#b2ebf2"/>
+        </svg>
+      </div>
+      <h2 class="reading-title">1) Nemo en el arrecife</h2>
+      <p class="reading-text">
+        Nemo es un pececito naranja que vive en un arrecife de coral. Por la mañana nada entre las algas y juega a esconderse
+        detrás de una roca. Cuando el sol brilla, sus rayas blancas relucen como la espuma del mar.
+      </p>
+      <fieldset class="q">
+        <p>1. ¿De qué color es Nemo?</p>
+        <label class="option"><input type="radio" name="q1" value="a" /> <span class="opt-text">Verde</span></label>
+        <label class="option"><input type="radio" name="q1" value="b" data-correct="1" /> <span class="opt-text">Naranja con rayas blancas</span></label>
+        <label class="option"><input type="radio" name="q1" value="c" /> <span class="opt-text">Azul oscuro</span></label>
+      </fieldset>
+      <fieldset class="q">
+        <p>2. ¿Dónde vive Nemo?</p>
+        <label class="option"><input type="radio" name="q2" value="a" data-correct="1" /> <span class="opt-text">En un arrecife de coral</span></label>
+        <label class="option"><input type="radio" name="q2" value="b" /> <span class="opt-text">En un río de montaña</span></label>
+        <label class="option"><input type="radio" name="q2" value="c" /> <span class="opt-text">En una pecera de cristal</span></label>
+      </fieldset>
+      <fieldset class="q">
+        <p>3. ¿Qué hace por la mañana?</p>
+        <label class="option"><input type="radio" name="q3" value="a" /> <span class="opt-text">Duerme en la arena</span></label>
+        <label class="option"><input type="radio" name="q3" value="b" /> <span class="opt-text">Salta fuera del agua</span></label>
+        <label class="option"><input type="radio" name="q3" value="c" data-correct="1" /> <span class="opt-text">Nada y juega a esconderse</span></label>
+      </fieldset>
+    </section>
+
+    <section class="card">
+      <div class="imgwrap" aria-hidden="true">
+        <svg width="100%" height="150" viewBox="0 0 800 220">
+          <defs>
+            <linearGradient id="bg2" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#dff3ff"/>
+              <stop offset="100%" stop-color="#d9fff3"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="800" height="220" fill="url(#bg2)"/>
+          <g transform="translate(540,130)">
+            <ellipse cx="0" cy="0" rx="42" ry="28" fill="#6fbf73" stroke="#2e7d32" stroke-width="3"/>
+            <circle cx="-38" cy="0" r="10" fill="#8bc34a" stroke="#2e7d32" stroke-width="3"/>
+            <ellipse cx="34" cy="-10" rx="10" ry="14" fill="#8bc34a" stroke="#2e7d32" stroke-width="3"/>
+            <ellipse cx="30" cy="16" rx="10" ry="14" fill="#8bc34a" stroke="#2e7d32" stroke-width="3"/>
+            <circle cx="-46" cy="0" r="4" fill="#0e3a59"/>
+          </g>
+          <g transform="translate(220,100)">
+            <ellipse cx="0" cy="0" rx="38" ry="22" fill="#42a5f5" stroke="#0d47a1" stroke-width="3"/>
+            <polygon points="38,0 60,-12 60,12" fill="#42a5f5" stroke="#0d47a1" stroke-width="3"/>
+            <circle cx="-10" cy="-4" r="5" fill="#0e3a59"/>
+            <path d="M-38,-6 Q-52,0 -38,6" fill="#42a5f5" stroke="#0d47a1" stroke-width="3"/>
+          </g>
+          <g fill="#ffffff" opacity="0.7">
+            <circle cx="90" cy="160" r="8"/><circle cx="110" cy="130" r="5"/><circle cx="130" cy="105" r="4"/>
+            <circle cx="680" cy="150" r="7"/><circle cx="700" cy="120" r="5"/><circle cx="720" cy="95" r="4"/>
+          </g>
+          <rect x="0" y="200" width="800" height="20" fill="#b2ebf2"/>
+        </svg>
+      </div>
+      <h2 class="reading-title">2) La amiga azul</h2>
+      <p class="reading-text">
+        Un día, Nemo conoce a una pececita azul muy simpática. Juntos observan una tortuga que pasa lenta y tranquila.
+        La amiga azul a veces olvida las cosas, pero siempre sonríe y anima a Nemo a seguir adelante.
+      </p>
+      <fieldset class="q">
+        <p>4. ¿De qué color es la nueva amiga?</p>
+        <label class="option"><input type="radio" name="q4" value="a" data-correct="1" /> <span class="opt-text">Azul</span></label>
+        <label class="option"><input type="radio" name="q4" value="b" /> <span class="opt-text">Roja</span></label>
+        <label class="option"><input type="radio" name="q4" value="c" /> <span class="opt-text">Amarilla</span></label>
+      </fieldset>
+      <fieldset class="q">
+        <p>5. ¿Qué animal observan?</p>
+        <label class="option"><input type="radio" name="q5" value="a" /> <span class="opt-text">Un delfín saltando</span></label>
+        <label class="option"><input type="radio" name="q5" value="b" data-correct="1" /> <span class="opt-text">Una tortuga</span></label>
+        <label class="option"><input type="radio" name="q5" value="c" /> <span class="opt-text">Un cangrejo</span></label>
+      </fieldset>
+      <fieldset class="q">
+        <p>6. ¿Qué característica tiene la amiga azul?</p>
+        <label class="option"><input type="radio" name="q6" value="a" data-correct="1" /> <span class="opt-text">A veces olvida las cosas</span></label>
+        <label class="option"><input type="radio" name="q6" value="b" /> <span class="opt-text">Es muy rápida</span></label>
+        <label class="option"><input type="radio" name="q6" value="c" /> <span class="opt-text">No le gusta sonreír</span></label>
+      </fieldset>
+    </section>
+
+    <section class="card">
+      <div class="imgwrap" aria-hidden="true">
+        <svg width="100%" height="150" viewBox="0 0 800 220">
+          <defs>
+            <radialGradient id="light" cx="50%" cy="20%" r="60%">
+              <stop offset="0%" stop-color="#fffde7"/>
+              <stop offset="100%" stop-color="#d7faff"/>
+            </radialGradient>
+          </defs>
+          <rect x="0" y="0" width="800" height="220" fill="url(#light)"/>
+          <g fill="#5d4037" opacity="0.85">
+            <ellipse cx="150" cy="170" rx="120" ry="60"/>
+            <ellipse cx="420" cy="190" rx="160" ry="50"/>
+            <ellipse cx="690" cy="170" rx="120" ry="55"/>
+          </g>
+          <g fill="#ff7043">
+            <path d="M300,150 L312,170 L336,172 L320,188 L324,208 L300,198 L276,208 L280,188 L264,172 L288,170 Z"/>
+            <path d="M520,150 L532,170 L556,172 L540,188 L544,206 L520,198 L496,206 L500,188 L484,172 L508,170 Z"/>
+          </g>
+          <rect x="0" y="200" width="800" height="20" fill="#b2ebf2"/>
+        </svg>
+      </div>
+      <h2 class="reading-title">3) La gran salida</h2>
+      <p class="reading-text">
+        Al atardecer, Nemo y sus amigos nadan hacia una cueva llena de estrellas de mar.
+        Allí escuchan el suave sonido de las olas y cuentan historias. Antes de volver, prometen cuidarse y respetar el mar.
+      </p>
+      <fieldset class="q">
+        <p>7. ¿Cuándo realizan la salida?</p>
+        <label class="option"><input type="radio" name="q7" value="a" /> <span class="opt-text">Al mediodía</span></label>
+        <label class="option"><input type="radio" name="q7" value="b" data-correct="1" /> <span class="opt-text">Al atardecer</span></label>
+        <label class="option"><input type="radio" name="q7" value="c" /> <span class="opt-text">De madrugada</span></label>
+      </fieldset>
+      <fieldset class="q">
+        <p>8. ¿Qué hay dentro de la cueva?</p>
+        <label class="option"><input type="radio" name="q8" value="a" /> <span class="opt-text">Muchas conchas y caracolas</span></label>
+        <label class="option"><input type="radio" name="q8" value="b" /> <span class="opt-text">Un barco hundido</span></label>
+        <label class="option"><input type="radio" name="q8" value="c" data-correct="1" /> <span class="opt-text">Estrellas de mar</span></label>
+      </fieldset>
+      <fieldset class="q">
+        <p>9. ¿Qué prometen al final?</p>
+        <label class="option"><input type="radio" name="q9" value="a" /> <span class="opt-text">Nadar más rápido</span></label>
+        <label class="option"><input type="radio" name="q9" value="b" /> <span class="opt-text">Cazar peces grandes</span></label>
+        <label class="option"><input type="radio" name="q9" value="c" data-correct="1" /> <span class="opt-text">Cuidarse y respetar el mar</span></label>
+      </fieldset>
+    </section>
+  </main>
+
+  <section class="card" style="margin-top:16px">
+    <h2 class="reading-title" id="resultado">Resultado</h2>
+    <p>Responde a todas las preguntas y pulsa <strong>Comprobar respuestas</strong>. Las opciones son rectángulos grandes, pensados para pantalla táctil.</p>
+    <div class="btnbar">
+      <button class="primary" id="checkBtn" aria-describedby="resultado">Comprobar respuestas</button>
+      <button class="ghost" id="resetBtn">Reiniciar</button>
+    </div>
+    <div class="result" id="resultBox" aria-live="polite"></div>
+    <div class="legend" style="margin-top:10px">
+      <span><span class="dot" style="background:gold"></span> Oro (8–9 aciertos)</span>
+      <span><span class="dot" style="background:silver"></span> Plata (5–7 aciertos)</span>
+      <span><span class="dot" style="background:#cd7f32"></span> Bronce (0–4 aciertos)</span>
+    </div>
+    <p class="footer-note">Accesible: botones grandes, foco visible y respuesta por teclado/conmutador.</p>
+  </section>
+
+  <template id="tpl-medal">
+    <div class="medal-box">
+      <div class="svg"></div>
+      <div class="score"></div>
+    </div>
+  </template>
+
+  <script>
+    function makeMedalSVG(kind){
+      const color = kind === 'gold' ? 'gold' : (kind === 'silver' ? 'silver' : '#cd7f32');
+      const ribbon = kind === 'gold' ? '#1565c0' : (kind === 'silver' ? '#6a1b9a' : '#2e7d32');
+      return `
+      <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="shine" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="${color}" />
+            <stop offset="100%" stop-color="${color}" stop-opacity="0.85" />
+          </linearGradient>
+        </defs>
+        <path d="M20 0 L48 0 L58 26 L10 26 Z" fill="${ribbon}" opacity="0.95"/>
+        <path d="M100 0 L72 0 L62 26 L110 26 Z" fill="${ribbon}" opacity="0.95"/>
+        <circle cx="60" cy="62" r="28" fill="url(#shine)" stroke="#444" stroke-width="2"/>
+        <text x="60" y="68" text-anchor="middle" font-size="20" font-weight="900" fill="#333">★</text>
+      </svg>`;
+    }
+
+    function computeScore(){
+      const inputs = document.querySelectorAll('input[type=radio][data-correct]');
+      const names = [...new Set([...inputs].map(i => i.name))];
+      let score = 0;
+      names.forEach(n => {
+        const checked = document.querySelector('input[name="'+n+'"]:checked');
+        if(checked && checked.hasAttribute('data-correct')) score++;
+      });
+      return {score, total: names.length};
+    }
+
+    function showResult(){
+      const {score, total} = computeScore();
+      const box = document.getElementById('resultBox');
+      box.innerHTML = '';
+      const tpl = document.getElementById('tpl-medal').content.cloneNode(true);
+      const medalDiv = tpl.querySelector('.svg');
+      const scoreDiv = tpl.querySelector('.score');
+
+      let kind='bronze', label='🥉 Bronce';
+      if(score >= 8){ kind='gold'; label='🥇 Oro'; }
+      else if(score >= 5){ kind='silver'; label='🥈 Plata'; }
+
+      medalDiv.innerHTML = makeMedalSVG(kind);
+      scoreDiv.innerHTML = `<div><strong>${label}</strong></div>
+                            <div>Has acertado <b>${score}</b> de <b>${total}</b> preguntas.</div>`;
+      box.appendChild(tpl);
+      box.style.display = 'block';
+      box.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    function resetQuiz(){
+      document.querySelectorAll('input[type=radio]').forEach(i => i.checked = false);
+      const box = document.getElementById('resultBox');
+      box.style.display = 'none';
+      box.innerHTML = '';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', showResult);
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lecturas Pocoyó</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #fffaf0; text-align: center; }
+    .card { background: white; border-radius: 15px; padding: 20px; margin: 20px auto; max-width: 760px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: left; display: none; }
+    .pregunta { font-weight: bold; margin-top: 15px; }
+    .opcion { background: #e6f7ff; padding: 12px; border-radius: 12px; margin: 8px 0; cursor: pointer; text-align: center; display: flex; align-items: center; gap: 12px; font-size: 18px; }
+    .opcion:hover { background: #cfeffc; }
+    .correcto { background: #d1fae5 !important; }
+    .incorrecto { background: #ffe4e6 !important; }
+    img.ilustracion { width: 100%; border-radius: 10px; max-height: 260px; object-fit: cover; }
+    .controls { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+    .btn { padding: 10px 14px; border-radius: 10px; border: none; background: #60a5fa; color: white; cursor: pointer; font-size: 15px; }
+    .btn:hover { background: #3b82f6; }
+    h1 { margin-bottom: 6px; }
+    #menu { display: block; }
+    .felicitacion { display: none; text-align: center; margin-top: 18px; font-size: 20px; font-weight: bold; color: #059669; }
+  </style>
+</head>
+<body>
+  <h1>🎈 Lecturas de Pocoyó</h1>
+  <div id="menu">
+    <h2>Elige un nivel</h2>
+    <div class="controls">
+      <button class="btn" onclick="mostrarNivel('nivel1')">Nivel 1️⃣</button>
+      <button class="btn" onclick="mostrarNivel('nivel2')">Nivel 2️⃣</button>
+      <button class="btn" onclick="mostrarNivel('nivel3')">Nivel 3️⃣</button>
+    </div>
+  </div>
+
+  <!-- NIVEL 1 -->
+  <div id="nivel1" class="card" data-total="3">
+    <h2>📖 Pocoyó juega con la pelota</h2>
+    <img class="ilustracion" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5Gm4pq9PC90ZXh0Pjwvc3ZnPg==" alt="Pocoyó con pelota">
+    <p id="texto1">Pocoyó tiene una pelota azul. Elly viene y quiere jugar. Pato también llega corriendo. ¡Juegan todos juntos muy contentos!</p>
+    <div class="controls">
+      <button class="btn" onclick="leerTexto('texto1')">🔊 Escuchar</button>
+      <button class="btn" onclick="volverMenu()">⬅️ Menú</button>
+    </div>
+
+    <p class="pregunta">1. ¿De qué color es la pelota?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel1')">🔵 Azul</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel1')">🟢 Verde</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel1')">🔴 Roja</div>
+
+    <p class="pregunta">2. ¿Quién viene a jugar?</p>
+    <div class="opcion" onclick="responder(this, false, 'nivel1')">🐶 Loula</div>
+    <div class="opcion" onclick="responder(this, true, 'nivel1')">🐘 Elly</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel1')">🐱 Sleepy Bird</div>
+
+    <p class="pregunta">3. ¿Cómo están los amigos?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel1')">🙂 Muy contentos</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel1')">😴 Cansados</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel1')">😡 Enfadados</div>
+
+    <div id="felicitacion-nivel1" class="felicitacion">🎉 ¡Genial! Has terminado el Nivel 1 🎉</div>
+  </div>
+
+  <!-- NIVEL 2 -->
+  <div id="nivel2" class="card" data-total="4">
+    <h2>📖 El picnic de Pocoyó</h2>
+    <img class="ilustracion" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ny41Ij7wn5CY8J+nujwvdGV4dD48L3N2Zz4=" alt="Elly en picnic">
+    <p id="texto2">Pocoyó, Elly y Pato hacen un picnic. Loula trae galletas. Cantan canciones y comparten la comida. Después limpian la manta y se abrazan.</p>
+    <div class="controls">
+      <button class="btn" onclick="leerTexto('texto2')">🔊 Escuchar</button>
+      <button class="btn" onclick="volverMenu()">⬅️ Menú</button>
+    </div>
+
+    <p class="pregunta">1. ¿Qué trae Loula?</p>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">🍎 Una manzana</div>
+    <div class="opcion" onclick="responder(this, true, 'nivel2')">🍪 Galletas</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">🥤 Un zumo</div>
+
+    <p class="pregunta">2. ¿Qué hacen mientras comen?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel2')">🎶 Cantan canciones</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">🎮 Juegan videojuegos</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">🏃 Corren mucho</div>
+
+    <p class="pregunta">3. ¿Qué hacen al final?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel2')">🧹 Limpian la manta</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">🏕️ Montan una tienda</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">🏠 Se van a casa</div>
+
+    <p class="pregunta">4. ¿Cómo terminan?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel2')">🤗 Se abrazan</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">😠 Discuten</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel2')">😴 Se duermen</div>
+
+    <div id="felicitacion-nivel2" class="felicitacion">🎉 ¡Muy bien! Has terminado el Nivel 2 🎉</div>
+  </div>
+
+  <!-- NIVEL 3 -->
+  <div id="nivel3" class="card" data-total="5">
+    <h2>📖 La aventura de Pocoyó</h2>
+    <img class="ilustracion" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjM2IiBmaWxsPSIjZmZmOWVlIi8+PHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iU2Vnb2UgVUkgRW1vamksQXBwbGUgQ29sb3IgRW1vamksTm90byBDb2xvciBFbW9qaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4NiI+8J+mhjwvdGV4dD48L3N2Zz4=" alt="Pato aventurero">
+    <p id="texto3">Pocoyó y sus amigos encuentran un mapa. Siguen las pistas: un árbol, una roca y una casa pequeña. Al final encuentran un cofre con dibujos y colores. Todos pintan y se divierten mucho.</p>
+    <div class="controls">
+      <button class="btn" onclick="leerTexto('texto3')">🔊 Escuchar</button>
+      <button class="btn" onclick="volverMenu()">⬅️ Menú</button>
+    </div>
+
+    <p class="pregunta">1. ¿Qué encuentran?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel3')">🗺️ Un mapa</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">🚗 Un coche</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">🏠 Una ciudad</div>
+
+    <p class="pregunta">2. ¿Qué sigue Pocoyó?</p>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">🧭 Un teléfono</div>
+    <div class="opcion" onclick="responder(this, true, 'nivel3')">🌳 Un árbol</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">🚀 Una estrella</div>
+
+    <p class="pregunta">3. ¿Qué encuentran dentro del cofre?</p>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">🍬 Dulces</div>
+    <div class="opcion" onclick="responder(this, true, 'nivel3')">🎨 Dibujos y colores</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">💎 Joyas</div>
+
+    <p class="pregunta">4. ¿Qué hacen al final?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel3')">🖌️ Pintan y se divierten</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">⚔️ Pelean</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">🏃‍♂️ Se separan</div>
+
+    <p class="pregunta">5. ¿Cómo están todos?</p>
+    <div class="opcion" onclick="responder(this, true, 'nivel3')">😀 Felices</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">😔 Tristes</div>
+    <div class="opcion" onclick="responder(this, false, 'nivel3')">😡 Enfadados</div>
+
+    <div id="felicitacion-nivel3" class="felicitacion">🏆 ¡Excelente! Has terminado el Nivel 3 🏆</div>
+  </div>
+
+  <script>
+    let respuestasCorrectas = { nivel1: 0, nivel2: 0, nivel3: 0 };
+
+    function mostrarNivel(nivelId) {
+      document.getElementById('menu').style.display = 'none';
+      document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+      document.getElementById(nivelId).style.display = 'block';
+      respuestasCorrectas[nivelId] = 0;
+      document.getElementById('felicitacion-' + nivelId).style.display = 'none';
+    }
+
+    function volverMenu() {
+      document.getElementById('menu').style.display = 'block';
+      document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+    }
+
+    function responder(elemento, correcto, nivelId) {
+      if (elemento.classList.contains('correcto') || elemento.classList.contains('incorrecto')) return;
+      if (correcto) {
+        elemento.classList.add('correcto');
+        hablar('¡Muy bien!');
+        respuestasCorrectas[nivelId]++;
+        const total = parseInt(document.getElementById(nivelId).dataset.total);
+        if (respuestasCorrectas[nivelId] === total) mostrarFelicitacion(nivelId);
+      } else {
+        elemento.classList.add('incorrecto');
+        hablar('Inténtalo otra vez');
+      }
+    }
+
+    function mostrarFelicitacion(nivelId) {
+      const fel = document.getElementById('felicitacion-' + nivelId);
+      fel.style.display = 'block';
+      hablar(fel.innerText);
+    }
+
+    function leerTexto(id) {
+      const texto = document.getElementById(id).innerText;
+      hablar(texto);
+    }
+
+    function hablar(texto) {
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-ES';
+      speechSynthesis.speak(u);
+    }
+  </script>
+</body>
+</html>
