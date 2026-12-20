@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1, user-scalable=no"/>
+<title>Comparar cantidades (invierno) – 1 ejercicio por pantalla</title>
+<style>
+  :root {
+    --bg:#0b1220;
+    --card:#101a33;
+    --text:#f4f7ff;
+    --muted:#b9c2d6;
+    --accent:#7aa2ff;
+    --ok:#2dd4bf;
+    --bad:#fb7185;
+    --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+    background: radial-gradient(1200px 800px at 20% 10%, rgba(122,162,255,.28), transparent 60%),
+                radial-gradient(900px 700px at 90% 30%, rgba(45,212,191,.18), transparent 65%),
+                var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:stretch;
+    justify-content:center;
+  }
+  .app{
+    width:min(980px, 100%);
+    padding: 18px 16px 22px;
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+  }
+  header{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  h1{
+    margin:0;
+    font-size: clamp(18px, 2.4vw, 28px);
+    letter-spacing:.2px;
+  }
+  .topright{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .badge{
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 10px;
+    color: var(--muted);
+    font-weight: 900;
+    font-size: 13px;
+  }
+  select, button{
+    font:inherit;
+  }
+  select{
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 9px 10px;
+    font-weight: 900;
+    outline:none;
+  }
+  option{color:black}
+  button{
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-weight: 900;
+    cursor:pointer;
+  }
+  button:active{transform: translateY(1px)}
+  .main{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .card{
+    width:100%;
+    background: linear-gradient(180deg, rgba(16,26,51,.96), rgba(12,18,37,.96));
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(14px, 2.5vw, 24px);
+    box-shadow: 0 22px 40px rgba(0,0,0,.28);
+  }
+  .prompt{
+    font-size: clamp(20px, 3.1vw, 34px);
+    font-weight: 1000;
+    line-height: 1.12;
+    margin-bottom: 12px;
+  }
+  .prompt .w{ color: var(--accent); text-transform:uppercase; letter-spacing:.5px; }
+  .sub{
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .options{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .opt{
+    border: 2px solid var(--line);
+    border-radius: 22px;
+    padding: 14px 14px 16px;
+    background: rgba(255,255,255,.04);
+    cursor:pointer;
+    user-select:none;
+    min-height: 220px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    transition: transform .05s ease, border-color .2s ease, background .2s ease;
+  }
+  .opt:active{transform: translateY(1px)}
+  .opt:disabled{opacity:.7; cursor:default}
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .word{
+    font-size: clamp(18px, 2.1vw, 24px);
+    font-weight: 1000;
+    text-transform: uppercase;
+    letter-spacing:.6px;
+  }
+  .num{
+    font-weight: 1000;
+    background: rgba(255,255,255,.08);
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 16px;
+    min-width: 52px;
+    text-align:center;
+  }
+  .pile{
+    font-size: clamp(34px, 4.6vw, 58px);
+    line-height: 1.1;
+    letter-spacing: 4px;
+    margin-top: 10px;
+    word-break: break-word;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,.25));
+  }
+  .feedback{
+    margin-top: 14px;
+    font-size: clamp(18px, 2.2vw, 24px);
+    font-weight: 1000;
+    min-height: 34px;
+  }
+  .ok{color:var(--ok)}
+  .bad{color:var(--bad)}
+  .opt.correct{border-color: rgba(45,212,191,.95); background: rgba(45,212,191,.12)}
+  .opt.wrong{border-color: rgba(251,113,133,.95); background: rgba(251,113,133,.12)}
+  .footer{
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+    text-align:center;
+  }
+  .toggles{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .switch{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    padding: 8px 10px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .switch input{ transform: scale(1.2); }
+  @media (max-width: 620px){
+    .options{grid-template-columns: 1fr;}
+    .opt{min-height: 200px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>❄️ Comparar cantidades (invierno) – 1 ejercicio por pantalla</h1>
+      <div class="sub">Toca la opción correcta. Feedback con sonido y avance automático.</div>
+    </div>
+    <div class="topright">
+      <span class="badge" id="counter">1 / 1</span>
+      <div class="toggles">
+        <span class="switch">
+          <label for="mode" style="cursor:pointer">Modo</label>
+          <select id="mode">
+            <option value="more" selected>Más</option>
+            <option value="less">Menos</option>
+          </select>
+        </span>
+        <span class="switch">
+          <label for="sound" style="cursor:pointer">Sonido</label>
+          <input id="sound" type="checkbox" checked/>
+        </span>
+        <button id="restart" type="button">Reiniciar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="card" id="card">
+      <div class="prompt" id="prompt">—</div>
+      <div class="options">
+        <button class="opt" id="optL" type="button" aria-label="Opción izquierda">
+          <div class="row">
+            <div class="word" id="wL">—</div>
+            <div class="num" id="nL">—</div>
+          </div>
+          <div class="pile" id="pL">—</div>
+        </button>
+        <button class="opt" id="optR" type="button" aria-label="Opción derecha">
+          <div class="row">
+            <div class="word" id="wR">—</div>
+            <div class="num" id="nR">—</div>
+          </div>
+          <div class="pile" id="pR">—</div>
+        </button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Consejo: para que el sonido funcione bien, toca una vez cualquier botón al empezar (permiso de audio del navegador).
+  </div>
+</div>
+
+<script>
+const EXERCISES = [{"left": {"word": "chocolates", "emoji": "🍫", "count": 2}, "right": {"word": "tazas", "emoji": "☕", "count": 9}, "answer": "right"}, {"left": {"word": "copos", "emoji": "❄️", "count": 10}, "right": {"word": "abrigos", "emoji": "🧥", "count": 3}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 8}, "right": {"word": "bufandas", "emoji": "🧣", "count": 3}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 3}, "right": {"word": "chocolates", "emoji": "🍫", "count": 2}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 1}, "right": {"word": "guantes", "emoji": "🧤", "count": 2}, "answer": "right"}, {"left": {"word": "paraguas", "emoji": "☂️", "count": 6}, "right": {"word": "guantes", "emoji": "🧤", "count": 4}, "answer": "left"}, {"left": {"word": "gorros", "emoji": "🧢", "count": 5}, "right": {"word": "abrigos", "emoji": "🧥", "count": 2}, "answer": "left"}, {"left": {"word": "bufandas", "emoji": "🧣", "count": 2}, "right": {"word": "guantes", "emoji": "🧤", "count": 8}, "answer": "right"}, {"left": {"word": "abrigos", "emoji": "🧥", "count": 8}, "right": {"word": "chocolates", "emoji": "🍫", "count": 1}, "answer": "left"}, {"left": {"word": "abrigos", "emoji": "🧥", "count": 6}, "right": {"word": "gorros", "emoji": "🧢", "count": 8}, "answer": "right"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 9}, "right": {"word": "paraguas", "emoji": "☂️", "count": 10}, "answer": "right"}, {"left": {"word": "paraguas", "emoji": "☂️", "count": 2}, "right": {"word": "guantes", "emoji": "🧤", "count": 7}, "answer": "right"}, {"left": {"word": "copos", "emoji": "❄️", "count": 10}, "right": {"word": "bufandas", "emoji": "🧣", "count": 1}, "answer": "left"}, {"left": {"word": "guantes", "emoji": "🧤", "count": 3}, "right": {"word": "copos", "emoji": "❄️", "count": 1}, "answer": "left"}, {"left": {"word": "chocolates", "emoji": "🍫", "count": 10}, "right": {"word": "copos", "emoji": "❄️", "count": 1}, "answer": "left"}, {"left": {"word": "chocolates", "emoji": "🍫", "count": 10}, "right": {"word": "copos", "emoji": "❄️", "count": 2}, "answer": "left"}, {"left": {"word": "gorros", "emoji": "🧢", "count": 8}, "right": {"word": "calcetines", "emoji": "🧦", "count": 10}, "answer": "right"}, {"left": {"word": "abrigos", "emoji": "🧥", "count": 1}, "right": {"word": "botas", "emoji": "🥾", "count": 4}, "answer": "right"}, {"left": {"word": "tazas", "emoji": "☕", "count": 4}, "right": {"word": "copos", "emoji": "❄️", "count": 5}, "answer": "right"}, {"left": {"word": "gorros", "emoji": "🧢", "count": 8}, "right": {"word": "guantes", "emoji": "🧤", "count": 10}, "answer": "right"}, {"left": {"word": "botas", "emoji": "🥾", "count": 7}, "right": {"word": "abrigos", "emoji": "🧥", "count": 9}, "answer": "right"}, {"left": {"word": "copos", "emoji": "❄️", "count": 6}, "right": {"word": "gorros", "emoji": "🧢", "count": 2}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 1}, "right": {"word": "paraguas", "emoji": "☂️", "count": 9}, "answer": "right"}, {"left": {"word": "botas", "emoji": "🥾", "count": 5}, "right": {"word": "gorros", "emoji": "🧢", "count": 1}, "answer": "left"}, {"left": {"word": "bufandas", "emoji": "🧣", "count": 7}, "right": {"word": "copos", "emoji": "❄️", "count": 8}, "answer": "right"}, {"left": {"word": "guantes", "emoji": "🧤", "count": 6}, "right": {"word": "botas", "emoji": "🥾", "count": 10}, "answer": "right"}, {"left": {"word": "guantes", "emoji": "🧤", "count": 4}, "right": {"word": "chocolates", "emoji": "🍫", "count": 7}, "answer": "right"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 6}, "right": {"word": "gorros", "emoji": "🧢", "count": 3}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 10}, "right": {"word": "chocolates", "emoji": "🍫", "count": 1}, "answer": "left"}, {"left": {"word": "botas", "emoji": "🥾", "count": 7}, "right": {"word": "gorros", "emoji": "🧢", "count": 4}, "answer": "left"}];
+
+const counterEl = document.getElementById('counter');
+const modeSel = document.getElementById('mode');
+const soundChk = document.getElementById('sound');
+const restartBtn = document.getElementById('restart');
+
+const promptEl = document.getElementById('prompt');
+const feedbackEl = document.getElementById('feedback');
+
+const optL = document.getElementById('optL');
+const optR = document.getElementById('optR');
+
+const wL = document.getElementById('wL');
+const wR = document.getElementById('wR');
+const nL = document.getElementById('nL');
+const nR = document.getElementById('nR');
+const pL = document.getElementById('pL');
+const pR = document.getElementById('pR');
+
+let index = 0;
+let locked = false;
+
+// ---- SOUND (WebAudio beeps, no external files) ----
+let audioCtx = null;
+function ensureAudio() {
+  if (!soundChk.checked) return;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function beep(freq, durationMs, type='sine', gainVal=0.08) {
+  if (!soundChk.checked) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(gainVal, t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durationMs/1000);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + durationMs/1000);
+}
+
+function soundOK() {
+  beep(784, 140, 'triangle', 0.09);
+  setTimeout(()=>beep(988, 160, 'triangle', 0.08), 150);
+}
+
+function soundBAD() {
+  beep(196, 220, 'square', 0.06);
+  setTimeout(()=>beep(155, 220, 'square', 0.06), 240);
+}
+
+// ---- UI helpers ----
+function repeatEmoji(emoji, n) {
+  return Array.from({length:n}, () => emoji).join(' ');
+}
+
+function currentMode() {
+  return modeSel.value; // more/less
+}
+
+function correctSide(ex) {
+  if (currentMode() === 'more') return ex.answer;
+  return ex.answer === 'left' ? 'right' : 'left'; // less
+}
+
+function updateCounter() {
+  counterEl.textContent = `${index + 1} / ${EXERCISES.length}`;
+}
+
+function resetMarks() {
+  optL.classList.remove('correct','wrong');
+  optR.classList.remove('correct','wrong');
+  feedbackEl.textContent = '';
+  feedbackEl.classList.remove('ok','bad');
+}
+
+function setDisabled(disabled) {
+  optL.disabled = disabled;
+  optR.disabled = disabled;
+}
+
+function render() {
+  locked = false;
+  setDisabled(false);
+  resetMarks();
+
+  const ex = EXERCISES[index];
+  updateCounter();
+
+  const modeWord = currentMode()==='more' ? 'MÁS' : 'MENOS';
+  promptEl.innerHTML = `¿${modeWord} <span class="w">${ex.left.word}</span> o <span class="w">${ex.right.word}</span>?`;
+
+  wL.textContent = ex.left.word;
+  wR.textContent = ex.right.word;
+  nL.textContent = ex.left.count;
+  nR.textContent = ex.right.count;
+  pL.textContent = repeatEmoji(ex.left.emoji, ex.left.count);
+  pR.textContent = repeatEmoji(ex.right.emoji, ex.right.count);
+}
+
+function advance() {
+  index++;
+  if (index >= EXERCISES.length) {
+    locked = true;
+    setDisabled(true);
+    resetMarks();
+    promptEl.innerHTML = `✅ ¡Terminado!`;
+    feedbackEl.textContent = 'Has completado todos los ejercicios.';
+    feedbackEl.classList.add('ok');
+    counterEl.textContent = `${EXERCISES.length} / ${EXERCISES.length}`;
+    return;
+  }
+  render();
+}
+
+function answer(side) {
+  if (locked) return;
+  locked = true;
+  setDisabled(true);
+
+  const ex = EXERCISES[index];
+  const wanted = correctSide(ex);
+
+  const correctBtn = wanted === 'left' ? optL : optR;
+  const chosenBtn = side === 'left' ? optL : optR;
+
+  correctBtn.classList.add('correct');
+  if (side !== wanted) chosenBtn.classList.add('wrong');
+
+  if (side === wanted) {
+    feedbackEl.textContent = '✅ ¡Bien!';
+    feedbackEl.classList.add('ok');
+    soundOK();
+  } else {
+    feedbackEl.textContent = '❌ No es esa. Mira la verde.';
+    feedbackEl.classList.add('bad');
+    soundBAD();
+  }
+
+  setTimeout(() => {
+    locked = false;
+    advance();
+  }, side === wanted ? 800 : 1100);
+}
+
+// Events
+optL.addEventListener('click', ()=>answer('left'));
+optR.addEventListener('click', ()=>answer('right'));
+
+restartBtn.addEventListener('click', ()=>{
+  index = 0;
+  render();
+});
+
+modeSel.addEventListener('change', ()=>{
+  // Keep current index, but update prompt & correct logic
+  render();
+});
+
+// Ensure audio starts after first gesture
+document.body.addEventListener('pointerdown', ensureAudio, {once:true});
+
+render();
+</script>
+</body>
+</html>

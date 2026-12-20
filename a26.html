@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ficha táctil: número ↔ cantidad (1–20)</title>
+  <style>
+    :root{--bg:#f7f8fb;--card:#fff;--accent:#2b8cff;--ok:#2fbf71;--wrong:#ff6b6b}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:var(--bg);display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px}
+    .wrap{width:100%;max-width:1100px;background:var(--card);border-radius:14px;box-shadow:0 8px 30px rgba(20,30,60,.08);padding:18px;display:grid;grid-template-columns:360px 1fr;gap:16px}
+    header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+    h1{font-size:18px;margin:0}
+    p.hint{margin:0;color:#666;font-size:13px}
+
+    /* Left column: números */
+    .numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .num{
+      background:linear-gradient(180deg,#fff,#f3f7ff);
+      border:2px solid #2b8cff; /* borde azul visible */
+      border-radius:10px;
+      padding:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:24px; /* texto más grande */
+      color:#111;     /* texto oscuro visible */
+      cursor:pointer;
+      touch-action:manipulation;
+      user-select:none
+    }
+    .num.selected{outline:4px solid rgba(43,140,255,.12);box-shadow:0 6px 18px rgba(43,140,255,.12)}
+
+    /* Right column: cantidades (tarjetas con puntos) */
+    .quantities{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;align-content:start}
+    .card{background:var(--card);border-radius:12px;padding:12px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #eef3ff;touch-action:manipulation}
+    .card .count{font-size:18px;font-weight:700;margin-bottom:8px}
+    .dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+    .dot{width:18px;height:18px;border-radius:50%;background:#d9e8ff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.06)}
+
+    /* feedback */
+    .card.correct{border-color:var(--ok);box-shadow:0 6px 18px rgba(47,191,113,.08)}
+    .card.wrong{border-color:var(--wrong);box-shadow:0 6px 18px rgba(255,107,107,.08)}
+
+    /* controls */
+    .controls{display:flex;gap:8px}
+    button{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:600;touch-action:manipulation}
+    button.secondary{background:#efefef;color:#111}
+
+    /* responsive */
+    @media(max-width:880px){.wrap{grid-template-columns:1fr} .numbers{grid-template-columns:repeat(5,1fr)} header{flex-direction:column;align-items:flex-start;gap:8px}}
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Ficha para asociar número y cantidad">
+    <header>
+      <div>
+        <h1>Asocia número ↔ cantidad (1–20)</h1>
+        <p class="hint">Toca un número y luego toca la tarjeta con la cantidad correcta. Pensado para pantalla táctil.</p>
+      </div>
+      <div class="controls">
+        <button id="shuffleBtn">Barajar</button>
+        <button id="showAnswerBtn" class="secondary">Mostrar respuestas</button>
+        <button id="resetBtn" class="secondary">Reiniciar</button>
+      </div>
+    </header>
+
+    <section aria-label="Números" class="numbers" id="numbers">
+      <!-- números 1..20 generados por JS -->
+    </section>
+
+    <section aria-label="Cantidades" class="quantities" id="quantities">
+      <!-- tarjetas 1..20 generadas por JS -->
+    </section>
+  </div>
+
+  <script>
+    const numbersEl = document.getElementById('numbers');
+    const quantitiesEl = document.getElementById('quantities');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const showAnswerBtn = document.getElementById('showAnswerBtn');
+
+    let selectedNumber = null;
+    let order = Array.from({length:20},(_,i)=>i+1);
+
+    function makeNumberEl(n){
+      const btn = document.createElement('button');
+      btn.className = 'num';
+      btn.setAttribute('role','button');
+      btn.setAttribute('aria-pressed','false');
+      btn.textContent = n;
+      btn.dataset.value = n;
+      btn.addEventListener('click',()=>selectNumber(btn));
+      btn.addEventListener('touchstart',()=>selectNumber(btn));
+      return btn;
+    }
+
+    function makeCard(n){
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.tabIndex = 0;
+      c.dataset.value = n;
+      c.innerHTML = `<div class="count">¿Cuántos? </div>`;
+      const dots = document.createElement('div');
+      dots.className = 'dots';
+      for(let i=0;i<n;i++){
+        const d = document.createElement('div'); d.className='dot'; dots.appendChild(d);
+      }
+      c.appendChild(dots);
+      c.addEventListener('click',()=>chooseCard(c));
+      c.addEventListener('touchstart',()=>chooseCard(c));
+      c.addEventListener('keydown',(e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); chooseCard(c);} });
+      return c;
+    }
+
+    function render(){
+      numbersEl.innerHTML=''; quantitiesEl.innerHTML='';
+      for(let i=1;i<=20;i++) numbersEl.appendChild(makeNumberEl(i));
+      for(const n of order) quantitiesEl.appendChild(makeCard(n));
+      selectedNumber = null;
+      updateSelectionUI();
+    }
+
+    function selectNumber(btn){
+      const prev = numbersEl.querySelector('.num.selected');
+      if(prev) { prev.classList.remove('selected'); prev.setAttribute('aria-pressed','false'); }
+      if(selectedNumber === btn) { selectedNumber = null; updateSelectionUI(); return; }
+      btn.classList.add('selected'); btn.setAttribute('aria-pressed','true');
+      selectedNumber = Number(btn.dataset.value);
+      updateSelectionUI();
+    }
+
+    function chooseCard(card){
+      if(!selectedNumber) {
+        card.classList.add('wrong'); setTimeout(()=>card.classList.remove('wrong'),400);
+        return;
+      }
+      const val = Number(card.dataset.value);
+      if(val === selectedNumber){
+        card.classList.remove('wrong'); card.classList.add('correct');
+        const numBtn = numbersEl.querySelector(`.num[data-value='${selectedNumber}']`);
+        if(numBtn){ numBtn.classList.add('matched'); numBtn.disabled = true; numBtn.style.opacity = .6; }
+        card.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:240});
+      } else {
+        card.classList.remove('correct'); card.classList.add('wrong');
+        setTimeout(()=>card.classList.remove('wrong'),600);
+      }
+      const prev = numbersEl.querySelector('.num.selected');
+      if(prev) { prev.classList.remove('selected'); prev.setAttribute('aria-pressed','false'); }
+      selectedNumber = null;
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI(){
+      const cards = quantitiesEl.querySelectorAll('.card');
+      cards.forEach(c=>{
+        const lbl = c.querySelector('.count');
+        if(selectedNumber) lbl.textContent = `Toca para emparejar con ${selectedNumber}`;
+        else lbl.textContent = '¿Cuántos?';
+      });
+    }
+
+    function shuffle(){
+      for(let i=order.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]];
+      }
+      render();
+    }
+
+    function reset(){
+      order = Array.from({length:20},(_,i)=>i+1);
+      render();
+      const nums = numbersEl.querySelectorAll('.num'); nums.forEach(n=>{n.disabled=false; n.style.opacity='1'; n.classList.remove('matched');});
+    }
+
+    function showAnswers(){
+      const cards = quantitiesEl.querySelectorAll('.card');
+      cards.forEach(c=>{
+        const val = c.dataset.value;
+        const badge = document.createElement('div');
+        badge.style.marginTop='8px'; badge.style.fontWeight='700'; badge.textContent = `=${val}`;
+        const prev = c.querySelector('._ans'); if(prev) prev.remove();
+        badge.className = '_ans'; c.appendChild(badge);
+      });
+    }
+
+    render();
+    shuffleBtn.addEventListener('click',()=>shuffle());
+    resetBtn.addEventListener('click',()=>reset());
+    showAnswerBtn.addEventListener('click',()=>showAnswers());
+  </script>
+</body>
+</html>

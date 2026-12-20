@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruleta de vocabulario</title>
+  <style>
+    :root{
+      --bg1:#f7fbff;
+      --bg2:#eef7f1;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --accent:#2563eb;
+      --accent2:#10b981;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --shadow:0 14px 35px rgba(0,0,0,.12);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color:var(--ink);
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .topbar{
+      position:fixed;
+      top:10px;
+      right:10px;
+      z-index:30;
+      background:rgba(255,255,255,.92);
+      backdrop-filter: blur(8px);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(37,99,235,.12);
+    }
+    .topbar label{
+      font-size:.9rem;
+      font-weight:700;
+    }
+    select{
+      border:none;
+      outline:none;
+      background:#f3f6fb;
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:.95rem;
+      font-weight:700;
+      color:var(--ink);
+      min-width:170px;
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:70px 18px 26px;
+      display:grid;
+      grid-template-columns: minmax(320px,560px) minmax(280px,1fr);
+      gap:24px;
+      align-items:start;
+    }
+    .panel{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px;
+      border:1px solid rgba(0,0,0,.04);
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(1.5rem,3vw,2.3rem);
+      line-height:1.1;
+      text-align:center;
+    }
+    .sub{
+      text-align:center;
+      color:var(--muted);
+      margin-bottom:14px;
+      font-size:1rem;
+      font-weight:600;
+    }
+    .wheel-area{
+      position:relative;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:10px 0 20px;
+    }
+    .pointer{
+      position:absolute;
+      top:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:0;height:0;
+      border-left:20px solid transparent;
+      border-right:20px solid transparent;
+      border-top:34px solid #ef4444;
+      filter:drop-shadow(0 4px 4px rgba(0,0,0,.18));
+      z-index:4;
+    }
+    .wheel-box{
+      position:relative;
+      width:min(84vw,460px);
+      aspect-ratio:1/1;
+      display:grid;
+      place-items:center;
+    }
+    canvas{
+      width:100%;
+      height:100%;
+      border-radius:50%;
+      background:#fff;
+    }
+    .center-cap{
+      position:absolute;
+      width:88px;
+      height:88px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #dbeafe);
+      border:8px solid #fff;
+      box-shadow:0 8px 20px rgba(37,99,235,.18);
+      display:grid;
+      place-items:center;
+      font-size:2rem;
+      user-select:none;
+      pointer-events:none;
+    }
+    .actions{
+      display:flex;
+      justify-content:center;
+      margin-top:8px;
+    }
+    .spin-btn{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:18px 34px;
+      font-size:1.35rem;
+      font-weight:900;
+      color:white;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      box-shadow:0 12px 25px rgba(37,99,235,.28);
+      transition:transform .15s ease, box-shadow .15s ease, opacity .2s ease;
+      min-width:210px;
+    }
+    .spin-btn:active{transform:scale(.98)}
+    .spin-btn[disabled]{opacity:.55; cursor:not-allowed}
+    .status{
+      margin-top:16px;
+      text-align:center;
+      font-size:1.18rem;
+      font-weight:800;
+      min-height:2.2em;
+    }
+    .status small{
+      display:block;
+      font-size:.9rem;
+      color:var(--muted);
+      font-weight:700;
+      margin-top:4px;
+    }
+    .choice-title{
+      margin:0 0 12px;
+      font-size:1.45rem;
+      text-align:center;
+    }
+    .choices{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:14px;
+    }
+    .choice{
+      border:none;
+      background:#f8fbff;
+      border-radius:22px;
+      padding:14px 10px 10px;
+      cursor:pointer;
+      min-height:170px;
+      box-shadow: inset 0 0 0 2px rgba(37,99,235,.08);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .choice:hover{transform:translateY(-2px)}
+    .choice .emoji{
+      font-size:4.2rem;
+      line-height:1;
+    }
+    .choice .word{
+      font-size:1.08rem;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+    }
+    .choice.correct{
+      background:#f0fdf4;
+      box-shadow: inset 0 0 0 4px rgba(22,163,74,.35);
+    }
+    .choice.wrong{
+      background:#fef2f2;
+      box-shadow: inset 0 0 0 4px rgba(220,38,38,.25);
+    }
+    .note{
+      margin-top:16px;
+      text-align:center;
+      color:var(--muted);
+      font-weight:700;
+    }
+    .tiny{
+      font-size:.88rem;
+      color:var(--muted);
+      text-align:center;
+      margin-top:6px;
+    }
+    @media (max-width: 920px){
+      .wrap{grid-template-columns:1fr; padding-top:78px}
+      .panel{padding:18px}
+      .choices{grid-template-columns:repeat(3, 1fr)}
+    }
+    @media (max-width: 560px){
+      .topbar{left:10px; right:10px; justify-content:center; flex-wrap:wrap}
+      select{min-width:unset; width:100%}
+      .wrap{padding-top:122px}
+      .choice{min-height:138px; border-radius:18px}
+      .choice .emoji{font-size:3.3rem}
+      .choice .word{font-size:.9rem}
+      .spin-btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <label for="fieldSelect">Campo semántico</label>
+    <select id="fieldSelect" aria-label="Campo semántico"></select>
+  </div>
+
+  <div class="wrap">
+    <section class="panel">
+      <h1>Ruleta de vocabulario</h1>
+      <div class="sub">Gira la ruleta, escucha la palabra y después elige el dibujo igual.</div>
+      <div class="wheel-area">
+        <div class="pointer"></div>
+        <div class="wheel-box">
+          <canvas id="wheel" width="900" height="900" aria-label="Ruleta"></canvas>
+          <div class="center-cap">🎯</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="spinBtn" class="spin-btn">🎡 TIRAR</button>
+      </div>
+      <div id="status" class="status">Pulsa <strong>TIRAR</strong> para empezar.<small>La actividad puede continuar todas las rondas que quieras.</small></div>
+      <div class="tiny">Consejo: en algunos navegadores la voz necesita una primera pulsación del usuario para activarse.</div>
+    </section>
+
+    <section class="panel">
+      <h2 class="choice-title">Elige el mismo dibujo</h2>
+      <div id="choices" class="choices" aria-live="polite"></div>
+      <div class="note">Después de responder, vuelve a pulsar <strong>TIRAR</strong> para seguir.</div>
+    </section>
+  </div>
+
+  <script>
+    const FIELDS = {
+      "Colores": [
+        { emoji:"🔴", text:"rojo" },
+        { emoji:"🔵", text:"azul" },
+        { emoji:"🟡", text:"amarillo" },
+        { emoji:"🟢", text:"verde" },
+        { emoji:"🟣", text:"morado" },
+        { emoji:"🟠", text:"naranja" },
+        { emoji:"⚫", text:"negro" },
+        { emoji:"⚪", text:"blanco" }
+      ],
+      "Animales": [
+        { emoji:"🐶", text:"perro" },
+        { emoji:"🐱", text:"gato" },
+        { emoji:"🐴", text:"caballo" },
+        { emoji:"🐮", text:"vaca" },
+        { emoji:"🐷", text:"cerdo" },
+        { emoji:"🦁", text:"león" },
+        { emoji:"🐘", text:"elefante" },
+        { emoji:"🐰", text:"conejo" }
+      ],
+      "Partes del cuerpo": [
+        { emoji:"👁️", text:"ojo" },
+        { emoji:"👂", text:"oreja" },
+        { emoji:"👃", text:"nariz" },
+        { emoji:"👄", text:"boca" },
+        { emoji:"🖐️", text:"mano" },
+        { emoji:"🦶", text:"pie" },
+        { emoji:"🦵", text:"pierna" },
+        { emoji:"💪", text:"brazo" }
+      ],
+      "Plantas": [
+        { emoji:"🌱", text:"planta" },
+        { emoji:"🌳", text:"árbol" },
+        { emoji:"🌿", text:"hoja" },
+        { emoji:"🌸", text:"flor" },
+        { emoji:"🪴", text:"maceta" },
+        { emoji:"🌰", text:"semilla" },
+        { emoji:"🍎", text:"fruto" },
+        { emoji:"🪵", text:"tronco" }
+      ],
+      "Ropa": [
+        { emoji:"👕", text:"camiseta" },
+        { emoji:"👖", text:"pantalón" },
+        { emoji:"🧥", text:"abrigo" },
+        { emoji:"👗", text:"vestido" },
+        { emoji:"🧦", text:"calcetines" },
+        { emoji:"👟", text:"zapatillas" },
+        { emoji:"🧢", text:"gorra" },
+        { emoji:"🧤", text:"guantes" }
+      ],
+      "Material del colegio": [
+        { emoji:"✏️", text:"lápiz" },
+        { emoji:"🖍️", text:"ceras" },
+        { emoji:"📘", text:"libro" },
+        { emoji:"📒", text:"cuaderno" },
+        { emoji:"✂️", text:"tijeras" },
+        { emoji:"🩹", text:"pegamento" },
+        { emoji:"📏", text:"regla" },
+        { emoji:"🎒", text:"mochila" }
+      ]
+    };
+
+    const COLOR_MAP = {
+      rojo: '#ef4444',
+      azul: '#3b82f6',
+      amarillo: '#facc15',
+      verde: '#22c55e',
+      morado: '#a855f7',
+      naranja: '#f97316',
+      negro: '#111827',
+      blanco: '#ffffff'
+    };
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const fieldSelect = document.getElementById('fieldSelect');
+    const spinBtn = document.getElementById('spinBtn');
+    const statusEl = document.getElementById('status');
+    const choicesEl = document.getElementById('choices');
+
+    let currentField = Object.keys(FIELDS)[0];
+    let items = FIELDS[currentField];
+    let rotation = 0;
+    let isSpinning = false;
+    let activeTarget = null;
+    let currentUtterance = null;
+    let audioCtx = null;
+
+    function initSelect(){
+      Object.keys(FIELDS).forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        fieldSelect.appendChild(option);
+      });
+      fieldSelect.value = currentField;
+    }
+
+    function palette(i){
+      if(currentField === 'Colores'){
+        return COLOR_MAP[items[i].text] || '#93c5fd';
+      }
+      const colors = [
+        '#60a5fa','#34d399','#fbbf24','#f87171','#a78bfa','#fb7185','#2dd4bf','#f59e0b'
+      ];
+      return colors[i % colors.length];
+    }
+
+    function textColorForSector(bg){
+      if(!bg) return '#ffffff';
+      const hex = bg.replace('#','');
+      const full = hex.length === 3 ? hex.split('').map(ch => ch + ch).join('') : hex;
+      const r = parseInt(full.slice(0,2),16);
+      const g = parseInt(full.slice(2,4),16);
+      const b = parseInt(full.slice(4,6),16);
+      const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+      return luminance > 0.72 ? '#111827' : '#ffffff';
+    }
+
+    function drawWheel(){
+      const n = items.length;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = canvas.width * 0.46;
+      const anglePer = (Math.PI * 2) / n;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+
+      for(let i=0;i<n;i++){
+        const start = -Math.PI/2 - anglePer/2 + i*anglePer;
+        const end = start + anglePer;
+
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.arc(0,0,radius,start,end);
+        ctx.closePath();
+        const sectorColor = palette(i);
+        ctx.fillStyle = sectorColor;
+        ctx.fill();
+
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        const mid = start + anglePer/2;
+        ctx.rotate(mid);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.font = 'bold 78px Segoe UI Emoji, Apple Color Emoji, sans-serif';
+        ctx.fillStyle = textColorForSector(sectorColor);
+        ctx.fillText(items[i].emoji, radius*0.67, -24);
+
+        ctx.font = '900 34px Segoe UI, Arial, sans-serif';
+        wrapText(ctx, items[i].text.toUpperCase(), radius*0.67, 44, 150, 36);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius+4, 0, Math.PI*2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 14;
+      ctx.stroke();
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight){
+      const words = text.split(' ');
+      let line = '';
+      let lines = [];
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+      lines.slice(0,2).forEach((ln, i) => context.fillText(ln, x, y + i*lineHeight));
+    }
+
+    function stopSpeech(){
+      window.speechSynthesis.cancel();
+      currentUtterance = null;
+    }
+
+    function speak(text){
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-ES';
+      utter.rate = 0.9;
+      utter.pitch = 1;
+      const voices = speechSynthesis.getVoices();
+      const preferred = voices.find(v => /es-ES/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang));
+      if(preferred) utter.voice = preferred;
+      currentUtterance = utter;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function beepTick(duration=0.045, frequency=760){
+      if(!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    }
+
+    function shuffle(arr){
+      const copy = [...arr];
+      for(let i=copy.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [copy[i],copy[j]]=[copy[j],copy[i]];
+      }
+      return copy;
+    }
+
+    function createChoices(correctItem){
+      const wrongs = shuffle(items.filter(i => i.text !== correctItem.text)).slice(0,2);
+      const options = shuffle([correctItem, ...wrongs]);
+      choicesEl.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.innerHTML = `<div class="emoji">${opt.emoji}</div><div class="word">${opt.text}</div>`;
+        btn.addEventListener('click', () => checkChoice(btn, opt, correctItem));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function checkChoice(btn, chosen, correctItem){
+      const all = [...choicesEl.querySelectorAll('.choice')];
+      if(chosen.text === correctItem.text){
+        all.forEach(b => b.disabled = true);
+        btn.classList.remove('wrong');
+        btn.classList.add('correct');
+        statusEl.innerHTML = `¡Muy bien! Has acertado. <strong>${correctItem.text}</strong>. <small>Pulsa TIRAR para otra ronda.</small>`;
+        speak('Muy bien. ' + correctItem.text);
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        statusEl.innerHTML = `Inténtalo otra vez. <strong>No es ${chosen.text}</strong>. <small>Escucha de nuevo y vuelve a elegir el dibujo igual.</small>`;
+        speak('Inténtalo otra vez. ' + correctItem.text);
+      }
+    }
+
+    function setField(name){
+      currentField = name;
+      items = FIELDS[currentField];
+      rotation = 0;
+      activeTarget = null;
+      stopSpeech();
+      choicesEl.innerHTML = '';
+      statusEl.innerHTML = `Campo semántico: <strong>${currentField}</strong>.<small>Pulsa TIRAR para empezar.</small>`;
+      drawWheel();
+    }
+
+    function currentIndexFromRotation(rot){
+      const n = items.length;
+      const anglePer = (Math.PI * 2) / n;
+      const normalized = ((-rot) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+      return Math.floor((normalized + anglePer/2) / anglePer) % n;
+    }
+
+    function spin(){
+      if(isSpinning) return;
+      if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      stopSpeech();
+      isSpinning = true;
+      spinBtn.disabled = true;
+      choicesEl.innerHTML = '';
+      statusEl.innerHTML = 'Girando...';
+
+      const n = items.length;
+      const targetIndex = Math.floor(Math.random() * n);
+      const anglePer = (Math.PI * 2) / n;
+      const currentNorm = ((rotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+      const desiredNorm = ((-targetIndex * anglePer) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+      let delta = desiredNorm - currentNorm;
+      while(delta < 0) delta += Math.PI*2;
+      const extraTurns = (5 + Math.floor(Math.random()*3)) * Math.PI * 2;
+      const finalRotation = rotation + extraTurns + delta;
+      const duration = 4400;
+      const startTime = performance.now();
+      let lastTickIndex = -1;
+
+      function animate(now){
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        rotation = rotationStart + (finalRotation - rotationStart) * eased;
+        drawWheel();
+
+        const idx = currentIndexFromRotation(rotation);
+        if(idx !== lastTickIndex){
+          lastTickIndex = idx;
+          beepTick(0.03, 620 + (idx*18));
+        }
+
+        if(t < 1){
+          requestAnimationFrame(animate);
+        } else {
+          rotation = finalRotation;
+          drawWheel();
+          isSpinning = false;
+          spinBtn.disabled = false;
+          const finalIndex = currentIndexFromRotation(rotation);
+          activeTarget = items[finalIndex];
+          statusEl.innerHTML = `Ha salido <strong>${activeTarget.text}</strong>. <small>Escucha y elige el dibujo igual.</small>`;
+          speak(activeTarget.text);
+          setTimeout(() => createChoices(activeTarget), 450);
+        }
+      }
+      const rotationStart = rotation;
+      requestAnimationFrame(animate);
+    }
+
+    spinBtn.addEventListener('click', spin);
+    fieldSelect.addEventListener('change', e => setField(e.target.value));
+    window.addEventListener('resize', drawWheel);
+
+    initSelect();
+    setField(currentField);
+    drawWheel();
+
+    // Cargar voces si llegan más tarde
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    document.addEventListener('click', () => {
+      if(!audioCtx){
+        try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+      }
+    }, { once:true });
+  </script>
+</body>
+</html>

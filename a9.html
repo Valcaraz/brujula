@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruleta de preguntas multijugador</title>
+<style>
+  :root{
+    --bg1:#fff8ef;
+    --bg2:#eaf7ff;
+    --card:#ffffff;
+    --ink:#24324a;
+    --accent:#ff8a00;
+    --accent2:#5aa9ff;
+    --ok:#22a35a;
+    --bad:#d64545;
+    --gold:#f2c94c;
+    --silver:#c0c7d1;
+    --bronze:#cd7f32;
+    --shadow:0 10px 30px rgba(0,0,0,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+  }
+  .app{
+    width:min(1180px, 100%);
+    display:grid;
+    grid-template-columns: minmax(320px, 460px) 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  .panel{
+    background:var(--card);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .left{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .title{
+    font-size:clamp(28px, 4vw, 42px);
+    font-weight:900;
+    text-align:center;
+    margin:0;
+  }
+  .sub{
+    font-size:20px;
+    font-weight:800;
+    text-align:center;
+    margin:0;
+  }
+  .wheel-wrap{
+    position:relative;
+    width:min(78vw, 390px);
+    height:min(78vw, 390px);
+    max-width:390px;
+    max-height:390px;
+  }
+  canvas{
+    width:100%;
+    height:100%;
+    display:block;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.15));
+  }
+  .pointer{
+    position:absolute;
+    top:-6px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0;height:0;
+    border-left:22px solid transparent;
+    border-right:22px solid transparent;
+    border-top:40px solid #e63946;
+    z-index:3;
+  }
+  .scoreboard{
+    display:grid;
+    gap:10px;
+    width:100%;
+  }
+  .pill{
+    background:#f4f8ff;
+    border:3px solid #d8e6ff;
+    border-radius:20px;
+    padding:10px 14px;
+    font-size:24px;
+    font-weight:900;
+    text-align:center;
+  }
+  .players-mini{display:grid;gap:8px;width:100%}
+  .mini-player{
+    background:#fffaf1;
+    border:2px solid #ffe0ae;
+    border-radius:16px;
+    padding:10px 12px;
+    font-size:20px;
+    font-weight:800;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .mini-player.active{outline:4px solid #ffcf7d;background:#fff3d9}
+  .spin-btn, .start-btn, .newgame-btn, .small-btn{
+    appearance:none;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(180deg,#ffb347,#ff8a00);
+    color:#fff;
+    font-size:clamp(22px,3vw,30px);
+    font-weight:900;
+    padding:16px 30px;
+    box-shadow:0 10px 20px rgba(255,138,0,.32);
+    cursor:pointer;
+    transition:transform .12s ease, opacity .2s ease;
+  }
+  .small-btn{font-size:18px;padding:10px 18px}
+  .spin-btn:hover,.start-btn:hover,.newgame-btn:hover,.small-btn:hover{transform:translateY(-1px) scale(1.01)}
+  .spin-btn:active,.start-btn:active,.newgame-btn:active,.small-btn:active{transform:scale(.98)}
+  .spin-btn:disabled{opacity:.55; cursor:not-allowed}
+  .question{
+    min-height:560px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:18px;
+  }
+  .question-box{
+    background:#fffaf1;
+    border:4px solid #ffe0ae;
+    border-radius:24px;
+    padding:22px;
+    font-size:clamp(28px, 3.6vw, 42px);
+    font-weight:900;
+    line-height:1.2;
+    text-align:center;
+  }
+  .options{display:grid;gap:14px}
+  .option{
+    border:none;
+    border-radius:22px;
+    padding:18px 20px;
+    font-size:clamp(25px, 3vw, 34px);
+    font-weight:800;
+    text-align:left;
+    background:#eef6ff;
+    border:3px solid #cfe4ff;
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .12s ease, background .2s ease;
+  }
+  .option:hover{transform:translateY(-1px)}
+  .option:disabled{cursor:not-allowed; opacity:1}
+  .option.correct{background:#e8fff0; border-color:#8dd9aa}
+  .option.wrong{background:#fff0f0; border-color:#f2aaaa}
+  .feedback{
+    min-height:88px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size:clamp(26px, 3.2vw, 40px);
+    font-weight:900;
+    border-radius:24px;
+    padding:12px;
+    background:#f7f9fc;
+    border:3px dashed #d8e1ef;
+  }
+  .feedback.ok{color:var(--ok); background:#effbf3; border-color:#9bdbb4}
+  .feedback.bad{color:var(--bad); background:#fff2f2; border-color:#f0b3b3}
+  .setup,.final{
+    width:min(920px,100%);
+    background:var(--card);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    padding:24px;
+  }
+  .setup h2,.final h2{margin:0 0 14px 0;font-size:clamp(28px,4vw,42px);text-align:center}
+  .setup p,.final p{font-size:22px;font-weight:700;text-align:center}
+  .form-grid{display:grid;gap:14px;max-width:700px;margin:0 auto}
+  .player-count{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .count-btn{
+    border:3px solid #cfe4ff;background:#eef6ff;color:var(--ink);border-radius:18px;padding:12px 18px;font-size:24px;font-weight:900;cursor:pointer
+  }
+  .count-btn.active{background:#fff3d9;border-color:#ffcf7d}
+  .name-list{display:grid;gap:12px}
+  .name-row{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center}
+  .name-row label{font-size:22px;font-weight:900}
+  .name-row input{
+    font-size:22px;padding:14px 16px;border-radius:16px;border:3px solid #d8e6ff;outline:none;
+  }
+  .hidden{display:none !important}
+  .final-board{display:grid;gap:12px;max-width:760px;margin:18px auto}
+  .rank-card{
+    display:grid;
+    grid-template-columns:90px 1fr auto auto;
+    gap:14px;
+    align-items:center;
+    background:#f8fbff;
+    border:3px solid #d8e6ff;
+    border-radius:22px;
+    padding:14px 18px;
+    font-size:24px;
+    font-weight:900;
+  }
+  .rank-card.first{background:#fff7db;border-color:#f2c94c}
+  .rank-card.second{background:#f2f5fa;border-color:#c0c7d1}
+  .rank-card.third{background:#fff0e6;border-color:#cd7f32}
+  .medal{font-size:42px;text-align:center}
+  .place{font-size:30px}
+  .confetti{
+    position:fixed; width:12px; height:12px; top:-20px; border-radius:2px; opacity:.95; animation:fall linear forwards;
+  }
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:1}}
+  @media (max-width: 900px){
+    .app{grid-template-columns:1fr}
+    .question{min-height:auto}
+    .rank-card{grid-template-columns:70px 1fr;}
+    .rank-card .place,.rank-card .points{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<section id="setupScreen" class="setup">
+  <h2>🎡 Ruleta de preguntas</h2>
+  <p>Elige de 1 a 4 jugadores y escribe sus nombres</p>
+  <div class="form-grid">
+    <div class="player-count" id="playerCountBtns">
+      <button class="count-btn active" data-count="1">1 jugador</button>
+      <button class="count-btn" data-count="2">2 jugadores</button>
+      <button class="count-btn" data-count="3">3 jugadores</button>
+      <button class="count-btn" data-count="4">4 jugadores</button>
+    </div>
+    <div class="name-list" id="nameList"></div>
+    <div style="text-align:center">
+      <button id="startBtn" class="start-btn">▶️ Empezar partida</button>
+    </div>
+  </div>
+</section>
+
+<div id="gameScreen" class="app hidden">
+  <section class="panel left">
+    <h1 class="title">🎡 Ruleta de preguntas</h1>
+    <p class="sub" id="turnLabel">Pulsa para tirar la ruleta</p>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="760" height="760" aria-label="Ruleta"></canvas>
+    </div>
+    <div class="scoreboard">
+      <div class="pill">🎯 Ronda: <span id="roundNum">1</span> / 10</div>
+      <div class="pill">⭐ Premio: <span id="prize">0</span></div>
+      <div class="pill">👤 Turno: <span id="currentPlayerLabel">-</span></div>
+      <div id="playersMini" class="players-mini"></div>
+    </div>
+    <button id="spinBtn" class="spin-btn">🎯 Tirar ruleta</button>
+  </section>
+
+  <section class="panel question">
+    <div id="questionArea" class="hidden">
+      <div id="questionBox" class="question-box"></div>
+      <div id="options" class="options"></div>
+    </div>
+    <div id="feedback" class="feedback">🎲 Primero gira la ruleta</div>
+  </section>
+</div>
+
+<section id="finalScreen" class="final hidden">
+  <h2>🎉 Juego terminado 🎉</h2>
+  <p id="finalMessage">Enhorabuena</p>
+  <div id="winnerBanner" class="feedback ok">🏆 Enhorabuena</div>
+  <div id="finalBoard" class="final-board"></div>
+  <div style="text-align:center; margin-top:18px">
+    <button id="newGameBtn" class="newgame-btn">🔁 Nueva partida</button>
+  </div>
+</section>
+
+<script>
+const prizes = [5, 10, 15, 20, 25, 30, 40, 50];
+const segColors = ['#ffd166','#8ecae6','#ffafcc','#caffbf','#bdb2ff','#f9c74f','#90dbf4','#ffcab1'];
+const TOTAL_ROUNDS = 10;
+const questions = [
+  { q:'🍎 ¿Cuál de estos alimentos es una fruta?', opts:['🍎 Manzana','🍟 Patatas fritas','🍕 Pizza'], a:0 },
+  { q:'🐶 ¿Qué animal dice “guau”?', opts:['🐶 Perro','🐟 Pez','🐔 Gallina'], a:0 },
+  { q:'🧥 ¿Qué te pones cuando hace frío?', opts:['🧥 Abrigo','🩴 Chanclas','🩳 Pantalón corto'], a:0 },
+  { q:'🚦 ¿Qué color significa parar?', opts:['🟢 Verde','🔴 Rojo','🔵 Azul'], a:1 },
+  { q:'🪥 ¿Para qué sirve el cepillo de dientes?', opts:['🦷 Para lavarse los dientes','👂 Para limpiar la oreja','🧥 Para peinar el abrigo'], a:0 },
+  { q:'📚 ¿Qué hacemos en la clase para aprender?', opts:['📚 Escuchar y trabajar','⚽ Dormir en el patio','🚗 Conducir un coche'], a:0 },
+  { q:'🌧️ Si llueve, ¿qué puede ayudarte?', opts:['☂️ Paraguas','🔥 Horno','🛏️ Almohada'], a:0 },
+  { q:'😀 ¿Qué cara parece contenta?', opts:['😀 Sonriente','😡 Enfadada','😢 Triste'], a:0 },
+  { q:'🫧 ¿Qué usamos para lavarnos las manos?', opts:['🧼 Jabón','🖍️ Cera','📎 Clip'], a:0 },
+  { q:'🥛 ¿Qué bebida suele venir de la vaca?', opts:['🥛 Leche','🍊 Zumo de naranja','💧 Agua'], a:0 },
+  { q:'🚌 Para ir sentados y seguros en el autobús, ¿qué hacemos?', opts:['🪑 Nos sentamos bien','🏃 Corremos por dentro','📣 Gritamos mucho'], a:0 },
+  { q:'♻️ ¿Dónde tiramos una botella de plástico para reciclar?', opts:['🟡 Contenedor amarillo','🟢 Contenedor verde','🧻 Al váter'], a:0 },
+  { q:'🌱 ¿Qué necesita una planta para vivir?', opts:['☀️ Agua y luz','🍫 Chocolate','📺 Televisión'], a:0 },
+  { q:'🧠 Si una tarea es difícil, ¿qué podemos hacer?', opts:['🙋 Pedir ayuda','😠 Romperla','🚪 Irnos corriendo'], a:0 },
+  { q:'🍽️ Antes de comer, ¿qué conviene hacer?', opts:['🫧 Lavarse las manos','🎮 Jugar sin parar','🛌 Dormirse'], a:0 },
+  { q:'⏰ Si llegamos al cole a tiempo, decimos que hemos llegado…', opts:['⏰ Puntuales','🐢 Muy despacio','🌙 De noche'], a:0 },
+  { q:'📖 ¿Qué hacemos con un libro?', opts:['📖 Leerlo o mirarlo','🥣 Comerlo','🧽 Fregarlo'], a:0 },
+  { q:'🤝 Si un compañero está triste, ¿qué es buena idea?', opts:['🤝 Ayudar o acompañar','😂 Reírse de él','🙈 Ignorarlo'], a:0 },
+  { q:'🍌 ¿Cuál de estos alimentos es amarillo por fuera y fruta?', opts:['🍌 Plátano','🍅 Tomate frito','🍞 Pan'], a:0 },
+  { q:'🛏️ ¿Qué hacemos normalmente por la noche?', opts:['🛏️ Dormir','🏫 Ir al cole','🏖️ Ir a la playa'], a:0 },
+  { q:'👂 ¿Con qué parte del cuerpo escuchamos?', opts:['👂 Orejas','🦶 Pies','✋ Codos'], a:0 },
+  { q:'🚽 Si tengo ganas de hacer pis, ¿a dónde voy?', opts:['🚽 Al baño','🧸 Debajo de la mesa','📚 A la mochila'], a:0 },
+  { q:'🖍️ ¿Qué usamos para colorear un dibujo?', opts:['🖍️ Lápices o ceras','🥄 Cuchara','🧦 Calcetín'], a:0 },
+  { q:'🥶 Si hace mucho frío, ¿qué prenda ayuda al cuello?', opts:['🧣 Bufanda','🩳 Pantalón corto','🧢 Gorra de verano'], a:0 },
+  { q:'🍴 ¿Qué usamos para comer sopa?', opts:['🥄 Cuchara','✂️ Tijeras','🪥 Cepillo'], a:0 },
+  { q:'🚸 Si cruzamos la calle, lo mejor es…', opts:['🚸 Mirar y esperar','🏃 Cruzar corriendo sin mirar','🙈 Cerrar los ojos'], a:0 },
+  { q:'🧃 ¿Qué bebida suele venir en un brick o botella y puede ser de naranja?', opts:['🧃 Zumo','🪣 Cubo','🧴 Champú'], a:0 },
+  { q:'🪑 En clase, cuando el maestro habla, lo mejor es…', opts:['👂 Escuchar','🎺 Hacer ruido','🏃 Levantarse a correr'], a:0 },
+  { q:'🌦️ Si ves nubes oscuras y gotas, el tiempo está…', opts:['🌧️ Lluvioso','☀️ Soleado','🔥 Muy caluroso'], a:0 },
+  { q:'❤️ ¿Cuál de estas acciones es amable?', opts:['❤️ Compartir','😡 Empujar','🙄 Insultar'], a:0 },
+  { q:'🧩 ¿Qué pieza del cuerpo usamos para pensar?', opts:['🧠 Cerebro','👟 Zapato','🧤 Guante'], a:0 },
+  { q:'🥗 ¿Cuál de estas comidas suele ser más saludable?', opts:['🥗 Ensalada','🍬 Caramelos','🍟 Patatas fritas'], a:0 },
+  { q:'🚪 Si alguien llama a la puerta del aula, lo normal es…', opts:['✋ Esperar y mirar','🏃 Salir corriendo','🙉 Gritar muy fuerte'], a:0 },
+  { q:'🧼 Después de ir al baño, ¿qué hacemos?', opts:['🧼 Lavarnos las manos','🎈 Inflar un globo','📺 Ver la tele'], a:0 },
+  { q:'📦 ¿Qué hacemos con la basura del papel?', opts:['🔵 Al contenedor de papel','🟡 Al de plástico','🚿 A la ducha'], a:0 },
+  { q:'🦷 Si me duele una muela, ¿quién me puede ayudar?', opts:['🦷 Dentista','🚜 Tractorista','🎻 Músico'], a:0 },
+  { q:'📆 ¿Qué viene después del lunes?', opts:['📆 Martes','📆 Domingo','📆 Sábado'], a:0 },
+  { q:'🌼 En primavera suelen salir más…', opts:['🌼 Flores','🎄 Árboles de Navidad','⛄ Muñecos de nieve'], a:0 },
+  { q:'🧦 ¿Qué nos ponemos en los pies dentro de los zapatos?', opts:['🧦 Calcetines','🧤 Guantes','🎩 Sombrero'], a:0 },
+  { q:'😴 Si estoy muy cansado, mi cuerpo necesita…', opts:['😴 Descansar','⚽ Correr más','📣 Gritar'], a:0 }
+];
+
+let players = [];
+let playerCount = 1;
+let currentPlayerIndex = 0;
+let round = 1;
+let currentPrize = 0;
+let currentQuestion = null;
+let currentRotation = 0;
+let spinning = false;
+let spinOsc = null;
+let audioCtx = null;
+let questionDeck = [];
+let confettiTimer = null;
+
+const setupScreen = document.getElementById('setupScreen');
+const gameScreen = document.getElementById('gameScreen');
+const finalScreen = document.getElementById('finalScreen');
+const nameList = document.getElementById('nameList');
+const startBtn = document.getElementById('startBtn');
+const playerCountBtns = document.getElementById('playerCountBtns');
+const wheel = document.getElementById('wheel');
+const ctx = wheel.getContext('2d');
+const roundNum = document.getElementById('roundNum');
+const prizeEl = document.getElementById('prize');
+const spinBtn = document.getElementById('spinBtn');
+const questionArea = document.getElementById('questionArea');
+const questionBox = document.getElementById('questionBox');
+const optionsEl = document.getElementById('options');
+const feedback = document.getElementById('feedback');
+const turnLabel = document.getElementById('turnLabel');
+const currentPlayerLabel = document.getElementById('currentPlayerLabel');
+const playersMini = document.getElementById('playersMini');
+const finalMessage = document.getElementById('finalMessage');
+const winnerBanner = document.getElementById('winnerBanner');
+const finalBoard = document.getElementById('finalBoard');
+const newGameBtn = document.getElementById('newGameBtn');
+
+function initAudio(){
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function tickSound(durationMs=4200){
+  initAudio();
+  if(!audioCtx) return;
+  if(spinOsc){ try{ spinOsc.stop(); }catch(e){} }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.value = 22;
+  lfo.type = 'triangle';
+  lfo.frequency.value = 10;
+  lfoGain.gain.value = 6;
+  lfo.connect(lfoGain).connect(osc.frequency);
+  gain.gain.value = 0.0001;
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(); lfo.start();
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.05, now);
+  gain.gain.exponentialRampToValueAtTime(0.012, now + durationMs/1000 * 0.78);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs/1000);
+  osc.stop(now + durationMs/1000);
+  lfo.stop(now + durationMs/1000);
+  spinOsc = osc;
+}
+
+function ding(ok=true){
+  initAudio();
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  [0,0.12,0.24].forEach((offset,i)=>{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = ok ? [660,880,990][i] : [240,190,150][i];
+    gain.gain.setValueAtTime(0.0001, now+offset);
+    gain.gain.exponentialRampToValueAtTime(0.08, now+offset+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now+offset+0.22);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now+offset);
+    osc.stop(now+offset+0.23);
+  });
+}
+
+function cleanForSpeech(text){
+  return text
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/[#*_•]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function speak(text){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const u = new SpeechSynthesisUtterance(cleanForSpeech(text));
+  u.lang = 'es-ES';
+  u.rate = 0.95;
+  u.pitch = 1;
+  const voices = speechSynthesis.getVoices();
+  const esVoice = voices.find(v => /^es/i.test(v.lang));
+  if(esVoice) u.voice = esVoice;
+  speechSynthesis.speak(u);
+}
+
+function renderNameInputs(){
+  nameList.innerHTML = '';
+  for(let i=0;i<playerCount;i++){
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    row.innerHTML = `<label>Jugador ${i+1}</label><input type="text" maxlength="18" placeholder="Nombre ${i+1}" value="Jugador ${i+1}">`;
+    nameList.appendChild(row);
+  }
+}
+
+function createQuestionDeck(){
+  const arr = [...questions.keys()];
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  questionDeck = arr;
+}
+
+function nextQuestionFromDeck(){
+  if(questionDeck.length === 0) createQuestionDeck();
+  const idx = questionDeck.pop();
+  return questions[idx];
+}
+
+function drawWheel(rotation=0){
+  const w = wheel.width, h = wheel.height;
+  const cx = w/2, cy = h/2;
+  const r = 330, inner = 74;
+  const step = Math.PI*2/prizes.length;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(rotation);
+  for(let i=0;i<prizes.length;i++){
+    const start = -Math.PI/2 + i*step;
+    const end = start + step;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.arc(0,0,r,start,end);
+    ctx.closePath();
+    ctx.fillStyle = segColors[i % segColors.length];
+    ctx.fill();
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    const mid = start + step/2;
+    const tx = Math.cos(mid) * 215;
+    const ty = Math.sin(mid) * 215;
+
+    ctx.save();
+    ctx.translate(tx,ty);
+    ctx.rotate(mid + Math.PI/2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 11;
+    ctx.strokeStyle = 'rgba(255,255,255,0.98)';
+    ctx.fillStyle = '#21324b';
+    ctx.font = '900 54px Arial';
+    ctx.strokeText(String(prizes[i]),0,-16);
+    ctx.fillText(String(prizes[i]),0,-16);
+    ctx.font = '900 28px Arial';
+    ctx.strokeText('PUNTOS',0,28);
+    ctx.fillText('PUNTOS',0,28);
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0,0,inner,0,Math.PI*2);
+  ctx.fillStyle = '#fff8ef';
+  ctx.fill();
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#ff8a00';
+  ctx.stroke();
+  ctx.fillStyle = '#24324a';
+  ctx.font = '900 42px Arial';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('🎡',0,-8);
+  ctx.font = '900 22px Arial';
+  ctx.fillText('RULETA',0,34);
+  ctx.restore();
+}
+
+function renderPlayersMini(){
+  playersMini.innerHTML = '';
+  players.forEach((p,idx)=>{
+    const d = document.createElement('div');
+    d.className = 'mini-player' + (idx===currentPlayerIndex ? ' active' : '');
+    d.innerHTML = `<span>${idx===currentPlayerIndex ? '👉 ' : ''}${p.name}</span><span>${p.score} pts</span>`;
+    playersMini.appendChild(d);
+  });
+  currentPlayerLabel.textContent = players[currentPlayerIndex].name;
+}
+
+function showQuestion(){
+  currentQuestion = nextQuestionFromDeck();
+  questionArea.classList.remove('hidden');
+  questionBox.textContent = currentQuestion.q;
+  optionsEl.innerHTML = '';
+  currentQuestion.opts.forEach((opt,idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = ()=>answer(idx, btn);
+    optionsEl.appendChild(btn);
+  });
+  feedback.className = 'feedback';
+  feedback.textContent = `🎯 ${players[currentPlayerIndex].name}, escucha y responde.`;
+  const speech = `${currentQuestion.q.replace(/[¿?]/g,'')}. Opción 1: ${currentQuestion.opts[0]}. Opción 2: ${currentQuestion.opts[1]}. Opción 3: ${currentQuestion.opts[2]}.`;
+  setTimeout(()=>speak(speech), 350);
+}
+
+function answer(idx, btn){
+  const buttons = [...document.querySelectorAll('.option')];
+  buttons.forEach(b=>b.disabled=true);
+  const correct = currentQuestion.a;
+  buttons[correct].classList.add('correct');
+  const player = players[currentPlayerIndex];
+  if(idx === correct){
+    btn.classList.add('correct');
+    player.score += currentPrize;
+    feedback.className = 'feedback ok';
+    feedback.textContent = `✅ ¡Muy bien, ${player.name}! +${currentPrize} puntos`;
+    ding(true);
+    speak(`Muy bien ${player.name}. Ganas ${currentPrize} puntos.`);
+  } else {
+    btn.classList.add('wrong');
+    feedback.className = 'feedback bad';
+    feedback.textContent = `❌ Casi. La correcta es: ${currentQuestion.opts[correct]}`;
+    ding(false);
+    speak(`Casi. La respuesta correcta es ${currentQuestion.opts[correct]}.`);
+  }
+  renderPlayersMini();
+  setTimeout(nextTurn, 3200);
+}
+
+function nextTurn(){
+  questionArea.classList.add('hidden');
+  currentPrize = 0;
+  prizeEl.textContent = currentPrize;
+
+  if(round >= TOTAL_ROUNDS){
+    endGame();
+    return;
+  }
+  round += 1;
+  roundNum.textContent = round;
+  currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+  renderPlayersMini();
+  feedback.className = 'feedback';
+  feedback.textContent = '🎲 Pulsa para tirar la ruleta';
+  turnLabel.textContent = `Turno de ${players[currentPlayerIndex].name}`;
+  spinBtn.disabled = false;
+}
+
+function getPrizeIndexFromRotation(rotation){
+  const step = Math.PI*2/prizes.length;
+  const normalized = ((-rotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+  return Math.floor(normalized / step) % prizes.length;
+}
+
+function spinWheel(){
+  if(spinning) return;
+  initAudio();
+  spinning = true;
+  spinBtn.disabled = true;
+  questionArea.classList.add('hidden');
+  feedback.className = 'feedback';
+  feedback.textContent = '🎡 Girando la ruleta...';
+  turnLabel.textContent = `Gira la ruleta: ${players[currentPlayerIndex].name}`;
+
+  const chosenIndex = Math.floor(Math.random()*prizes.length);
+  const step = Math.PI*2/prizes.length;
+  const targetCenter = chosenIndex * step + step/2;
+  const spins = 6 + Math.random()*1.5;
+  const currentNormalized = ((currentRotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+  const desiredNormalized = ((-targetCenter % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+  const delta = ((desiredNormalized - currentNormalized) + Math.PI*2) % (Math.PI*2);
+  const targetRotation = currentRotation + spins*Math.PI*2 + delta;
+  const startRotation = currentRotation;
+  const duration = 4300;
+  const start = performance.now();
+  tickSound(duration);
+
+  function animate(now){
+    const t = Math.min(1, (now-start)/duration);
+    const eased = 1 - Math.pow(1-t, 3);
+    currentRotation = startRotation + (targetRotation - startRotation)*eased;
+    drawWheel(currentRotation);
+    if(t < 1){
+      requestAnimationFrame(animate);
+    } else {
+      currentRotation = targetRotation;
+      drawWheel(currentRotation);
+      const landedIndex = getPrizeIndexFromRotation(currentRotation);
+      currentPrize = prizes[landedIndex];
+      prizeEl.textContent = currentPrize;
+      spinning = false;
+      feedback.className = 'feedback';
+      feedback.textContent = `⭐ Han salido ${currentPrize} puntos`;
+      turnLabel.textContent = `${players[currentPlayerIndex].name}: ${currentPrize} puntos`;
+      setTimeout(showQuestion, 900);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function medalForPlace(place){
+  if(place===1) return '🥇';
+  if(place===2) return '🥈';
+  if(place===3) return '🥉';
+  return '🏅';
+}
+
+function ordinal(place){
+  return `${place}º`;
+}
+
+function launchConfetti(){
+  clearInterval(confettiTimer);
+  let bursts = 0;
+  confettiTimer = setInterval(()=>{
+    for(let i=0;i<18;i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = Math.random()*100 + 'vw';
+      piece.style.background = segColors[Math.floor(Math.random()*segColors.length)];
+      piece.style.animationDuration = (2.8 + Math.random()*2.2) + 's';
+      piece.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(piece);
+      setTimeout(()=>piece.remove(), 5500);
+    }
+    bursts++;
+    if(bursts >= 10) clearInterval(confettiTimer);
+  }, 280);
+}
+
+function endGame(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  gameScreen.classList.add('hidden');
+  finalScreen.classList.remove('hidden');
+
+  const ranking = players.map((p,idx)=>({...p, originalIndex:idx})).sort((a,b)=> b.score - a.score || a.originalIndex - b.originalIndex);
+  finalMessage.textContent = `🎉 Enhorabuena, habéis conseguido ${ranking.reduce((s,p)=>s+p.score,0)} puntos en total`;
+  winnerBanner.textContent = `🏆 Enhorabuena, has conseguido ${ranking[0].score} puntos`;
+  finalBoard.innerHTML = '';
+
+  ranking.forEach((p,idx)=>{
+    const place = idx + 1;
+    const card = document.createElement('div');
+    let cls = 'rank-card';
+    if(place===1) cls += ' first';
+    else if(place===2) cls += ' second';
+    else if(place===3) cls += ' third';
+    card.className = cls;
+    card.innerHTML = `
+      <div class="medal">${medalForPlace(place)}</div>
+      <div>${p.name}</div>
+      <div class="place">${ordinal(place)}</div>
+      <div class="points">${p.score} puntos</div>
+    `;
+    finalBoard.appendChild(card);
+  });
+
+  launchConfetti();
+  speak(`Juego terminado. Enhorabuena. ${ranking[0].name} ha quedado en primera posición con ${ranking[0].score} puntos.`);
+}
+
+function startGame(){
+  const inputs = [...nameList.querySelectorAll('input')];
+  players = inputs.map((inp,idx)=>(
+    { name: inp.value.trim() || `Jugador ${idx+1}`, score: 0 }
+  ));
+  currentPlayerIndex = 0;
+  round = 1;
+  currentPrize = 0;
+  questionArea.classList.add('hidden');
+  feedback.className = 'feedback';
+  feedback.textContent = '🎲 Primero gira la ruleta';
+  turnLabel.textContent = `Turno de ${players[0].name}`;
+  roundNum.textContent = round;
+  prizeEl.textContent = '0';
+  createQuestionDeck();
+  renderPlayersMini();
+  setupScreen.classList.add('hidden');
+  finalScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  spinBtn.disabled = false;
+  drawWheel(0);
+  initAudio();
+  speak(`Empieza la partida. Juega primero ${players[0].name}.`);
+}
+
+function resetToSetup(){
+  clearInterval(confettiTimer);
+  setupScreen.classList.remove('hidden');
+  gameScreen.classList.add('hidden');
+  finalScreen.classList.add('hidden');
+  players = [];
+  renderNameInputs();
+}
+
+playerCountBtns.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.count-btn');
+  if(!btn) return;
+  [...playerCountBtns.querySelectorAll('.count-btn')].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  playerCount = Number(btn.dataset.count);
+  renderNameInputs();
+});
+
+startBtn.addEventListener('click', startGame);
+spinBtn.addEventListener('click', spinWheel);
+newGameBtn.addEventListener('click', resetToSetup);
+window.speechSynthesis.onvoiceschanged = () => {};
+renderNameInputs();
+drawWheel(0);
+</script>
+</body>
+</html>

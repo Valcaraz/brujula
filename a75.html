@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>La Tierra se mueve: rotación, traslación y eclipses</title>
+<style>
+  :root{
+    --bg:#071427;
+    --panel:#10243f;
+    --panel2:#153254;
+    --text:#f3fbff;
+    --muted:#b9d5e8;
+    --ok:#38d276;
+    --bad:#ff6464;
+    --warn:#ffd166;
+    --accent:#79c7ff;
+    --earth:#2a91ff;
+    --land:#56c36f;
+    --moon:#d9d9d9;
+    --sun:#ffd35a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #14345f 0%, var(--bg) 55%, #020814 100%);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  header{
+    padding:18px 24px 10px;
+    text-align:center;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(28px,4vw,52px);
+    letter-spacing:.5px;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:clamp(16px,2vw,22px);
+    margin-top:6px;
+  }
+  .tabs{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    padding:10px 16px 16px;
+    position:sticky;
+    top:0;
+    background:linear-gradient(180deg, rgba(7,20,39,.98), rgba(7,20,39,.82));
+    z-index:30;
+    backdrop-filter: blur(6px);
+  }
+  button{
+    border:0;
+    border-radius:18px;
+    padding:14px 18px;
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+    background:#eaf7ff;
+    color:#09203b;
+    box-shadow:0 5px 0 rgba(0,0,0,.25);
+    transition:.15s transform, .15s filter;
+    touch-action:manipulation;
+  }
+  button:hover{filter:brightness(1.05)}
+  button:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .tabbtn.active{background:var(--accent)}
+  main{max-width:1280px;margin:0 auto;padding:0 18px 28px}
+  .screen{display:none; animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+  .card{
+    background:linear-gradient(180deg, rgba(18,45,79,.94), rgba(10,28,52,.94));
+    border:2px solid rgba(255,255,255,.12);
+    border-radius:28px;
+    box-shadow:0 14px 35px rgba(0,0,0,.35);
+    padding:18px;
+    margin:12px 0;
+  }
+  .grid2{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:18px;
+    align-items:stretch;
+  }
+  @media(max-width:900px){
+    .grid2{grid-template-columns:1fr}
+  }
+  .titleRow{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  h2{font-size:clamp(25px,3vw,42px);margin:6px 0 12px}
+  h3{font-size:clamp(21px,2.3vw,30px);margin:8px 0 10px}
+  p,li{font-size:clamp(18px,2vw,24px);line-height:1.35}
+  .small{font-size:clamp(15px,1.6vw,19px);color:var(--muted)}
+  .bigWord{
+    font-size:clamp(28px,4vw,54px);
+    font-weight:900;
+    color:#fff;
+    text-shadow:0 3px 0 rgba(0,0,0,.25);
+  }
+  .scene{
+    position:relative;
+    min-height:430px;
+    border-radius:24px;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(255,255,255,.65) 0 1px, transparent 2px),
+      radial-gradient(circle at 65% 20%, rgba(255,255,255,.5) 0 1px, transparent 2px),
+      radial-gradient(circle at 80% 60%, rgba(255,255,255,.4) 0 1px, transparent 2px),
+      radial-gradient(circle at 40% 70%, rgba(255,255,255,.45) 0 1px, transparent 2px),
+      #061126;
+    overflow:hidden;
+    border:2px solid rgba(255,255,255,.12);
+  }
+  .sun{
+    width:110px;height:110px;border-radius:50%;
+    background:radial-gradient(circle, #fff2a6 0%, #ffd35a 45%, #ff9d2e 75%);
+    box-shadow:0 0 35px 10px rgba(255,200,60,.75), 0 0 100px 30px rgba(255,157,46,.35);
+  }
+  .earth{
+    width:125px;height:125px;border-radius:50%;
+    background:
+      radial-gradient(circle at 65% 30%, rgba(255,255,255,.65) 0 6%, transparent 7%),
+      radial-gradient(circle at 36% 31%, var(--land) 0 13%, transparent 14%),
+      radial-gradient(circle at 68% 60%, var(--land) 0 15%, transparent 16%),
+      radial-gradient(circle at 42% 70%, #3bb75b 0 9%, transparent 10%),
+      radial-gradient(circle at 50% 50%, #42a5ff, #0a52b7 75%);
+    box-shadow: inset -18px 0 25px rgba(0,0,0,.35), 0 0 18px rgba(82,165,255,.45);
+    position:relative;
+  }
+  .earth:before{
+    content:"";
+    position:absolute;
+    left:50%;top:-20%;
+    width:4px;height:140%;
+    background:rgba(255,255,255,.85);
+    transform:rotate(-23deg);
+    border-radius:3px;
+  }
+  .earth.spin{animation:spin 5s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .moon{
+    width:56px;height:56px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, #c9c9c9 72%);
+    box-shadow:inset -9px -3px 14px rgba(0,0,0,.25), 0 0 10px rgba(255,255,255,.25);
+  }
+  .label{
+    display:inline-block;
+    padding:7px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.13);
+    font-weight:800;
+    font-size:18px;
+  }
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .pill{
+    border-radius:999px;
+    padding:8px 13px;
+    background:rgba(121,199,255,.14);
+    border:1px solid rgba(121,199,255,.25);
+    color:#dff3ff;
+    font-size:18px;
+    font-weight:700;
+  }
+
+  /* ROTATION */
+  .rotationScene{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    align-items:center;
+    padding:18px;
+  }
+  @media(max-width:760px){.rotationScene{grid-template-columns:1fr}}
+  .rotBox{
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+  }
+  .dayNightWrap{
+    width:min(360px,82vw);
+    height:min(360px,82vw);
+    position:relative;
+    display:grid;
+    place-items:center;
+  }
+  .dayNightWrap .sun{
+    position:absolute;
+    left:-12px;top:50%;
+    transform:translateY(-50%);
+    width:82px;height:82px;
+  }
+  .lightRay{
+    position:absolute;
+    left:58px;
+    top:50%;
+    width:34%;
+    height:92px;
+    transform:translateY(-50%);
+    background:linear-gradient(90deg, rgba(255,217,97,.75), rgba(255,217,97,.05));
+    clip-path:polygon(0 0, 100% 30%, 100% 70%, 0 100%);
+  }
+  .earthBig{
+    width:190px;height:190px;
+  }
+  .marker{
+    position:absolute;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:#ff4242;
+    border:3px solid white;
+    right:33%;
+    top:37%;
+    box-shadow:0 0 10px rgba(255,60,60,.9);
+  }
+  .nightOverlay{
+    position:absolute;
+    width:190px;height:190px;border-radius:50%;
+    background:linear-gradient(90deg, transparent 0 48%, rgba(0,0,0,.58) 54% 100%);
+    pointer-events:none;
+  }
+  .rotatingGroup{animation:orbitSelf 8s linear infinite; transform-origin:50% 50%}
+  @keyframes orbitSelf{to{transform:rotate(360deg)}}
+
+  /* TRANSLATION */
+  .orbitScene{
+    min-height:560px;
+    position:relative;
+  }
+  .orbitPath{
+    position:absolute;
+    left:50%;top:50%;
+    width:min(760px,85vw);height:360px;
+    transform:translate(-50%,-50%);
+    border:4px dashed rgba(255,255,255,.22);
+    border-radius:50%;
+  }
+  .orbitSun{
+    position:absolute;
+    left:50%;top:50%;
+    transform:translate(-50%,-50%);
+  }
+  .orbitEarth{
+    position:absolute;
+    left:50%;top:50%;
+    width:min(760px,85vw);height:360px;
+    transform:translate(-50%,-50%);
+    animation:translation 18s linear infinite;
+  }
+  .orbitEarth .earth{
+    position:absolute;
+    left:calc(100% - 66px);
+    top:calc(50% - 62px);
+  }
+  @keyframes translation{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .season{
+    position:absolute;
+    font-size:clamp(18px,2vw,25px);
+    font-weight:900;
+    padding:8px 12px;
+    border-radius:14px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.16);
+  }
+  .s1{left:50%;top:7%;transform:translateX(-50%)}
+  .s2{right:4%;top:50%;transform:translateY(-50%)}
+  .s3{left:50%;bottom:7%;transform:translateX(-50%)}
+  .s4{left:4%;top:50%;transform:translateY(-50%)}
+
+  /* ECLIPSES */
+  .eclipseLab{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+  .eclipseScene{
+    min-height:350px;
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    padding:24px;
+    gap:20px;
+    position:relative;
+  }
+  .eclipseObj{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+  .shadowCone{
+    position:absolute;
+    height:120px;
+    background:linear-gradient(90deg, rgba(0,0,0,.50), rgba(0,0,0,.08));
+    clip-path:polygon(0 20%,100% 0,100% 100%,0 80%);
+    z-index:1;
+    pointer-events:none;
+  }
+  .solarCone{left:31%; width:37%; top:45%; transform:translateY(-50%)}
+  .lunarCone{left:55%; width:35%; top:45%; transform:translateY(-50%)}
+  .moonSmall{width:62px;height:62px}
+  .earthMed{width:110px;height:110px}
+  .sunMed{width:125px;height:125px}
+  .selector{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media(max-width:700px){.selector{grid-template-columns:1fr}}
+  .choice{
+    padding:18px;
+    border-radius:22px;
+    background:rgba(255,255,255,.10);
+    border:3px solid transparent;
+    font-size:22px;
+    font-weight:900;
+    text-align:center;
+    cursor:pointer;
+    min-height:88px;
+    display:grid;
+    place-items:center;
+  }
+  .choice:hover{border-color:var(--accent)}
+  .choice.correct{border-color:var(--ok); background:rgba(56,210,118,.18)}
+  .choice.wrong{border-color:var(--bad); background:rgba(255,100,100,.18)}
+  .feedback{
+    min-height:54px;
+    font-size:clamp(21px,2.5vw,32px);
+    font-weight:900;
+    padding:12px 16px;
+    border-radius:18px;
+    background:rgba(255,255,255,.10);
+  }
+
+  /* MINI ACTIVITIES */
+  .activityGrid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  @media(max-width:900px){.activityGrid{grid-template-columns:1fr}}
+  .miniCard{
+    background:rgba(255,255,255,.10);
+    border:2px solid rgba(255,255,255,.12);
+    border-radius:24px;
+    padding:16px;
+    min-height:250px;
+  }
+  .sortZone{
+    min-height:170px;
+    border:3px dashed rgba(255,255,255,.25);
+    border-radius:22px;
+    padding:12px;
+    background:rgba(0,0,0,.12);
+  }
+  .token{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin:6px;
+    padding:12px 14px;
+    border-radius:16px;
+    background:#f4fbff;
+    color:#09203b;
+    font-size:19px;
+    font-weight:900;
+    cursor:grab;
+    user-select:none;
+    min-width:110px;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);
+  }
+  .drop{
+    min-height:90px;
+    border-radius:18px;
+    padding:10px;
+    background:rgba(121,199,255,.13);
+    border:3px solid rgba(121,199,255,.25);
+  }
+  .drop h4{font-size:22px;margin:0 0 8px}
+  .hidden{display:none!important}
+
+  /* Slider simulator */
+  input[type=range]{
+    width:100%;
+    accent-color:#79c7ff;
+    height:36px;
+  }
+  .sliderScene{
+    min-height:380px;
+    display:grid;
+    place-items:center;
+    position:relative;
+  }
+  .simLine{
+    width:90%;
+    height:12px;
+    background:rgba(255,255,255,.18);
+    border-radius:999px;
+    position:relative;
+  }
+  .simSun{position:absolute;left:2%;top:50%;transform:translateY(-50%)}
+  .simEarth{position:absolute;right:2%;top:50%;transform:translateY(-50%)}
+  .simMoon{position:absolute;left:48%;top:50%;transform:translate(-50%,-50%)}
+  .caption{
+    text-align:center;
+    font-size:clamp(20px,2vw,26px);
+    font-weight:800;
+    color:#e6f6ff;
+  }
+  .stars span{
+    position:absolute;
+    width:2px;height:2px;border-radius:50%;background:white;opacity:.75;
+    animation:twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle{to{opacity:.25;transform:scale(.7)}}
+
+  .scoreBox{
+    font-size:24px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(0,0,0,.20);
+    padding:10px 14px;
+    border-radius:16px;
+  }
+  .primary{background:var(--accent)}
+  .green{background:#b7ffd0}
+  .yellow{background:#ffe7a3}
+  .red{background:#ffc3c3}
+  .footerNote{text-align:center;color:var(--muted);font-size:16px;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌍 La Tierra se mueve</h1>
+  <div class="subtitle">Rotación · Traslación · Eclipses · Actividades interactivas</div>
+</header>
+
+<nav class="tabs">
+  <button class="tabbtn active" onclick="showScreen('inicio', this)">Inicio</button>
+  <button class="tabbtn" onclick="showScreen('rotacion', this)">Rotación</button>
+  <button class="tabbtn" onclick="showScreen('traslacion', this)">Traslación</button>
+  <button class="tabbtn" onclick="showScreen('eclipses', this)">Eclipses</button>
+  <button class="tabbtn" onclick="showScreen('juegos', this)">Actividades</button>
+</nav>
+
+<main>
+<section id="inicio" class="screen active">
+  <div class="card grid2">
+    <div>
+      <h2>¿Qué vamos a descubrir?</h2>
+      <p>La Tierra no está quieta. Hace dos movimientos muy importantes:</p>
+      <p><span class="label">ROTACIÓN</span> gira sobre sí misma.</p>
+      <p><span class="label">TRASLACIÓN</span> gira alrededor del Sol.</p>
+      <p>También veremos qué ocurre cuando el Sol, la Tierra y la Luna se colocan en línea: pueden formarse <strong>eclipses</strong>.</p>
+      <div class="row">
+        <button class="primary" onclick="speakIntro()">🔊 Escuchar explicación</button>
+        <button onclick="showScreen('rotacion', document.querySelectorAll('.tabbtn')[1])">Empezar</button>
+      </div>
+    </div>
+    <div class="scene" aria-label="Animación del sistema Sol Tierra Luna">
+      <div class="orbitPath" style="width:78%;height:260px;"></div>
+      <div class="sun orbitSun"></div>
+      <div class="orbitEarth" style="width:78%;height:260px;animation-duration:16s;">
+        <div class="earth spin"></div>
+      </div>
+      <div class="season s1">Día y noche</div>
+      <div class="season s3">Año y estaciones</div>
+    </div>
+  </div>
+</section>
+
+<section id="rotacion" class="screen">
+  <div class="card">
+    <div class="titleRow">
+      <h2>1. Movimiento de rotación</h2>
+      <span class="scoreBox">Idea clave: día y noche</span>
+    </div>
+    <div class="grid2">
+      <div class="scene rotationScene">
+        <div class="rotBox">
+          <div class="dayNightWrap">
+            <div class="sun"></div>
+            <div class="lightRay"></div>
+            <div class="rotatingGroup">
+              <div class="earth earthBig"></div>
+              <div class="marker" title="Un lugar de la Tierra"></div>
+            </div>
+            <div class="nightOverlay"></div>
+          </div>
+          <div class="caption">La Tierra gira sobre sí misma.</div>
+        </div>
+        <div>
+          <h3>Observa</h3>
+          <p>Cuando una zona de la Tierra mira hacia el Sol, allí es <strong>día</strong>.</p>
+          <p>Cuando queda de espaldas al Sol, allí es <strong>noche</strong>.</p>
+          <p class="bigWord">Dura 24 horas</p>
+          <div class="row">
+            <button onclick="speakText('La rotación es el giro de la Tierra sobre sí misma. Produce el día y la noche. Tarda unas veinticuatro horas.')">🔊 Escuchar</button>
+            <button onclick="toggleAnimation('.rotatingGroup')">⏯️ Pausar / mover</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin:0">
+        <h3>Pregunta rápida</h3>
+        <p>¿Qué produce la rotación de la Tierra?</p>
+        <div class="selector">
+          <div class="choice" onclick="checkChoice(this,false,'rotFb')">Las estaciones</div>
+          <div class="choice" onclick="checkChoice(this,true,'rotFb')">El día y la noche</div>
+          <div class="choice" onclick="checkChoice(this,false,'rotFb')">La lluvia</div>
+          <div class="choice" onclick="checkChoice(this,false,'rotFb')">Los eclipses siempre</div>
+        </div>
+        <div id="rotFb" class="feedback">Toca una respuesta.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="traslacion" class="screen">
+  <div class="card">
+    <div class="titleRow">
+      <h2>2. Movimiento de traslación</h2>
+      <span class="scoreBox">Idea clave: año y estaciones</span>
+    </div>
+    <div class="grid2">
+      <div class="scene orbitScene">
+        <div class="orbitPath"></div>
+        <div class="sun orbitSun"></div>
+        <div class="orbitEarth">
+          <div class="earth spin"></div>
+        </div>
+        <div class="season s1">Primavera</div>
+        <div class="season s2">Verano</div>
+        <div class="season s3">Otoño</div>
+        <div class="season s4">Invierno</div>
+      </div>
+      <div>
+        <h3>Observa</h3>
+        <p>La traslación es el movimiento de la Tierra alrededor del Sol.</p>
+        <p class="bigWord">Dura 365 días</p>
+        <p>Este movimiento, junto con la inclinación de la Tierra, se relaciona con las <strong>estaciones</strong>.</p>
+        <div class="row">
+          <button onclick="speakText('La traslación es el movimiento de la Tierra alrededor del Sol. Tarda aproximadamente trescientos sesenta y cinco días. Forma un año.')">🔊 Escuchar</button>
+          <button onclick="toggleAnimation('.orbitEarth')">⏯️ Pausar / mover</button>
+        </div>
+        <div class="card" style="background:rgba(255,255,255,.08)">
+          <h3>Completa oralmente</h3>
+          <p>La Tierra tarda un ______ en dar una vuelta alrededor del Sol.</p>
+          <div class="selector">
+            <div class="choice" onclick="checkChoice(this,false,'traFb')">día</div>
+            <div class="choice" onclick="checkChoice(this,true,'traFb')">año</div>
+          </div>
+          <div id="traFb" class="feedback">Elige una opción.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="eclipses" class="screen">
+  <div class="card">
+    <div class="titleRow">
+      <h2>3. Los eclipses</h2>
+      <span class="scoreBox">Sol · Tierra · Luna</span>
+    </div>
+
+    <div class="eclipseLab">
+      <div class="card" style="margin:0">
+        <h3>Eclipse solar</h3>
+        <p>La Luna se coloca entre el Sol y la Tierra. Desde algunas zonas, la Luna tapa el Sol.</p>
+        <div class="scene eclipseScene">
+          <div class="shadowCone solarCone"></div>
+          <div class="eclipseObj"><div class="sun sunMed"></div><span class="label">Sol</span></div>
+          <div class="eclipseObj"><div class="moon moonSmall"></div><span class="label">Luna</span></div>
+          <div class="eclipseObj"><div class="earth earthMed"></div><span class="label">Tierra</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0">
+        <h3>Eclipse lunar</h3>
+        <p>La Tierra se coloca entre el Sol y la Luna. La sombra de la Tierra llega a la Luna.</p>
+        <div class="scene eclipseScene">
+          <div class="shadowCone lunarCone"></div>
+          <div class="eclipseObj"><div class="sun sunMed"></div><span class="label">Sol</span></div>
+          <div class="eclipseObj"><div class="earth earthMed"></div><span class="label">Tierra</span></div>
+          <div class="eclipseObj"><div class="moon moonSmall"></div><span class="label">Luna</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0">
+        <h3>Simulador: mueve la Luna</h3>
+        <p class="small">Desliza la barra. Cuando la Luna está entre el Sol y la Tierra, puede haber eclipse solar.</p>
+        <div class="scene sliderScene">
+          <div class="simLine"></div>
+          <div class="sun sunMed simSun"></div>
+          <div id="simMoon" class="moon moonSmall simMoon"></div>
+          <div class="earth earthMed simEarth"></div>
+        </div>
+        <input id="moonSlider" type="range" min="10" max="88" value="48" oninput="moveMoon(this.value)">
+        <div id="simText" class="feedback">La Luna está casi entre el Sol y la Tierra.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="juegos" class="screen">
+  <div class="card">
+    <div class="titleRow">
+      <h2>4. Actividades</h2>
+      <span id="score" class="scoreBox">Puntos: 0</span>
+    </div>
+
+    <div class="activityGrid">
+      <div class="miniCard">
+        <h3>Actividad 1: clasifica</h3>
+        <p class="small">Arrastra cada tarjeta a su lugar.</p>
+        <div id="tokens">
+          <span class="token" draggable="true" data-type="rotacion">24 horas</span>
+          <span class="token" draggable="true" data-type="traslacion">365 días</span>
+          <span class="token" draggable="true" data-type="rotacion">Día y noche</span>
+          <span class="token" draggable="true" data-type="traslacion">Año</span>
+        </div>
+        <div class="drop" data-accept="rotacion"><h4>Rotación</h4></div>
+        <div class="drop" data-accept="traslacion"><h4>Traslación</h4></div>
+        <div id="dragFb" class="feedback small">Arrastra las tarjetas.</div>
+      </div>
+
+      <div class="miniCard">
+        <h3>Actividad 2: ¿solar o lunar?</h3>
+        <div class="scene eclipseScene" style="min-height:170px;padding:10px">
+          <div class="eclipseObj"><div class="sun" style="width:70px;height:70px"></div><span class="label">Sol</span></div>
+          <div class="eclipseObj"><div class="earth" style="width:70px;height:70px"></div><span class="label">Tierra</span></div>
+          <div class="eclipseObj"><div class="moon" style="width:42px;height:42px"></div><span class="label">Luna</span></div>
+        </div>
+        <p>Sol — Tierra — Luna</p>
+        <div class="selector">
+          <div class="choice" onclick="checkChoice(this,false,'eclFb',true)">Solar</div>
+          <div class="choice" onclick="checkChoice(this,true,'eclFb',true)">Lunar</div>
+        </div>
+        <div id="eclFb" class="feedback small">Elige.</div>
+      </div>
+
+      <div class="miniCard">
+        <h3>Actividad 3: verdadero o falso</h3>
+        <p id="vfText" class="bigWord" style="font-size:30px">La rotación dura 24 horas.</p>
+        <div class="selector">
+          <div class="choice" onclick="vfAnswer(true)">Verdadero</div>
+          <div class="choice" onclick="vfAnswer(false)">Falso</div>
+        </div>
+        <div id="vfFb" class="feedback small">Responde.</div>
+        <button style="margin-top:10px" onclick="nextVF()">Otra frase</button>
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(255,255,255,.08)">
+      <h3>Resumen visual</h3>
+      <div class="grid2">
+        <div>
+          <p><span class="label">Rotación</span> La Tierra gira sobre sí misma → día y noche → 24 horas.</p>
+          <p><span class="label">Traslación</span> La Tierra gira alrededor del Sol → año y estaciones → 365 días.</p>
+          <p><span class="label">Eclipse solar</span> Sol — Luna — Tierra.</p>
+          <p><span class="label">Eclipse lunar</span> Sol — Tierra — Luna.</p>
+        </div>
+        <div class="scene" style="min-height:300px;display:grid;place-items:center">
+          <div style="position:relative;width:300px;height:230px">
+            <div class="sun" style="position:absolute;left:0;top:55px;width:90px;height:90px"></div>
+            <div class="moon" style="position:absolute;left:122px;top:78px;width:45px;height:45px"></div>
+            <div class="earth spin" style="position:absolute;right:0;top:38px;width:125px;height:125px"></div>
+            <div style="position:absolute;left:18px;bottom:5px;font-size:22px;font-weight:900">Sol — Luna — Tierra</div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="green" onclick="resetAll()">Reiniciar actividades</button>
+        <button onclick="speakText('Rotación: día y noche. Traslación: año y estaciones. Eclipse solar: la Luna se coloca entre el Sol y la Tierra. Eclipse lunar: la Tierra se coloca entre el Sol y la Luna.')">🔊 Escuchar resumen</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="footerNote">Actividad autocontenida. Puedes abrir este archivo en Chrome, Edge o en la pantalla digital.</div>
+</main>
+
+<script>
+let points = 0;
+let currentVF = 0;
+const vfItems = [
+  {text:"La rotación dura 24 horas.", ans:true, exp:"Correcto: la rotación tarda unas 24 horas."},
+  {text:"La traslación produce el día y la noche.", ans:false, exp:"No. El día y la noche se relacionan con la rotación."},
+  {text:"La traslación dura aproximadamente 365 días.", ans:true, exp:"Correcto: una vuelta alrededor del Sol dura un año."},
+  {text:"En un eclipse solar, la Luna está entre el Sol y la Tierra.", ans:true, exp:"Correcto: Sol — Luna — Tierra."},
+  {text:"En un eclipse lunar, la Luna está entre el Sol y la Tierra.", ans:false, exp:"No. En el lunar: Sol — Tierra — Luna."}
+];
+
+function showScreen(id, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function speakText(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.9;
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+function speakIntro(){
+  speakText('Vamos a descubrir cómo se mueve la Tierra. La rotación produce el día y la noche. La traslación forma el año. También veremos eclipses solares y lunares.');
+}
+function toggleAnimation(sel){
+  document.querySelectorAll(sel).forEach(el=>{
+    const current = getComputedStyle(el).animationPlayState;
+    el.style.animationPlayState = current === 'paused' ? 'running' : 'paused';
+  });
+}
+function addPoint(){
+  points++;
+  document.getElementById('score').textContent = 'Puntos: ' + points;
+}
+function checkChoice(el, correct, fbId, countPoint=false){
+  const parent = el.closest('.selector');
+  if(parent) parent.querySelectorAll('.choice').forEach(c=>c.classList.remove('correct','wrong'));
+  const fb = document.getElementById(fbId);
+  if(correct){
+    el.classList.add('correct');
+    fb.textContent = '¡Muy bien!';
+    fb.style.color = 'var(--ok)';
+    speakText('Muy bien.');
+    if(countPoint) addPoint();
+  }else{
+    el.classList.add('wrong');
+    fb.textContent = 'Casi. Prueba otra vez.';
+    fb.style.color = 'var(--bad)';
+    speakText('Casi. Prueba otra vez.');
+  }
+}
+function moveMoon(value){
+  const m = document.getElementById('simMoon');
+  m.style.left = value + '%';
+  const txt = document.getElementById('simText');
+  const v = Number(value);
+  if(v > 40 && v < 58){
+    txt.textContent = 'La Luna está entre el Sol y la Tierra: puede haber eclipse solar.';
+    txt.style.color = 'var(--warn)';
+  }else if(v <= 25){
+    txt.textContent = 'La Luna está cerca del Sol, pero no está alineada con la Tierra.';
+    txt.style.color = 'var(--text)';
+  }else if(v >= 75){
+    txt.textContent = 'La Luna se acerca a la Tierra, pero no forma eclipse solar.';
+    txt.style.color = 'var(--text)';
+  }else{
+    txt.textContent = 'Mueve la Luna para buscar una alineación.';
+    txt.style.color = 'var(--text)';
+  }
+}
+
+/* Drag and drop */
+let dragged = null;
+document.querySelectorAll('.token').forEach(t=>{
+  t.addEventListener('dragstart', e=>{ dragged = t; });
+  t.addEventListener('click', ()=> {
+    t.classList.toggle('selected');
+    if(t.classList.contains('selected')){
+      t.style.outline='4px solid var(--warn)';
+    }else{
+      t.style.outline='';
+    }
+  });
+});
+document.querySelectorAll('.drop').forEach(d=>{
+  d.addEventListener('dragover', e=>e.preventDefault());
+  d.addEventListener('drop', e=>{
+    e.preventDefault();
+    if(!dragged) return;
+    handleDrop(d, dragged);
+    dragged=null;
+  });
+  d.addEventListener('click', ()=>{
+    const selected = document.querySelector('.token.selected');
+    if(selected) handleDrop(d, selected);
+  });
+});
+function handleDrop(drop, token){
+  const fb = document.getElementById('dragFb');
+  if(drop.dataset.accept === token.dataset.type){
+    token.classList.remove('selected');
+    token.style.outline='';
+    drop.appendChild(token);
+    fb.textContent='¡Bien clasificado!';
+    fb.style.color='var(--ok)';
+    speakText('Bien clasificado.');
+    addPoint();
+  }else{
+    fb.textContent='No va ahí. Mira si habla de rotación o de traslación.';
+    fb.style.color='var(--bad)';
+    speakText('No va ahí. Prueba otra vez.');
+  }
+}
+
+function vfAnswer(ans){
+  const item = vfItems[currentVF];
+  const fb = document.getElementById('vfFb');
+  if(ans === item.ans){
+    fb.textContent = '¡Correcto! ' + item.exp;
+    fb.style.color = 'var(--ok)';
+    speakText('Correcto.');
+    addPoint();
+  }else{
+    fb.textContent = 'Casi. ' + item.exp;
+    fb.style.color = 'var(--bad)';
+    speakText('Casi. ' + item.exp);
+  }
+}
+function nextVF(){
+  currentVF = (currentVF + 1) % vfItems.length;
+  document.getElementById('vfText').textContent = vfItems[currentVF].text;
+  document.getElementById('vfFb').textContent = 'Responde.';
+  document.getElementById('vfFb').style.color = 'var(--text)';
+}
+function resetAll(){
+  points = 0;
+  document.getElementById('score').textContent = 'Puntos: 0';
+  const tokens = document.getElementById('tokens');
+  document.querySelectorAll('.token').forEach(t=>{
+    t.classList.remove('selected');
+    t.style.outline='';
+    tokens.appendChild(t);
+  });
+  document.querySelectorAll('.choice').forEach(c=>c.classList.remove('correct','wrong'));
+  document.querySelectorAll('.feedback').forEach(f=>{
+    if(f.id) f.style.color='var(--text)';
+  });
+  document.getElementById('dragFb').textContent='Arrastra las tarjetas.';
+  document.getElementById('vfFb').textContent='Responde.';
+  speakText('Actividades reiniciadas.');
+}
+
+/* decorative random stars */
+document.querySelectorAll('.scene').forEach(scene=>{
+  const stars = document.createElement('div');
+  stars.className='stars';
+  for(let i=0;i<22;i++){
+    const s=document.createElement('span');
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*2)+'s';
+    stars.appendChild(s);
+  }
+  scene.appendChild(stars);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Juego visual de formas geométricas</title>
+<style>
+  :root{
+    --bg:#f7fbff; --card:#ffffff; --ink:#243044; --muted:#5e6b7a;
+    --ok:#17a34a; --bad:#e13b3b; --accent:#4f7cff; --soft:#eaf1ff;
+    --shadow:0 10px 28px rgba(32,49,80,.14);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top left,#fff7d7 0,#f7fbff 34%,#edf7ff 100%);
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+  }
+  .app{max-width:1180px;margin:0 auto;padding:18px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+  header{
+    background:rgba(255,255,255,.88); border:3px solid #dce8ff; border-radius:26px;
+    padding:14px 18px; box-shadow:var(--shadow); display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center;
+  }
+  h1{margin:0;font-size:clamp(1.55rem,3vw,2.45rem);letter-spacing:.02em}
+  .sub{margin:.15rem 0 0;color:var(--muted);font-size:1.05rem}
+  .topButtons{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  button{
+    border:0; border-radius:18px; padding:13px 18px; font-size:1.05rem; font-weight:800;
+    cursor:pointer; box-shadow:0 5px 14px rgba(0,0,0,.12); min-height:54px;
+  }
+  .btn-main{background:var(--accent); color:white}
+  .btn-soft{background:#e9f0ff;color:#244478;border:2px solid #c6d8ff}
+  .btn-green{background:#19a85a;color:white}
+  .screen{display:none;flex:1;gap:14px}
+  .screen.active{display:flex;flex-direction:column}
+  .panel{
+    background:rgba(255,255,255,.9); border:3px solid #dce8ff; border-radius:28px;
+    padding:18px; box-shadow:var(--shadow);
+  }
+  .menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:6px}
+  .menuCard{
+    background:white;border:4px solid #dbe7ff;border-radius:28px;padding:18px;text-align:center;min-height:245px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:var(--shadow)
+  }
+  .menuCard:hover,.menuCard:focus{outline:6px solid #ffdf75}
+  .menuIcon{width:120px;height:100px;display:flex;align-items:center;justify-content:center}
+  .menuTitle{font-size:1.55rem;font-weight:900;margin:0}
+  .menuText{font-size:1.05rem;color:var(--muted);margin:0}
+  .instruction{
+    display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center;
+    background:#fff; border:4px solid #ffe08a; border-radius:26px; padding:14px 16px; box-shadow:var(--shadow)
+  }
+  .prompt{font-size:clamp(1.5rem,3.2vw,2.55rem);font-weight:950;margin:0;line-height:1.08}
+  .smallPrompt{font-size:1.25rem;color:var(--muted);margin:.35rem 0 0}
+  .progress{font-size:1.15rem;font-weight:800;color:#44556d;margin-top:4px}
+  .options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+  .option{
+    background:white; border:5px solid #dce8ff; border-radius:30px; min-height:220px; padding:12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    cursor:pointer; position:relative; box-shadow:var(--shadow); transition:transform .08s ease, border-color .08s ease;
+  }
+  .option:hover,.option:focus{transform:translateY(-2px);outline:6px solid #ffdf75}
+  .option.correct{border-color:var(--ok); background:#eafff1; animation:pop .35s ease}
+  .option.wrong{border-color:var(--bad); background:#fff0f0; animation:shake .28s ease}
+  .shapeBox{width:min(80%,210px);height:135px;display:flex;align-items:center;justify-content:center}
+  .bigShape{width:230px;height:165px;display:flex;align-items:center;justify-content:center;margin:auto}
+  .label{font-size:clamp(1.25rem,2.5vw,1.95rem);font-weight:950;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+  .feedback{
+    min-height:86px; border-radius:28px; padding:12px 16px; display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:clamp(1.35rem,3vw,2.15rem);font-weight:950;background:white;border:4px solid #e3ebff;box-shadow:var(--shadow)
+  }
+  .feedback.ok{background:#eafff1;border-color:#58ce82;color:#0f7135}
+  .feedback.bad{background:#fff0f0;border-color:#ff8a8a;color:#a51d1d}
+  .footerControls{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+  .stars{font-size:2rem;letter-spacing:.12em;min-height:42px}
+  .miniShapes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+  .mini{
+    min-height:118px;background:#fff;border:3px solid #dce8ff;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;
+  }
+  .mini .shapeBox{height:58px;width:90px}.mini .label{font-size:.98rem}
+  .countGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .countOption{min-height:140px;font-size:4rem;background:white;border:5px solid #dce8ff;border-radius:30px;font-weight:950;cursor:pointer;box-shadow:var(--shadow)}
+  .targetArea{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:center}
+  .shapeNameCard{background:#fff;border:4px solid #dce8ff;border-radius:28px;padding:18px;text-align:center;box-shadow:var(--shadow)}
+  @keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.piece{position:absolute;font-size:28px;animation:fall 1.4s linear forwards}@keyframes fall{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+  svg{overflow:visible}.stroke{stroke:#23324d;stroke-width:5;stroke-linejoin:round}.thin{stroke-width:4}
+  @media(max-width:850px){.menuGrid,.options{grid-template-columns:1fr}.targetArea{grid-template-columns:1fr}.countGrid{grid-template-columns:repeat(2,1fr)}header{grid-template-columns:1fr}.topButtons{justify-content:flex-start}.miniShapes{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Formas geométricas</h1>
+      <p class="sub">Actividad visual con feedback para pizarra digital, ordenador táctil o tablet.</p>
+    </div>
+    <div class="topButtons">
+      <button class="btn-soft" onclick="speak(currentInstruction || 'Formas geométricas')">🔊 Escuchar</button>
+      <button class="btn-soft" onclick="showMenu()">🏠 Menú</button>
+    </div>
+  </header>
+
+  <section id="menu" class="screen active">
+    <div class="panel">
+      <div class="menuGrid">
+        <div class="menuCard" tabindex="0" onclick="startMode('find')" onkeydown="enterStart(event,'find')">
+          <div class="menuIcon" id="menuIcon1"></div>
+          <p class="menuTitle">Busca la forma</p>
+          <p class="menuText">Escucha y señala la forma correcta.</p>
+        </div>
+        <div class="menuCard" tabindex="0" onclick="startMode('same')" onkeydown="enterStart(event,'same')">
+          <div class="menuIcon" id="menuIcon2"></div>
+          <p class="menuTitle">Busca la igual</p>
+          <p class="menuText">Mira el modelo y elige la misma forma.</p>
+        </div>
+        <div class="menuCard" tabindex="0" onclick="startMode('sides')" onkeydown="enterStart(event,'sides')">
+          <div class="menuIcon" id="menuIcon3"></div>
+          <p class="menuTitle">Cuenta lados</p>
+          <p class="menuText">Para triángulo, cuadrado, pentágono y hexágono.</p>
+        </div>
+      </div>
+      <div class="miniShapes" id="shapeGallery"></div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="instruction">
+      <div>
+        <p class="prompt" id="promptText">Pulsa la forma correcta.</p>
+        <p class="smallPrompt" id="subPrompt">Toca una opción.</p>
+        <div class="progress" id="progressText"></div>
+      </div>
+      <button class="btn-main" onclick="speak(currentInstruction)">🔊</button>
+    </div>
+    <div id="targetWrap" class="targetArea" style="display:none"></div>
+    <div id="options" class="options"></div>
+    <div id="feedback" class="feedback">Cuando aciertes, aparecerá una estrella ⭐</div>
+    <div class="footerControls">
+      <div class="stars" id="stars"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-soft" onclick="repeatQuestion()">🔁 Repetir</button>
+        <button class="btn-green" id="nextBtn" onclick="nextQuestion()" style="display:none">Siguiente ➜</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+const shapes = [
+  {id:'circulo', name:'círculo', sides:null, color:'#ffcb4d', svg:(c)=>`<svg viewBox="0 0 160 120"><circle class="stroke" cx="80" cy="60" r="46" fill="${c}"/></svg>`},
+  {id:'triangulo', name:'triángulo', sides:3, color:'#5ac8fa', svg:(c)=>`<svg viewBox="0 0 160 120"><polygon class="stroke" points="80,12 140,106 20,106" fill="${c}"/></svg>`},
+  {id:'cuadrado', name:'cuadrado', sides:4, color:'#8bd46e', svg:(c)=>`<svg viewBox="0 0 160 120"><rect class="stroke" x="38" y="18" width="84" height="84" rx="8" fill="${c}"/></svg>`},
+  {id:'rectangulo', name:'rectángulo', sides:4, color:'#ff9b73', svg:(c)=>`<svg viewBox="0 0 160 120"><rect class="stroke" x="20" y="30" width="120" height="60" rx="8" fill="${c}"/></svg>`},
+  {id:'rombo', name:'rombo', sides:4, color:'#c58cff', svg:(c)=>`<svg viewBox="0 0 160 120"><polygon class="stroke" points="80,8 144,60 80,112 16,60" fill="${c}"/></svg>`},
+  {id:'ovalo', name:'óvalo', sides:null, color:'#8fe8dc', svg:(c)=>`<svg viewBox="0 0 160 120"><ellipse class="stroke" cx="80" cy="60" rx="62" ry="38" fill="${c}"/></svg>`},
+  {id:'pentagono', name:'pentágono', sides:5, color:'#ffd166', svg:(c)=>`<svg viewBox="0 0 160 120"><polygon class="stroke" points="80,10 143,51 119,111 41,111 17,51" fill="${c}"/></svg>`},
+  {id:'hexagono', name:'hexágono', sides:6, color:'#7ab7ff', svg:(c)=>`<svg viewBox="0 0 160 120"><polygon class="stroke" points="47,13 113,13 148,60 113,107 47,107 12,60" fill="${c}"/></svg>`},
+  {id:'corazon', name:'corazón', sides:null, color:'#ff6b93', svg:(c)=>`<svg viewBox="0 0 160 120"><path class="stroke" d="M80 107 C20 65 20 28 47 18 C63 12 75 24 80 34 C85 24 97 12 113 18 C140 28 140 65 80 107 Z" fill="${c}"/></svg>`},
+  {id:'estrella', name:'estrella', sides:null, color:'#f8e04e', svg:(c)=>`<svg viewBox="0 0 160 120"><polygon class="stroke" points="80,8 96,43 135,46 105,72 114,110 80,90 46,110 55,72 25,46 64,43" fill="${c}"/></svg>`},
+  {id:'semicirculo', name:'semicírculo', sides:null, color:'#b5e48c', svg:(c)=>`<svg viewBox="0 0 160 120"><path class="stroke" d="M25 95 A55 55 0 0 1 135 95 Z" fill="${c}"/></svg>`},
+  {id:'trapecio', name:'trapecio', sides:4, color:'#f4a3d8', svg:(c)=>`<svg viewBox="0 0 160 120"><polygon class="stroke" points="50,25 110,25 142,96 18,96" fill="${c}"/></svg>`}
+];
+const sidesShapes = shapes.filter(s=>['triangulo','cuadrado','rectangulo','rombo','trapecio','pentagono','hexagono'].includes(s.id));
+let mode='find', questions=[], qIndex=0, score=0, locked=false, currentAnswer=null, currentInstruction='';
+function $(id){return document.getElementById(id)}
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function shapeHTML(shape, big=false){return `<div class="${big?'bigShape':'shapeBox'}">${shape.svg(shape.color)}</div>`}
+function renderGallery(){
+  $('shapeGallery').innerHTML = shapes.map(s=>`<div class="mini">${shapeHTML(s)}<div class="label">${s.name}</div></div>`).join('');
+  $('menuIcon1').innerHTML=shapeHTML(shapes[7],true); $('menuIcon2').innerHTML=shapeHTML(shapes[8],true); $('menuIcon3').innerHTML=shapeHTML(shapes[6],true);
+}
+function enterStart(e,m){if(e.key==='Enter'||e.key===' '){startMode(m)}}
+function showMenu(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('menu').classList.add('active'); currentInstruction='Elige un juego de formas geométricas.'; speak(currentInstruction)}
+function startMode(m){mode=m;qIndex=0;score=0;locked=false;$('stars').textContent='';
+  const pool = mode==='sides'? sidesShapes : shapes;
+  questions = shuffle(pool).slice(0, mode==='sides'?7:10);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('game').classList.add('active');
+  nextQuestion(true);
+}
+function nextQuestion(first=false){
+  locked=false; $('nextBtn').style.display='none'; $('feedback').className='feedback'; $('feedback').textContent='Toca la respuesta correcta.'; $('targetWrap').style.display='none'; $('targetWrap').innerHTML='';
+  if(qIndex>=questions.length){finishGame();return}
+  const answer=questions[qIndex]; currentAnswer=answer; $('progressText').textContent=`Pregunta ${qIndex+1} de ${questions.length}`;
+  if(mode==='find') renderFind(answer); else if(mode==='same') renderSame(answer); else renderSides(answer);
+  setTimeout(()=>speak(currentInstruction), first?500:250);
+}
+function renderFind(answer){
+  const opts = makeOptions(answer,3);
+  currentInstruction = `Busca ${article(answer.name)} ${answer.name}.`;
+  $('promptText').textContent = currentInstruction;
+  $('subPrompt').textContent = 'Señala la forma que corresponde.';
+  $('options').className='options';
+  $('options').innerHTML=opts.map(s=>optionCard(s, s.name)).join('');
+}
+function renderSame(answer){
+  const opts = makeOptions(answer,3);
+  currentInstruction = `Busca la forma igual: ${answer.name}.`;
+  $('promptText').textContent = 'Busca la forma igual';
+  $('subPrompt').textContent = `Modelo: ${answer.name.toUpperCase()}`;
+  $('targetWrap').style.display='grid';
+  $('targetWrap').innerHTML=`<div class="shapeNameCard"><div class="label">MODELO</div>${shapeHTML(answer,true)}<div class="label">${answer.name}</div></div><div class="shapeNameCard"><div class="label">ELIGE LA IGUAL</div><p style="font-size:1.4rem;font-weight:800;color:#5e6b7a">Mira el modelo y toca la misma forma.</p></div>`;
+  $('options').className='options';
+  $('options').innerHTML=opts.map(s=>optionCard(s, '')).join('');
+}
+function renderSides(answer){
+  const nums = shuffle([answer.sides, ...shuffle([3,4,5,6]).filter(n=>n!==answer.sides).slice(0,3)]);
+  currentInstruction = `¿Cuántos lados tiene ${article(answer.name)} ${answer.name}?`;
+  $('promptText').textContent = currentInstruction;
+  $('subPrompt').textContent = 'Cuenta los lados y elige el número.';
+  $('targetWrap').style.display='grid';
+  $('targetWrap').innerHTML=`<div class="shapeNameCard">${shapeHTML(answer,true)}<div class="label">${answer.name}</div></div><div class="shapeNameCard"><p style="font-size:2rem;font-weight:950;margin:0">¿Cuántos lados?</p><p style="font-size:1.25rem;color:#5e6b7a">Toca 3, 4, 5 o 6.</p></div>`;
+  $('options').className='countGrid';
+  $('options').innerHTML=nums.map(n=>`<button class="countOption" onclick="checkNumber(this,${n})">${n}</button>`).join('');
+}
+function makeOptions(answer,n){let others=shuffle(shapes.filter(s=>s.id!==answer.id)).slice(0,n-1);return shuffle([answer,...others])}
+function optionCard(s,label){return `<div class="option" tabindex="0" onclick="checkShape(this,'${s.id}')" onkeydown="keyCheckShape(event,this,'${s.id}')">${shapeHTML(s)}${label?`<div class="label">${label}</div>`:''}</div>`}
+function keyCheckShape(e,el,id){if(e.key==='Enter'||e.key===' '){checkShape(el,id)}}
+function checkShape(el,id){if(locked)return; locked=true; const ok=id===currentAnswer.id; mark(el,ok,currentAnswer.name)}
+function checkNumber(el,n){if(locked)return; locked=true; const ok=n===currentAnswer.sides; mark(el,ok,`${currentAnswer.sides} lados`)}
+function mark(el,ok,goodText){
+  if(ok){el.classList.add('correct'); score++; $('stars').textContent+='⭐'; $('feedback').className='feedback ok'; $('feedback').textContent=randomGood(); speak(randomGoodSpeech()); burst();}
+  else{el.classList.add('wrong'); $('feedback').className='feedback bad'; $('feedback').textContent=`Casi. La respuesta correcta es: ${goodText}.`; speak(`Casi. La respuesta correcta es ${goodText}.`); highlightCorrect();}
+  qIndex++; $('nextBtn').style.display='inline-block';
+  if(qIndex>=questions.length) $('nextBtn').textContent='Ver resultado 🏁'; else $('nextBtn').textContent='Siguiente ➜';
+}
+function highlightCorrect(){
+  document.querySelectorAll('.option').forEach(o=>{ if(o.getAttribute('onclick')?.includes(`'${currentAnswer.id}'`)) o.classList.add('correct'); });
+}
+function finishGame(){
+  $('promptText').textContent='¡Actividad terminada!'; $('subPrompt').textContent='Puedes volver al menú o repetir otra partida.'; $('progressText').textContent=''; $('targetWrap').style.display='none'; $('options').className='options';
+  $('options').innerHTML=`<div class="panel" style="grid-column:1/-1;text-align:center"><div style="font-size:4rem">🏆</div><h2 style="font-size:2.4rem;margin:.2em 0">Has conseguido ${score} estrella${score===1?'':'s'}</h2><p style="font-size:1.35rem;color:#5e6b7a;font-weight:800">Muy buen trabajo con las formas geométricas.</p><button class="btn-main" onclick="startMode(mode)">Jugar otra vez</button></div>`;
+  $('feedback').className='feedback ok'; $('feedback').textContent='¡Muy bien!'; $('nextBtn').style.display='none'; speak(`Actividad terminada. Has conseguido ${score} estrellas. Muy bien.`); burst(true);
+}
+function repeatQuestion(){speak(currentInstruction)}
+function article(name){return ['estrella'].includes(name)?'la':['óvalo'].includes(name)?'el':['corazón'].includes(name)?'el':['círculo','triángulo','cuadrado','rectángulo','rombo','pentágono','hexágono','semicírculo','trapecio'].includes(name)?'el':'la'}
+function randomGood(){return shuffle(['¡Muy bien! ⭐','¡Estupendo! 🌟','¡Genial! ✅','¡Magnífico! 🏅'])[0]}
+function randomGoodSpeech(){return shuffle(['Muy bien','Estupendo','Genial','Magnífico'])[0]}
+function speak(text){
+  try{speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='es-ES'; u.rate=.88; u.pitch=1.05; speechSynthesis.speak(u);}catch(e){}
+}
+function burst(big=false){
+  const box=$('confetti'); const icons=['⭐','🔷','🔶','💚','💛','✨']; const total=big?70:22;
+  for(let i=0;i<total;i++){const p=document.createElement('div');p.className='piece';p.textContent=icons[Math.floor(Math.random()*icons.length)];p.style.left=Math.random()*100+'vw';p.style.animationDelay=(Math.random()*.35)+'s';box.appendChild(p);setTimeout(()=>p.remove(),1800)}
+}
+renderGallery(); currentInstruction='Elige un juego de formas geométricas.';
+</script>
+</body>
+</html>

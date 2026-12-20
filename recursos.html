@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recursos · Brújula</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="biblioteca.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#results-title">Saltar a los recursos</a>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span>Brújula<small>La web del maestro Víctor</small></span></a>
+      <nav aria-label="Principal"><a href="index.html#explorar">Explorar áreas</a><a href="recursos.html" aria-current="page">Todos los recursos</a><a href="index.html#sobre-mi">Sobre mí</a></nav>
+    </div>
+  </header>
+  <main class="shell results">
+    <a class="back-link" id="back-home" href="index.html#explorar">← Volver a explorar</a>
+    <div class="results-heading">
+      <h1 id="results-title">Todos los recursos</h1>
+      <p id="results-description" hidden></p>
+    </div>
+    <form class="filters" id="filters" role="search" aria-label="Filtrar recursos">
+      <label class="search-field"><span>Buscar en esta selección</span><input id="search" name="search" type="search" placeholder="Ej. animales, formas, lectura" autocomplete="off"></label>
+      <label id="area-filter"><span>Área de aprendizaje</span><select id="area"><option value="">Todas las áreas</option></select></label>
+      <label><span>Qué se practica</span><select id="skill"><option value="">Todas las destrezas</option></select></label>
+      <label><span>Tema</span><select id="topic"><option value="">Todos los temas</option></select></label>
+      <button id="reset" type="button" class="text-button">Limpiar filtros</button>
+    </form>
+    <div class="results-meta">
+      <p id="result-count" role="status" aria-live="polite" tabindex="-1"></p>
+      <a id="all-link" href="recursos.html" hidden>Ver todo el catálogo</a>
+    </div>
+    <div id="cards" class="cards"></div>
+    <p id="empty" class="empty" hidden>No hay recursos que coincidan con tu búsqueda. Prueba otra palabra o limpia los filtros.</p>
+    <nav id="pager" class="pager" aria-label="Páginas de recursos" hidden>
+      <button id="previous" type="button">← Anterior</button>
+      <span id="page-number"></span>
+      <button id="next" type="button">Siguiente →</button>
+    </nav>
+  </main>
+</body>
+</html>

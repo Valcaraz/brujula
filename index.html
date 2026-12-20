@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Brújula, la biblioteca interactiva del maestro Víctor para Infantil, Primaria, PT, AL y aulas específicas.">
+  <title>Brújula · La web del maestro Víctor</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="biblioteca.js" defer></script>
+  <script src="portada.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#explorar">Saltar a las categorías</a>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span>Brújula<small>La web del maestro Víctor</small></span></a>
+      <nav aria-label="Principal"><a href="#explorar">Explorar</a><a href="recursos.html">Todos los recursos</a><a href="#sobre-mi">Sobre mí</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Biblioteca de actividades interactivas</p>
+        <h1 id="hero-title">Recursos para<br> <em>aprender jugando.</em></h1>
+        <p class="hero-lead">Actividades visuales del maestro Víctor para Infantil, Primaria, PT, AL y aulas específicas.</p>
+        <form class="home-search" action="recursos.html" role="search" aria-label="Buscar en todo el catálogo">
+          <label for="query" class="visually-hidden">Buscar recursos</label>
+          <input id="query" name="search" type="search" placeholder="Busca un recurso, tema o destreza" autocomplete="off">
+          <button type="submit" class="primary-button">Buscar</button>
+        </form>
+        <p id="library-size" class="library-size"></p>
+      </div>
+      <figure class="teacher">
+        <div class="teacher-illustration">
+          <img src="brujula-portada.jpg" alt="Brújula ilustrada rodeada de un cuento, tarjetas de letras y piezas de aprendizaje" width="720" height="720">
+        </div>
+      </figure>
+    </section>
+    <section class="shell browse" id="explorar" aria-labelledby="browse-title">
+      <span id="catalogo"></span>
+      <div class="browse-heading">
+        <h2 id="browse-title">Explora la biblioteca</h2>
+        <div class="browse-switch" role="group" aria-label="Modo de exploración">
+          <button type="button" data-browse="areas" aria-controls="browse-grid" aria-pressed="true">Por área de aprendizaje</button>
+          <button type="button" data-browse="temas" aria-controls="browse-grid" aria-pressed="false">Por tema</button>
+        </div>
+      </div>
+      <div id="browse-grid" class="browse-grid"></div>
+      <noscript><p>Activa JavaScript para mostrar las categorías y utilizar la búsqueda.</p></noscript>
+    </section>
+    <section class="shell about" id="sobre-mi" aria-labelledby="about-title">
+      <div class="about-panel">
+        <h2 id="about-title">Sobre mí y sobre Brújula</h2>
+        <div class="about-copy">
+          <p>Soy <strong>Víctor Alcaraz</strong>, maestro de Pedagogía Terapéutica y tutor de un aula específica en un colegio público de Granada. En el aula preparo actividades visuales e interactivas para trabajar la lectura, los números o las rutinas del día a día y adaptarlas a distintas formas de aprender.</p>
+          <p>Creé Brújula para reunir esos materiales y compartirlos gratis con quienes puedan utilizarlos. Muchas actividades nacen de necesidades muy concretas del aula, como reconocer una palabra a partir de una imagen o anticipar qué toca hacer después. Si alguna te sirve tal cual o te da una idea para preparar tu propia actividad, compartirla ya habrá merecido la pena.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="licencias">
+    <div class="shell footer-grid">
+      <div><strong>Brújula · Maestro Víctor</strong><p>Recursos educativos gratuitos para el aula.</p></div>
+      <div><strong>Créditos y licencias</strong><p>Algunos materiales contienen pictogramas de <a href="https://arasaac.org">ARASAAC</a>, de Sergio Palao, propiedad del Gobierno de Aragón y distribuidos bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA</a>.</p></div>
+    </div>
+  </footer>
+</body>
+</html>

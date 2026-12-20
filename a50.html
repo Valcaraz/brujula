@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eff6ff">
+<title>Misión Cálculo · Cuenta y construye decenas</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#223958;background:#eef6ff}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 15% 5%,#fff 0,transparent 48%),radial-gradient(ellipse at 93% 97%,#dcefff,transparent 52%),#eef6ff}button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:4px solid #2079db;outline-offset:3px}button:disabled{cursor:default}.hidden,[hidden]{display:none!important}
+.view{display:none;max-width:1100px;min-height:100dvh;margin:auto;padding:18px clamp(12px,2.9vw,32px) 32px}.view.active{display:flex;flex-direction:column}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:10px;font-size:clamp(1.13rem,2.6vw,1.6rem);font-weight:950;color:#183960;letter-spacing:.01em}.brand-icon{width:48px;height:48px;border-radius:15px;background:#d7ebff;display:grid;place-items:center;font-size:27px}.utility{background:#fff;border:2px solid #d6e7f7;color:#345777;border-radius:14px;padding:10px 12px;font-size:.96rem;font-weight:850;min-height:49px}.back{background:#fff;border:2px solid #cfe2f5;border-radius:15px;padding:11px 15px;color:#315677;font-size:1rem;font-weight:900;min-height:51px}.top-title{font-weight:950;color:#46648a;font-size:clamp(.9rem,2vw,1.16rem);text-align:center}
+.intro{text-align:center;margin:11px 0 24px}.eyebrow{font-size:.82rem;font-weight:950;letter-spacing:.13em;color:#457eb9;margin:0 0 8px}.intro h1{font-size:clamp(2rem,5.6vw,4.2rem);letter-spacing:-.045em;line-height:1.06;margin:0 0 12px;color:#183960}.intro p:last-child{font-size:clamp(1rem,2.3vw,1.2rem);color:#526a85;margin:0;font-weight:650}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.level{position:relative;min-height:205px;display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px;background:#fff;border:3px solid #dbe9fa;border-radius:25px;box-shadow:0 7px 0 #dce7f5;transition:transform .12s,border-color .12s}.level:hover{border-color:#83b6ee;transform:translateY(-2px)}.level:active{transform:translateY(4px);box-shadow:0 3px 0 #dce7f5}.level .emoji{font-size:2.9rem;line-height:1.12;margin-bottom:5px}.level strong{font-size:clamp(1.18rem,2.3vw,1.42rem);font-weight:950;line-height:1.16;color:#1e4068}.level small{font-size:.98rem;color:#607389;line-height:1.29;font-weight:650}.level .tag{display:inline-block;font-weight:900;color:#4175ad;background:#e9f3ff;border-radius:99px;font-size:.75rem;padding:4px 10px;align-self:flex-start;margin-top:auto}.level:nth-child(4) .tag,.level:nth-child(5) .tag{background:#e3f7ec;color:#387758}.foot{color:#667c97;font-size:.92rem;font-weight:650;text-align:center;margin:27px 0 0}
+.game-panel{background:#fff;border:2px solid #e0eafa;box-shadow:0 12px 36px #5579ac17;border-radius:29px;padding:clamp(15px,2.9vw,30px);flex:1;display:flex;flex-direction:column}.progress-head{display:flex;justify-content:space-between;gap:10px;font-weight:900;color:#537291;font-size:.95rem;margin-bottom:9px}.progress-track{height:12px;width:100%;overflow:hidden;border-radius:100px;background:#e8f0fa}.progress-fill{height:100%;width:0;background:#68c59b;border-radius:100px;transition:width .3s}.question{padding:23px 0 10px;text-align:center}.mini-label{font-size:.79rem;letter-spacing:.13em;color:#5983b0;font-weight:950;margin:0 0 9px}.question h2{font-size:clamp(1.6rem,3.7vw,2.65rem);letter-spacing:-.025em;line-height:1.17;color:#193a65;margin:0 auto 6px;font-weight:950}.explain{font-size:clamp(.94rem,1.9vw,1.07rem);font-weight:740;color:#6280a0;margin:5px auto 0;max-width:740px}.figure{width:100%;min-height:126px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:14px 0 12px}
+.icons{background:#edf6ff;border:2px solid #cfdef1;border-radius:23px;padding:15px;display:grid;grid-template-columns:repeat(5,minmax(42px,1fr));gap:9px;width:min(100%,390px);justify-items:center}.icons.short{grid-template-columns:repeat(3,minmax(64px,1fr));width:max-content;min-width:min(100%,230px)}.picture{font-size:clamp(2.25rem,5vw,3.8rem);line-height:1.25;display:grid;place-items:center;min-height:56px}.icons.plus-second{background:#fff4e8;border-color:#f5d9ba}.plus{font-size:clamp(2.6rem,5vw,4.3rem);color:#5d7290;font-weight:900}.figure.visual-sum{gap:10px}.visual-sum .icons{width:auto;max-width:48%;grid-template-columns:repeat(5,minmax(29px,1fr));gap:4px;padding:10px}.visual-sum .picture{font-size:clamp(1.65rem,3.8vw,2.65rem);min-height:38px}
+.question-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:0 0 12px}.mini-action{background:#f4f9ff;border:2px solid #d9e8fa;color:#326092;border-radius:14px;min-height:48px;padding:9px 16px;font-size:1rem;font-weight:850}.hint{background:#f0f8ff;color:#315878;border:2px dashed #bdd9f0;border-radius:15px;padding:10px 13px;text-align:center;font-size:1rem;font-weight:750;margin:0 auto 14px;max-width:680px}.answer-title{margin:7px 0 12px;text-align:center;font-size:.88rem;font-weight:950;letter-spacing:.11em;color:#55769c}.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,20px)}.answer{min-height:clamp(96px,13vw,133px);background:#f7fbff;color:#19416d;border:3px solid #d9eafa;box-shadow:0 6px 0 #d7e6f6;border-radius:22px;font-size:clamp(2.25rem,5.9vw,4.15rem);line-height:1;font-weight:1000;font-variant-numeric:tabular-nums}.answer:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #d7e6f6}.answer.correct{background:#e5f9ed;border-color:#5cbb8a;color:#127546;box-shadow:0 5px 0 #bce7cf}.answer.wrong{background:#fff2dc;border-color:#e8b86e;color:#885b20;opacity:.75}.feedback{min-height:58px;display:flex;justify-content:center;align-items:center;text-align:center;font-size:clamp(1.02rem,2.5vw,1.42rem);font-weight:950;margin-top:13px;border-radius:14px;padding:8px}.feedback.success{color:#197b50;background:#e9f9f0}.feedback.retry{color:#91621c;background:#fff7e7}.feedback.info{color:#3268a0;background:#eef7ff}
+/* Material multibase, creado íntegramente con CSS y elementos HTML, sin imágenes externas. */
+.base10{width:100%;display:flex;flex-direction:column;gap:13px;align-items:center}.base10-top{font-size:.99rem;font-weight:900;color:#4b6d92;text-align:center}.base10-layout{width:100%;display:flex;justify-content:center;align-items:stretch;gap:15px;flex-wrap:wrap}.tray,.workspace,.rod-basket,.bundles-panel{background:#f4f9ff;border:2px solid #d6e7f9;border-radius:20px;padding:13px;display:flex;flex-direction:column;align-items:center;gap:11px}.tray{flex:1;min-width:min(290px,100%)}.workspace{flex:1;min-width:min(290px,100%);background:#fffaf0;border-color:#f0ddbd}.zone-title{font-size:.9rem;letter-spacing:.015em;font-weight:900;color:#547398}.zone-sub{color:#60768d;font-size:.83rem;font-weight:700;text-align:center}.loose-cubes{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px;min-height:108px;max-width:430px}.unit{width:48px;height:48px;border-radius:9px;background:linear-gradient(145deg,#c7e7ff 5%,#7ebff3 90%);border:2px solid #4393ce;border-right:5px solid #328ac8;border-bottom:5px solid #287dbd;box-shadow:0 2px 0 #bad9ee;display:inline-block}.unit.tap-unit{width:51px;height:51px;border-radius:9px;transition:transform .1s}.tap-unit:active{transform:scale(.9)}.tray-empty{color:#4f7598;font-weight:800;padding:12px;font-size:.92rem}.frame10{display:grid;grid-template-columns:repeat(5,44px);grid-template-rows:repeat(2,44px);gap:4px;background:#fbf7e8;padding:10px;border:3px solid #d9c99d;border-radius:15px;min-width:256px}.slot{border:2px dashed #cabf9e;background:#fffdf5;border-radius:6px;display:grid;place-items:center}.slot.filled{border:0;background:transparent}.slot .unit{width:39px;height:39px;border-width:2px 4px 4px 2px;border-radius:6px}.big-add{width:100%;max-width:290px;min-height:63px;background:#348ce3;color:white;border:3px solid #2477c8;box-shadow:0 5px 0 #2065a7;border-radius:17px;font-size:clamp(1.02rem,2.1vw,1.25rem);font-weight:950}.big-add:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #2065a7}.big-add:disabled{background:#d2e2f2;border-color:#c6d7e7;color:#5c7c99;box-shadow:none}.ten-counter{background:#e6f2ff;color:#2a6798;border-radius:99px;padding:4px 13px;font-weight:900;font-size:.93rem}.completed-rod-area{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:106px;justify-content:center}.rod-visual{display:grid;grid-template-columns:repeat(10,1fr);width:240px;height:35px;border:2px solid #c17e21;border-radius:8px;overflow:hidden;box-shadow:0 5px 0 #e5b764;background:#ffd374}.rod-cell{border-right:2px solid #d39435;background:linear-gradient(150deg,#ffe7a1,#f8bc55)}.rod-cell:last-child{border-right:0}.rod-label{font-size:.86rem;font-weight:950;color:#93601b}.remaining{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;max-width:480px}.remaining .unit{width:33px;height:33px;border-radius:6px;border-width:2px 4px 4px 2px}.ready{display:inline-flex;align-items:center;gap:7px;border-radius:13px;background:#e6f8ee;padding:8px 12px;color:#207850;font-size:1rem;font-weight:900;text-align:center}
+.bundles{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:12px;width:100%}.bundle{min-width:151px;min-height:122px;background:#eaf4ff;border:3px solid #94c2e7;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:center;transition:transform .1s}.bundle:active:not(:disabled){transform:scale(.97)}.bundle.done{background:#fff5df;border-color:#e9c583}.bundle .mini-grid{display:grid;grid-template-columns:repeat(5,24px);gap:3px}.mini-unit{height:24px;width:24px;border:1px solid #3f90cf;border-right:3px solid #3b8dc4;border-bottom:3px solid #2e79b0;background:linear-gradient(145deg,#c6e7ff,#7ec4f4);border-radius:4px}.bundle .bundle-help{font-size:.86rem;font-weight:950;color:#316fa3}.bundle .rod-visual{width:134px;height:27px;box-shadow:0 3px 0 #e5b764}.bundle .rod-label{font-size:.83rem}.bundle-summary{min-height:26px;color:#547290;font-weight:900;font-size:1rem;text-align:center}.base10 .unit.sample{vertical-align:middle;width:27px;height:27px}
+.end-panel{margin:auto;width:100%;max-width:730px;padding:clamp(25px,5vw,52px);text-align:center;border-radius:28px;background:white;border:2px solid #dceafa;box-shadow:0 12px 36px #6385ac22}.end-emoji{font-size:6rem;line-height:1}.end-panel h2{font-size:clamp(2rem,4.6vw,3rem);color:#1a416b;margin:17px 0 8px}.end-panel p{font-weight:750;color:#506d8a;font-size:1.17rem}.end-stars{font-size:2.15rem;letter-spacing:3px;margin:15px 0 26px}.end-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:13px}.end-btn{background:#2c87dd;color:white;border:3px solid #287bc5;border-radius:18px;box-shadow:0 5px 0 #1c66ae;padding:16px 19px;min-height:69px;font-size:1.1rem;font-weight:950}.end-btn.secondary{background:#f3f9ff;color:#2c689c;border-color:#bedaf3;box-shadow:0 5px 0 #d9ebf7}.confetti-layer{pointer-events:none;position:fixed;inset:0;z-index:30;overflow:hidden}.confetti{position:absolute;top:-20px;width:10px;height:13px;border-radius:2px;animation:fall var(--time,1.6s) ease-in forwards}.confetti-layer:empty{display:none}@keyframes fall{from{transform:translateY(-20px) rotate(0);opacity:1}to{transform:translate(var(--dx,60px),110vh) rotate(var(--turn,600deg));opacity:.3}}
+@media(max-width:760px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.level{min-height:178px;padding:15px}.level .emoji{font-size:2.4rem}.question{padding-top:16px}.base10-layout{gap:10px}.tray,.workspace{min-width:260px}.top-title{max-width:45%}}
+@media(max-width:440px){.view{padding:11px 10px 24px}.brand{font-size:1rem;gap:6px}.brand-icon{width:40px;height:40px;font-size:24px}.utility{font-size:.85rem;min-height:43px;padding:8px}.intro{margin:13px 0 17px}.level{min-height:166px;border-radius:18px;padding:13px}.level .emoji{font-size:2.3rem}.level strong{font-size:1.14rem}.level small{font-size:.86rem}.game-panel{border-radius:22px;padding:14px 10px}.question h2{font-size:1.66rem}.icons{padding:9px;gap:3px;grid-template-columns:repeat(5,1fr)}.icons .picture{font-size:2.3rem;min-height:44px}.icons.short{min-width:190px}.visual-sum .icons{padding:6px;gap:2px;max-width:45%}.visual-sum .picture{font-size:1.85rem;min-height:32px}.figure.visual-sum{flex-direction:column;gap:5px}.visual-sum .icons{max-width:100%;min-width:150px;width:auto}.visual-sum .plus{line-height:1;font-size:2.3rem}.answer{min-height:96px;font-size:2.55rem;border-radius:15px}.answers{gap:8px}.frame10{grid-template-columns:repeat(5,38px);grid-template-rows:repeat(2,38px);min-width:222px;padding:8px}.slot .unit{width:34px;height:34px}.loose-cubes{gap:5px}.tap-unit.unit{width:44px;height:44px}.rod-visual{width:204px;height:31px}.tray,.workspace{padding:11px}.question-actions{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+<main id="home" class="view active">
+ <header class="top"><div class="brand"><span class="brand-icon" aria-hidden="true">🚀</span> MISIÓN CÁLCULO</div><button class="utility sound" type="button" aria-pressed="true">🔊 Sonido: sí</button></header>
+ <section class="intro"><p class="eyebrow">NUEVAS MISIONES DE NÚMEROS</p><h1>¡Contamos y construimos!</h1><p>Cuenta, suma con dibujos y forma decenas con cubos.</p></section>
+ <section class="levels" aria-label="Elige nivel">
+  <button class="level" data-level="1"><span class="emoji" aria-hidden="true">🍎</span><strong>1. Cuenta hasta 3</strong><small>Mira los dibujos y elige el número.</small><span class="tag">PRIMEROS PASOS</span></button>
+  <button class="level" data-level="2"><span class="emoji" aria-hidden="true">🐝</span><strong>2. Cuenta hasta 10</strong><small>Cuenta dibujos del 1 al 10.</small><span class="tag">CONTEO</span></button>
+  <button class="level" data-level="3"><span class="emoji" aria-hidden="true">🍓</span><strong>3. Sumas con dibujos</strong><small>Junta cantidades hasta 10.</small><span class="tag">SUMAS PEQUEÑAS</span></button>
+  <button class="level" data-level="4"><span class="emoji" aria-hidden="true">🧊</span><strong>4. Forma una decena</strong><small>Toca 10 cubitos y crea una barra.</small><span class="tag">MULTIBASE TÁCTIL</span></button>
+  <button class="level" data-level="5"><span class="emoji" aria-hidden="true">🧱</span><strong>5. Decenas y unidades</strong><small>Agrupa de 10 en 10 y cuenta.</small><span class="tag">MULTIBASE TÁCTIL</span></button>
+ </section>
+ <p class="foot">Respuestas ordenadas de menor a mayor · Sin arrastrar · Funciona sin internet</p>
+</main>
+<main id="game" class="view">
+ <header class="top"><button id="back" type="button" class="back">← Niveles</button><span class="top-title" id="gameName"></span><button class="utility sound" type="button" aria-pressed="true">🔊 Sonido: sí</button></header>
+ <section class="game-panel">
+  <div class="progress-head"><span id="progressText">Reto 1 de 8</span><span id="stars">⭐ 0</span></div>
+  <div id="progressTrack" class="progress-track" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="question"><p class="mini-label" id="category"></p><h2 id="questionTitle"></h2><p class="explain" id="questionExplain"></p></div>
+  <div id="figure" class="figure"></div>
+  <div class="question-actions"><button type="button" id="hintButton" class="mini-action" aria-expanded="false">💡 Pista</button><button type="button" id="speakButton" class="mini-action">🔈 Escuchar</button></div>
+  <div id="hint" class="hint" hidden></div>
+  <div id="answerWrap"><p class="answer-title">ELIGE EL NÚMERO</p><div class="answers" id="answers"></div></div>
+  <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+ </section>
+</main>
+<main id="end" class="view">
+ <section class="end-panel"><div class="end-emoji" aria-hidden="true">🏆</div><h2>¡Misión conseguida!</h2><p id="endMessage">¡Has completado el nivel!</p><div class="end-stars" aria-label="¡Has ganado estrellas!">⭐⭐⭐⭐⭐</div><div class="end-actions"><button id="again" type="button" class="end-btn">🔁 Otra partida</button><button id="choose" type="button" class="end-btn secondary">🏠 Cambiar nivel</button></div></section>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const TOTAL=8;
+const names={1:'Cuenta hasta 3',2:'Cuenta hasta 10',3:'Sumas con dibujos',4:'Forma una decena',5:'Decenas y unidades'};
+const icons=[['🍎','manzanas'],['⭐','estrellas'],['🐞','mariquitas'],['🍓','fresas'],['⚽','pelotas'],['🌼','flores'],['🐢','tortugas'],['🚗','coches']];
+const state={level:1,items:[],index:0,sound:true,locked:false,groups:0,grouped:new Set(),selected:0,token:0};
+let audioCtx=null,nextTimer=null;
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(xs){let a=[...xs];for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(which){for(const v of ['home','game','end'])$(v).classList.toggle('active',which===v);window.scrollTo({top:0,behavior:'instant'})}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
+function sound(freq,delay=0,len=.12,vol=.055){if(!state.sound)return;try{let A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audioCtx)audioCtx=new A();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});let t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+len+.04)}catch(e){}}
+function cue(which){if(which==='good')[[523,0],[659,.10],[784,.2]].forEach(([f,d])=>sound(f,d,.2));else if(which==='ten')[[440,0],[587,.10],[784,.20],[988,.33]].forEach(([f,d])=>sound(f,d,.2));else if(which==='finish')[[523,0],[659,.15],[784,.3],[1047,.45]].forEach(([f,d])=>sound(f,d,.28));else sound(430,0,.09,.025)}
+function syncSound(){document.querySelectorAll('.sound').forEach(b=>{b.textContent=state.sound?'🔊 Sonido: sí':'🔇 Sonido: no';b.setAttribute('aria-pressed',String(state.sound))})}
+function feedback(text='',kind=''){let e=$('feedback');e.textContent=text;e.className='feedback'+(kind?' '+kind:'')}
+function confetti(amount=20){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=$('confetti');for(let i=0;i<amount;i++){let el=document.createElement('i');el.className='confetti';el.style.left=`${rand(7,93)}%`;el.style.background=['#6abaed','#f3bb53','#77cdaa','#d398db','#ff9181'][i%5];el.style.setProperty('--dx',`${rand(-120,120)}px`);el.style.setProperty('--turn',`${rand(-600,600)}deg`);el.style.setProperty('--time',`${(1.15+Math.random()*.85).toFixed(2)}s`);layer.appendChild(el);setTimeout(()=>el.remove(),2600)}}
+// Tres respuestas diferentes en orden numérico ascendente. La correcta cambia de posición.
+function optionsFor(answer,min,max,idx){
+ let target=idx%3, choices=[answer];
+ let below=[answer-1,answer-2,answer-3,answer-10,answer-9,answer-11,answer-5,answer-4,answer-20].filter(n=>n>=min);
+ let above=[answer+1,answer+2,answer+3,answer+10,answer+9,answer+11,answer+5,answer+4,answer+20].filter(n=>n<=max);
+ below=[...new Set(below)];above=[...new Set(above)];
+ // En 1..3, las tres únicas opciones son 1,2,3.
+ if(max-min===2)return [min,min+1,max];
+ if(target===0&&above.length>=2)choices.push(...above.slice(0,2));
+ else if(target===2&&below.length>=2)choices.push(...below.slice(0,2));
+ else if(below.length&&above.length)choices.push(below[0],above[0]);
+ else if(above.length>=2)choices.push(...above.slice(0,2));
+ else if(below.length>=2)choices.push(...below.slice(0,2));
+ else choices.push(...[...below,...above].slice(0,2));
+ for(let n=min;choices.length<3&&n<=max;n++)if(!choices.includes(n))choices.push(n);
+ return choices.slice(0,3).sort((a,b)=>a-b)
+}
+function buildQuestions(level){let list=[], used=new Set(), a,b,val,word,pair;
+ const counts1=shuffle([1,2,3,1,2,3,1,2]);
+ const counts2=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,TOTAL);
+ const tens1=shuffle([10,11,12,13,14,15,16,18]);
+ const tens2=shuffle([20,21,24,27,30,33,36,42]);
+ for(let i=0;i<TOTAL;i++){
+  let item={type:'',hint:'',spoken:'',subtitle:''};
+  if(level===1||level===2){
+   val=level===1?counts1[i]:counts2[i];pair=icons[i];item={type:'count',answer:val,emoji:pair[0],prompt:`¿Cuántas ${pair[1]} hay?`,subtitle:'Toca una respuesta.',hint:'Señala cada dibujo mientras cuentas.',spoken:`¿Cuántas ${pair[1]} hay?`,category:'MIRA Y CUENTA'};
+  }else if(level===3){
+   let key,attempts=0;do{a=rand(1,7);b=rand(1,10-a);key=`${a},${b}`;attempts++}while(used.has(key)&&attempts<100);used.add(key);
+   item={type:'sum',a,b,answer:a+b,emoji:icons[i][0],prompt:`¿Cuántos hay en total?`,subtitle:`${a} + ${b} = ?`,hint:'Cuenta los dibujos azules. Después suma los naranjas.',spoken:`¿Cuánto es ${a} más ${b}?`,category:'JUNTA Y SUMA'};
+  }else if(level===4){
+   val=tens1[i];item={type:'tenBuilder',answer:val,remaining:val,category:'CONSTRUYE UNA DECENA',prompt:'¡Vamos a formar una decena!',subtitle:`Pasa 10 cubitos al cuadro tocándolos.`,hint:'Pulsa un cubito azul cada vez, o el botón «Poner 1». Al llegar a 10 aparecerá una barra.',spoken:'Forma una decena. Toca diez cubitos de uno en uno. Después cuenta los que sobran.'};
+  }else{
+   val=tens2[i];item={type:'bundle',answer:val,tens:Math.floor(val/10),ones:val%10,category:'AGRUPA DE DIEZ EN DIEZ',prompt:'Convierte los grupos en decenas',subtitle:'Toca cada grupo de 10 cubitos.',hint:'Cada recuadro azul tiene diez cubitos. Tócalo para convertirlos en una barra de diez.',spoken:'Toca cada grupo de diez cubitos para formar una decena. Después cuenta las barras y los cubitos sueltos.'};
+  }
+  item.options=optionsFor(item.answer,level===1?1:level===2?1:level===3?2:level===4?10:20,level===1?3:level===2?10:level===3?10:level===4?19:49,i);
+  list.push(item)
+ }
+ return list
+}
+const unitMarkup='<span class="unit" aria-hidden="true"></span>';
+const rodMarkup=`<div class="rod-visual" aria-label="Una decena, diez cubitos">${'<span class="rod-cell"></span>'.repeat(10)}</div>`;
+function imageGrid(n,emoji,cl=''){return `<div class="icons ${cl}" aria-label="${n} dibujos">${Array.from({length:n},()=>`<span class="picture" aria-hidden="true">${escapeHtml(emoji)}</span>`).join('')}</div>`}
+function renderBuilder(){
+ const q=state.items[state.index];const inFrame=state.selected;
+ const loose=q.answer-inFrame;
+ const isReady=inFrame===10;
+ $('figure').innerHTML=`<div class="base10"><div class="base10-layout">
+  <section class="tray" aria-label="Cubitos por agrupar"><div class="zone-title">🧊 CUBITOS SUELTOS</div><div class="loose-cubes" id="looseCubes">${Array.from({length:loose},()=>`<button type="button" class="unit tap-unit" data-unit aria-label="Poner un cubito en el cuadro" ${isReady?'disabled':''}></button>`).join('')}${loose===0?'<span class="tray-empty">Ya no quedan cubitos sueltos</span>':''}</div></section>
+  <section class="workspace" aria-label="Construye una decena"><div class="zone-title">🧱 CUADRO DE 10</div>
+  ${isReady?`<div class="completed-rod-area">${rodMarkup}<div class="rod-label">1 DECENA = 10 UNIDADES</div></div>`:
+    `<div class="frame10">${Array.from({length:10},(_,i)=>`<span class="slot ${i<inFrame?'filled':''}">${i<inFrame?unitMarkup:''}</span>`).join('')}</div>`}
+  <div class="ten-counter">${isReady?'✅ 10 DE 10':`${inFrame} DE 10`}</div>
+  ${isReady?'<div class="ready">⭐ ¡Decena formada!</div>':`<button type="button" class="big-add" id="addUnit">👆 Poner 1 cubito</button>`}
+  </section></div>${isReady?`<div class="base10-top">1 DECENA Y ${q.answer-10} ${q.answer-10===1?'UNIDAD SUELTA':'UNIDADES SUELTAS'}</div>`:''}</div>`;
+ $('figure').querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',addUnit));
+ const add=$('addUnit');if(add)add.addEventListener('click',addUnit);
+ $('answerWrap').hidden=!isReady;
+ if(isReady){feedback('🎉 ¡Has agrupado 10! Ahora elige el número.','success');$('questionTitle').textContent='¿Cuántos cubitos hay en total?';$('questionExplain').textContent='Cuenta la decena y los cubitos que han quedado.'}
+}
+function addUnit(){
+ if(state.locked||state.items[state.index].type!=='tenBuilder'||state.selected>=10)return;
+ state.selected++;sound(410+state.selected*35,0,.07,.03);
+ if(state.selected===10){cue('ten');confetti(17)}
+ renderBuilder();
+ if(state.selected===10){$('hint').hidden=true;$('hintButton').setAttribute('aria-expanded','false')}
+}
+function renderBundle(){
+ const q=state.items[state.index],all=state.groups===q.tens;
+ const cards=Array.from({length:q.tens},(_,i)=>{const done=state.grouped.has(i);
+  return `<button type="button" class="bundle ${done?'done':''}" data-bundle="${i}" ${done?'disabled':''} aria-label="${done?'Decena formada':'Agrupar diez cubitos'}">
+   ${done?`${rodMarkup}<span class="rod-label">1 DECENA</span>`:`<span class="mini-grid">${'<span class="mini-unit"></span>'.repeat(10)}</span><span class="bundle-help">👆 AGRUPAR 10</span>`}
+  </button>`}).join('');
+ $('figure').innerHTML=`<div class="base10"><div class="base10-top">Toca los recuadros para hacer barras de 10</div><div class="bundles">${cards}</div><div class="bundle-summary">${state.groups} de ${q.tens} decenas agrupadas</div><section class="rod-basket"><div class="zone-title">CUBITOS SUELTOS</div><div class="remaining" aria-label="${q.ones} cubitos sueltos">${unitMarkup.repeat(q.ones)||'<span class="zone-sub">No sobran cubitos</span>'}</div></section></div>`;
+ $('figure').querySelectorAll('[data-bundle]').forEach(b=>b.addEventListener('click',()=>groupBundle(Number(b.dataset.bundle))));
+ $('answerWrap').hidden=!all;
+ if(all){$('questionTitle').textContent='¿Cuántos cubitos hay en total?';$('questionExplain').textContent='Cuenta las barras de 10 y las unidades sueltas.';feedback('🎉 ¡Todas las decenas agrupadas! Ahora cuenta.','success')}
+}
+function groupBundle(index){
+ const q=state.items[state.index];if(state.locked||q.type!=='bundle'||state.grouped.has(index))return;
+ state.grouped.add(index);state.groups++;cue('ten');confetti(10);renderBundle();
+ if(state.groups===q.tens){$('hint').hidden=true;$('hintButton').setAttribute('aria-expanded','false')}
+}
+function render(){
+ state.locked=false;state.token++;state.selected=0;state.groups=0;state.grouped=new Set();
+ const q=state.items[state.index];
+ $('progressText').textContent=`Reto ${state.index+1} de ${TOTAL}`;
+ $('stars').textContent=`⭐ ${state.index}`;
+ $('progressFill').style.width=`${(100*state.index/TOTAL)}%`;
+ $('progressTrack').setAttribute('aria-valuenow',String(state.index));
+ $('category').textContent=q.category;$('questionTitle').textContent=q.prompt;$('questionExplain').textContent=q.subtitle;
+ $('hint').hidden=true;$('hint').textContent=q.hint;$('hintButton').setAttribute('aria-expanded','false');$('hintButton').textContent='💡 Pista';feedback();
+ $('answerWrap').hidden=false;
+ let fig=$('figure');fig.className='figure';
+ if(q.type==='count')fig.innerHTML=imageGrid(q.answer,q.emoji,q.answer<=3?'short':'');
+ else if(q.type==='sum'){fig.classList.add('visual-sum');fig.innerHTML=`${imageGrid(q.a,q.emoji)}<span class="plus" aria-hidden="true">+</span>${imageGrid(q.b,q.emoji,'plus-second')}`}
+ else if(q.type==='tenBuilder')renderBuilder();
+ else if(q.type==='bundle')renderBundle();
+ $('answers').innerHTML='';
+ for(const value of q.options){let btn=document.createElement('button');btn.type='button';btn.className='answer';btn.textContent=String(value);btn.setAttribute('aria-label',`Responder ${value}`);btn.addEventListener('click',()=>checkAnswer(value,btn));$('answers').appendChild(btn)}
+}
+function checkAnswer(value,button){
+ if(state.locked||!$('game').classList.contains('active')||$('answerWrap').hidden)return;
+ const q=state.items[state.index];
+ if(value!==q.answer){button.classList.add('wrong');button.disabled=true;feedback('💛 Prueba otra vez. Tú puedes.','retry');return}
+ state.locked=true;stopSpeech();button.classList.add('correct');document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);
+ cue('good');confetti(23);feedback(['🌟 ¡Muy bien!','🙌 ¡Genial!','🎉 ¡Lo has conseguido!','👏 ¡Excelente!'][state.index%4],'success');
+ nextTimer=setTimeout(()=>{nextTimer=null;state.index++;if(state.index===TOTAL)finish();else render()},1550)
+}
+function start(level){clearTimeout(nextTimer);nextTimer=null;stopSpeech();state.level=level;state.index=0;state.items=buildQuestions(level);$('gameName').textContent=names[level];render();show('game')}
+function finish(){stopSpeech();cue('finish');$('endMessage').textContent=`Has superado los ${TOTAL} retos de «${names[state.level]}».`;$('end').querySelector('.end-stars').textContent='⭐'.repeat(TOTAL);show('end');confetti(48)}
+function goHome(){clearTimeout(nextTimer);nextTimer=null;stopSpeech();state.locked=true;show('home')}
+function speak(){if(!('speechSynthesis' in window)){feedback('El navegador no permite lectura en voz alta.','info');return}stopSpeech();const q=state.items[state.index];let u=new SpeechSynthesisUtterance(q.spoken);u.lang='es-ES';u.rate=.87;try{speechSynthesis.speak(u)}catch(e){feedback('No se pudo reproducir la lectura.','info')}}
+document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.level))));
+document.querySelectorAll('.sound').forEach(b=>b.addEventListener('click',()=>{state.sound=!state.sound;syncSound();if(state.sound)cue('tap')}));
+$('back').addEventListener('click',goHome);$('choose').addEventListener('click',goHome);$('again').addEventListener('click',()=>start(state.level));$('speakButton').addEventListener('click',speak);
+$('hintButton').addEventListener('click',()=>{if(state.locked)return;const h=$('hint');h.hidden=!h.hidden;$('hintButton').setAttribute('aria-expanded',String(!h.hidden));$('hintButton').textContent=h.hidden?'💡 Pista':'💡 Ocultar pista'});
+// Atajos de teclado para ordenador; en tablet todo es táctil.
+document.addEventListener('keydown',e=>{if(!$('game').classList.contains('active')||state.locked||e.altKey||e.ctrlKey||e.metaKey)return;if(/^[123]$/.test(e.key)&&!$('answerWrap').hidden){const b=$('answers').children[Number(e.key)-1];if(b&&!b.disabled)b.click()}if(e.key===' '&&state.items[state.index].type==='tenBuilder'&&state.selected<10){e.preventDefault();addUnit()}});
+syncSound();
+})();
+</script>
+</body>
+</html>

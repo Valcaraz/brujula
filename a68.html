@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecturas visuales: verano y vacaciones</title>
+<style>
+  :root {
+    --azul:#0B5CAD;
+    --azul2:#38A6E8;
+    --amarillo:#FFD43B;
+    --fondo:#F3FBFF;
+    --texto:#111827;
+    --ok:#12B981;
+    --mal:#EF4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0;
+    font-family: "Arial Rounded MT Bold", "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(180deg, #EAF8FF 0%, #FFF8E7 100%);
+    color:var(--texto);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255,255,255,.95);
+    border-bottom: 4px solid var(--azul2);
+    padding: 12px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin:0;
+    color:var(--azul);
+    font-size: clamp(24px, 4vw, 42px);
+    letter-spacing: .5px;
+  }
+  .controls {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  button {
+    border:0;
+    border-radius: 16px;
+    padding: 12px 18px;
+    font-weight:900;
+    font-size: 18px;
+    cursor:pointer;
+    background:var(--azul);
+    color:white;
+    box-shadow:0 4px 0 #073F78;
+  }
+  button:active { transform: translateY(3px); box-shadow:0 1px 0 #073F78; }
+  button.secondary { background:#FFB703; color:#172554; box-shadow:0 4px 0 #C98900; }
+  button.ghost { background:#FFFFFF; color:var(--azul); border:3px solid var(--azul2); box-shadow:none; }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+  .screen {
+    min-height: calc(100vh - 90px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+  }
+  .screen.active { display:flex; }
+  .card {
+    width:min(100%, 920px);
+    background:white;
+    border:6px solid var(--azul2);
+    border-radius:34px;
+    padding:20px;
+    box-shadow:0 8px 22px rgba(11,92,173,.18);
+  }
+  .title {
+    text-align:center;
+    color:#073F98;
+    font-size:clamp(36px, 6vw, 70px);
+    margin: 0 0 16px;
+    letter-spacing:1px;
+  }
+  .layout {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:20px;
+    align-items:stretch;
+  }
+  .picto {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height: 330px;
+    background:#F8FDFF;
+    border-radius:26px;
+    border:4px solid #BAE6FD;
+    padding:12px;
+  }
+  .picto svg { width:100%; height:auto; max-height:430px; }
+  .reading {
+    border:4px solid var(--azul2);
+    border-radius:26px;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:14px;
+    background:#fff;
+  }
+  .line {
+    font-size:clamp(28px, 4.5vw, 54px);
+    font-weight:900;
+    line-height:1.15;
+    padding: 6px 8px;
+    border-radius:14px;
+  }
+  .line.highlight {
+    background:#FFF2B8;
+    outline:4px solid #FFD43B;
+  }
+  .words {
+    margin-top:18px;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:12px;
+  }
+  .word {
+    border:4px solid #BAE6FD;
+    background:#F0F9FF;
+    color:#073F78;
+    border-radius:18px;
+    min-height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(20px, 3vw, 34px);
+    font-weight:900;
+    text-align:center;
+    padding:8px;
+  }
+  .game {
+    margin-top:18px;
+    border-top:4px dashed #BAE6FD;
+    padding-top:16px;
+  }
+  .question {
+    font-size:clamp(24px, 3.5vw, 42px);
+    font-weight:900;
+    text-align:center;
+    color:#073F78;
+    margin-bottom:14px;
+  }
+  .answers {
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+  }
+  .answer {
+    min-height:78px;
+    border:4px solid var(--azul2);
+    background:#fff;
+    color:#111827;
+    border-radius:20px;
+    font-size:clamp(20px, 3vw, 36px);
+    font-weight:900;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:8px;
+  }
+  .answer.correct { background:#D1FAE5; border-color:var(--ok); }
+  .answer.wrong { background:#FEE2E2; border-color:var(--mal); }
+  .feedback {
+    min-height:48px;
+    text-align:center;
+    font-size:clamp(22px, 3vw, 36px);
+    font-weight:900;
+    margin-top:12px;
+  }
+  .progress {
+    font-weight:900;
+    color:#073F78;
+    font-size:20px;
+  }
+  .home {
+    text-align:center;
+    padding:30px;
+  }
+  .home h2 {
+    font-size:clamp(36px, 6vw, 72px);
+    color:var(--azul);
+    margin:0 0 12px;
+  }
+  .home p {
+    font-size:clamp(24px, 4vw, 42px);
+    margin:10px 0 24px;
+    font-weight:900;
+  }
+  .summer-icons {
+    font-size:clamp(42px, 8vw, 90px);
+    line-height:1.4;
+  }
+  .footer-nav {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  @media (max-width: 820px) {
+    header { position:static; }
+    .layout { grid-template-columns:1fr; }
+    .picto { min-height:240px; }
+    .words { grid-template-columns: repeat(2, 1fr); }
+    .answers { grid-template-columns:1fr; }
+  }
+  @media print {
+    body { background:white; }
+    header, .footer-nav, .game, .home { display:none !important; }
+    main { padding:0; max-width:none; }
+    .screen { display:block !important; min-height:auto; page-break-after:always; }
+    .screen:not(.reading-screen) { display:none !important; }
+    .card { box-shadow:none; border:4px solid #38A6E8; width:100%; border-radius:18px; }
+    .layout { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>☀️ Lecturas visuales: verano y vacaciones</h1>
+  <div class="controls">
+    <button class="secondary" onclick="speakCurrent()">🔊 Leer</button>
+    <button class="ghost" onclick="stopSpeak()">⏹ Parar</button>
+    <button onclick="window.print()">🖨️ Imprimir</button>
+  </div>
+</header>
+
+<main>
+  <section class="screen active" id="screen-home">
+    <div class="card home">
+      <div class="summer-icons">☀️ 🏖️ 🏊 🍦 🧢 💧</div>
+      <h2>VERANO</h2>
+      <p>LEEMOS, MIRAMOS Y COMPRENDEMOS.</p>
+      <button onclick="goTo(0)">EMPEZAR</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const data = [
+  {
+    "title": "ES VERANO",
+    "text": [
+      "HACE CALOR.",
+      "EL SOL BRILLA.",
+      "BEBEMOS AGUA.",
+      "NOS PONEMOS GORRA."
+    ],
+    "words": [
+      "SOL",
+      "CALOR",
+      "AGUA",
+      "GORRA"
+    ],
+    "svg": "sun"
+  },
+  {
+    "title": "VAMOS A LA PLAYA",
+    "text": [
+      "VAMOS A LA PLAYA.",
+      "HAY ARENA Y MAR.",
+      "JUGAMOS CON EL CUBO.",
+      "USAMOS TOALLA."
+    ],
+    "words": [
+      "PLAYA",
+      "MAR",
+      "ARENA",
+      "TOALLA"
+    ],
+    "svg": "beach"
+  },
+  {
+    "title": "DÍA DE PISCINA",
+    "text": [
+      "HACE MUCHO CALOR.",
+      "NADAMOS EN LA PISCINA.",
+      "USAMOS MANGUITOS.",
+      "DESPUÉS DESCANSAMOS."
+    ],
+    "words": [
+      "PISCINA",
+      "NADAR",
+      "MANGUITOS",
+      "DESCANSAR"
+    ],
+    "svg": "pool"
+  },
+  {
+    "title": "COMEMOS HELADO",
+    "text": [
+      "EL HELADO ESTÁ FRÍO.",
+      "ES DULCE Y RICO.",
+      "LO COMEMOS DESPACIO.",
+      "LUEGO BEBEMOS AGUA."
+    ],
+    "words": [
+      "HELADO",
+      "FRÍO",
+      "DULCE",
+      "AGUA"
+    ],
+    "svg": "icecream"
+  },
+  {
+    "title": "DE VACACIONES",
+    "text": [
+      "EN VACACIONES DESCANSAMOS.",
+      "PASEAMOS EN FAMILIA.",
+      "HACEMOS FOTOS.",
+      "LO PASAMOS BIEN."
+    ],
+    "words": [
+      "VACACIONES",
+      "PASEO",
+      "FAMILIA",
+      "FOTOS"
+    ],
+    "svg": "vacation"
+  },
+  {
+    "title": "CUIDAMOS EL CUERPO",
+    "text": [
+      "BEBEMOS MUCHA AGUA.",
+      "USAMOS CREMA SOLAR.",
+      "BUSCAMOS LA SOMBRA.",
+      "NOS PROTEGEMOS DEL SOL."
+    ],
+    "words": [
+      "AGUA",
+      "CREMA",
+      "SOMBRA",
+      "SOL"
+    ],
+    "svg": "care"
+  }
+];
+
+
+function picto(type){
+  const common = `viewBox="0 0 360 240" role="img" aria-hidden="true"`;
+  const bg = `<rect x="4" y="4" width="352" height="232" rx="28" fill="#EAF8FF" stroke="#38A6E8" stroke-width="6"/>`;
+  const sun = `<circle cx="62" cy="54" r="28" fill="#FFD43B" stroke="#F4A000" stroke-width="4"/>
+  ${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>{
+    const r=Math.PI*a/180, x1=62+38*Math.cos(r), y1=54+38*Math.sin(r), x2=62+54*Math.cos(r), y2=54+54*Math.sin(r);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#FFB000" stroke-width="6" stroke-linecap="round"/>`
+  }).join('')}
+  <circle cx="53" cy="50" r="4" fill="#17324D"/><circle cx="71" cy="50" r="4" fill="#17324D"/><path d="M51 64 Q62 75 74 64" fill="none" stroke="#17324D" stroke-width="4" stroke-linecap="round"/>`;
+  if(type==='sun') return `<svg ${common}>${bg}${sun}
+    <rect x="112" y="120" width="78" height="48" rx="14" fill="#5BC0EB" stroke="#147EB7" stroke-width="5"/>
+    <path d="M138 120 v-18 q12-16 26 0 v18" fill="none" stroke="#147EB7" stroke-width="6" stroke-linecap="round"/>
+    <path d="M245 92 q26 12 18 42 q-8 34-45 30 q-31-3-33-32 q-3-40 40-46 q12-2 20 6z" fill="#FF6B6B" stroke="#C83E4D" stroke-width="5"/>
+    <rect x="205" y="76" width="92" height="28" rx="13" fill="#1C77C3" stroke="#0B4F8A" stroke-width="5"/>
+    <path d="M217 104 h68 l-17 60 h-34z" fill="#FFCE54" stroke="#D99800" stroke-width="5"/>
+    <text x="180" y="218" text-anchor="middle" font-size="24" font-weight="900" fill="#093B6B">VERANO</text>
+  </svg>`;
+  if(type==='beach') return `<svg ${common}>${bg}${sun}
+    <rect x="8" y="134" width="344" height="64" fill="#1BA7D9"/>
+    <path d="M8 160 q28-18 56 0 t56 0 t56 0 t56 0 t56 0 t64 0" fill="none" stroke="#A7E8FF" stroke-width="7" stroke-linecap="round"/>
+    <rect x="8" y="188" width="344" height="48" fill="#FFD98E"/>
+    <path d="M126 150 l40-76 l40 76z" fill="#EF476F" stroke="#A0193E" stroke-width="5"/>
+    <line x1="166" y1="72" x2="166" y2="188" stroke="#5C3D2E" stroke-width="6" stroke-linecap="round"/>
+    <rect x="206" y="184" width="94" height="28" rx="10" fill="#FFF" stroke="#1C77C3" stroke-width="5"/>
+    <line x1="220" y1="184" x2="220" y2="212" stroke="#1C77C3" stroke-width="8"/><line x1="248" y1="184" x2="248" y2="212" stroke="#1C77C3" stroke-width="8"/><line x1="276" y1="184" x2="276" y2="212" stroke="#1C77C3" stroke-width="8"/>
+    <path d="M77 168 h55 v42 q0 18-27 18 q-28 0-28-18z" fill="#3FA9F5" stroke="#0969B2" stroke-width="6"/>
+    <path d="M78 168 q26-22 54 0" fill="none" stroke="#0969B2" stroke-width="6"/>
+    <text x="180" y="226" text-anchor="middle" font-size="22" font-weight="900" fill="#7A4A00">PLAYA</text>
+  </svg>`;
+  if(type==='pool') return `<svg ${common}>${bg}${sun}
+    <rect x="20" y="105" width="320" height="98" rx="22" fill="#20B7E8" stroke="#0A78B5" stroke-width="7"/>
+    <path d="M36 135 q22-15 44 0 t44 0 t44 0 t44 0 t44 0 t44 0" fill="none" stroke="#B5F3FF" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="178" cy="132" r="38" fill="#FFD0A6" stroke="#AD6A3C" stroke-width="5"/>
+    <path d="M141 126 q35-55 75 0 q-32-20-75 0z" fill="#52301D"/>
+    <circle cx="164" cy="134" r="4" fill="#15212F"/><circle cx="193" cy="134" r="4" fill="#15212F"/><path d="M163 151 q16 14 33 0" fill="none" stroke="#15212F" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="112" cy="154" rx="24" ry="17" fill="#FF8F1F" stroke="#C85A00" stroke-width="5"/><ellipse cx="244" cy="154" rx="24" ry="17" fill="#FF8F1F" stroke="#C85A00" stroke-width="5"/>
+    <circle cx="282" cy="188" r="26" fill="#fff" stroke="#0A78B5" stroke-width="5"/><path d="M282 162 a26 26 0 0 1 23 39 l-23-13z" fill="#FFD43B"/><path d="M282 162 a26 26 0 0 0-24 39 l24-13z" fill="#EF476F"/>
+    <text x="180" y="226" text-anchor="middle" font-size="22" font-weight="900" fill="#093B6B">PISCINA</text>
+  </svg>`;
+  if(type==='icecream') return `<svg ${common}>${bg}${sun}
+    <rect x="28" y="165" width="304" height="18" rx="9" fill="#78C6A3"/>
+    <path d="M168 110 l38 106 h-76z" fill="#E2A85D" stroke="#8D5524" stroke-width="6"/>
+    <path d="M138 115 q-10-32 22-46 q22-35 58-7 q39 5 35 45 q-12 28-50 19 q-29 24-65-11z" fill="#FF86A7" stroke="#C83E4D" stroke-width="6"/>
+    <circle cx="151" cy="112" r="6" fill="#C83E4D"/><circle cx="199" cy="89" r="5" fill="#C83E4D"/><circle cx="224" cy="115" r="5" fill="#C83E4D"/>
+    <path d="M130 216 h76 l-14-38 h-48z" fill="#C98845"/>
+    <line x1="146" y1="180" x2="190" y2="216" stroke="#8D5524" stroke-width="4"/><line x1="190" y1="180" x2="146" y2="216" stroke="#8D5524" stroke-width="4"/>
+    <text x="180" y="226" text-anchor="middle" font-size="22" font-weight="900" fill="#7A2841">HELADO</text>
+  </svg>`;
+  if(type==='vacation') return `<svg ${common}>${bg}${sun}
+    <path d="M70 162 q36-54 85 0z" fill="#2EC4B6" stroke="#087E73" stroke-width="6"/>
+    <circle cx="112" cy="105" r="32" fill="#FFD0A6" stroke="#AD6A3C" stroke-width="5"/><path d="M82 100 q30-45 65 0 q-26-13-65 0z" fill="#52301D"/>
+    <circle cx="101" cy="105" r="4" fill="#14213D"/><circle cx="123" cy="105" r="4" fill="#14213D"/><path d="M101 120 q11 10 25 0" fill="none" stroke="#14213D" stroke-width="4" stroke-linecap="round"/>
+    <path d="M190 160 q36-54 85 0z" fill="#FFB703" stroke="#CB7A00" stroke-width="6"/>
+    <circle cx="232" cy="105" r="32" fill="#FFD0A6" stroke="#AD6A3C" stroke-width="5"/><path d="M202 98 q28-42 63 0 q-30-16-63 0z" fill="#6D3B21"/>
+    <circle cx="221" cy="105" r="4" fill="#14213D"/><circle cx="243" cy="105" r="4" fill="#14213D"/><path d="M221 120 q11 10 25 0" fill="none" stroke="#14213D" stroke-width="4" stroke-linecap="round"/>
+    <rect x="132" y="44" width="92" height="62" rx="14" fill="#fff" stroke="#1C77C3" stroke-width="6"/><circle cx="178" cy="75" r="18" fill="#A7E8FF" stroke="#1C77C3" stroke-width="5"/><rect x="152" y="52" width="22" height="12" rx="4" fill="#1C77C3"/>
+    <text x="180" y="226" text-anchor="middle" font-size="21" font-weight="900" fill="#093B6B">VACACIONES</text>
+  </svg>`;
+  if(type==='care') return `<svg ${common}>${bg}${sun}
+    <rect x="92" y="108" width="60" height="92" rx="16" fill="#4CC9F0" stroke="#0A78B5" stroke-width="6"/><path d="M108 108 v-22 h28 v22" fill="#B5F3FF" stroke="#0A78B5" stroke-width="6"/>
+    <path d="M122 150 q18 20 0 35 q-18-15 0-35z" fill="#fff"/>
+    <rect x="202" y="94" width="64" height="98" rx="16" fill="#FFD166" stroke="#C98900" stroke-width="6"/><rect x="215" y="70" width="38" height="28" rx="9" fill="#FF8F1F" stroke="#C98900" stroke-width="6"/>
+    <text x="234" y="151" text-anchor="middle" font-size="24" font-weight="900" fill="#7A4A00">50</text>
+    <path d="M37 170 q64-86 126 0" fill="#85D6FF" stroke="#147EB7" stroke-width="6"/><line x1="100" y1="170" x2="100" y2="218" stroke="#8D5524" stroke-width="6"/><path d="M37 170 q31-32 63 0 q32-32 63 0" fill="none" stroke="#147EB7" stroke-width="4"/>
+    <text x="180" y="226" text-anchor="middle" font-size="21" font-weight="900" fill="#093B6B">CUIDADOS</text>
+  </svg>`;
+}
+
+
+const main = document.querySelector('main');
+let current = -1;
+let qIndex = 0;
+
+function buildScreens(){
+  data.forEach((card, i) => {
+    const sec = document.createElement('section');
+    sec.className = 'screen reading-screen';
+    sec.id = `screen-${i}`;
+    const fullText = [card.title, ...card.text].join('. ');
+    sec.dataset.speak = fullText;
+    sec.innerHTML = `
+      <div class="card">
+        <h2 class="title">${card.title}</h2>
+        <div class="layout">
+          <div class="picto">${picto(card.svg)}</div>
+          <div class="reading">
+            ${card.text.map((line, idx)=>`<div class="line" data-line="${idx}">${line}</div>`).join('')}
+          </div>
+        </div>
+        <div class="words">
+          ${card.words.map(w=>`<div class="word">${w}</div>`).join('')}
+        </div>
+        <div class="game">
+          <div class="question" id="question-${i}"></div>
+          <div class="answers" id="answers-${i}"></div>
+          <div class="feedback" id="feedback-${i}"></div>
+        </div>
+        <div class="footer-nav">
+          <button class="ghost" onclick="prev()">⬅️ ANTERIOR</button>
+          <div class="progress">LECTURA ${i+1} / ${data.length}</div>
+          <button onclick="next()">SIGUIENTE ➡️</button>
+        </div>
+      </div>`;
+    main.appendChild(sec);
+  });
+}
+
+function allWords(){
+  return [...new Set(data.flatMap(c=>c.words))];
+}
+
+function makeQuestion(){
+  if(current < 0) return;
+  const card = data[current];
+  const target = card.words[qIndex % card.words.length];
+  const distractors = allWords().filter(w => w !== target).sort(()=>Math.random()-0.5).slice(0,2);
+  const options = [target, ...distractors].sort(()=>Math.random()-0.5);
+  document.getElementById(`question-${current}`).textContent = `SEÑALA: ${target}`;
+  const answers = document.getElementById(`answers-${current}`);
+  answers.innerHTML = options.map(o=>`<button class="answer" onclick="checkAnswer(this, '${target}')">${o}</button>`).join('');
+  document.getElementById(`feedback-${current}`).textContent = '';
+}
+
+function checkAnswer(btn, target){
+  const ok = btn.textContent.trim() === target;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  const fb = document.getElementById(`feedback-${current}`);
+  if(ok){
+    fb.textContent = '¡MUY BIEN!';
+    fb.style.color = '#059669';
+    playGood();
+    qIndex++;
+    setTimeout(makeQuestion, 900);
+  } else {
+    fb.textContent = 'INTÉNTALO OTRA VEZ';
+    fb.style.color = '#DC2626';
+    playBad();
+  }
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goTo(i){
+  stopSpeak();
+  current = Math.max(0, Math.min(data.length-1, i));
+  qIndex = 0;
+  show(`screen-${current}`);
+  makeQuestion();
+}
+
+function next(){
+  if(current < data.length - 1) goTo(current + 1);
+  else show('screen-home');
+}
+
+function prev(){
+  if(current > 0) goTo(current - 1);
+  else show('screen-home');
+}
+
+function speak(text){
+  stopSpeak();
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.82;
+  u.pitch = 1.05;
+  speechSynthesis.speak(u);
+}
+
+function speakCurrent(){
+  const active = document.querySelector('.screen.active');
+  if(!active) return;
+  if(current >= 0){
+    speak([data[current].title, ...data[current].text].join('. '));
+    highlightLines();
+  } else {
+    speak('Verano. Leemos, miramos y comprendemos.');
+  }
+}
+
+function highlightLines(){
+  const lines = document.querySelectorAll(`#screen-${current} .line`);
+  lines.forEach(l=>l.classList.remove('highlight'));
+  let i=0;
+  function step(){
+    lines.forEach(l=>l.classList.remove('highlight'));
+    if(i < lines.length){
+      lines[i].classList.add('highlight');
+      i++;
+      setTimeout(step, 1700);
+    }
+  }
+  step();
+}
+
+function stopSpeak(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  document.querySelectorAll('.line').forEach(l=>l.classList.remove('highlight'));
+}
+
+function beep(freq, duration){
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playGood(){ beep(780, .12); setTimeout(()=>beep(980,.14), 130); }
+function playBad(){ beep(180, .18); }
+
+buildScreens();
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lectura corta – Llegan los Reyes Magos</title>
+<style>
+:root{
+  --bg:#f7f7fb;
+  --card:#ffffff;
+  --accent:#2b6cb0;
+  --accent-2:#38a169;
+  --danger:#c53030;
+  --text:#1a202c;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+}
+.app{
+  max-width:900px;
+  margin:0 auto;
+  padding:20px;
+}
+.card{
+  background:var(--card);
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.1);
+}
+h2{margin-top:0;font-size:24px;}
+.story{font-size:20px;line-height:1.5;margin:10px 0;}
+.emojis{font-size:34px;margin:8px 0 2px;}
+.q{margin-top:18px;}
+.q h3{font-size:20px;margin:0 0 10px;}
+.options{display:grid;gap:10px;}
+.option{
+  padding:14px;
+  background:white;
+  border-radius:14px;
+  border:3px solid #d0dbef;
+  font-size:19px;
+  text-align:left;
+  cursor:pointer;
+}
+.option[aria-pressed="true"]{border-color:var(--accent);}
+.option.correct.revealed{border-color:var(--accent-2);}
+.option.incorrect.revealed{border-color:var(--danger);}
+.controls{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;}
+.btn{
+  padding:12px 18px;
+  border-radius:14px;
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.primary{background:var(--accent);color:white;border:none;}
+.ghost{background:transparent;border:2px solid #cbd5e0;}
+.result{
+  margin-top:18px;
+  padding:12px;
+  border:2px dashed #cbd5e0;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.medal{width:44px;height:44px;}
+.small{font-size:14px;color:#4a5568;margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+    <h2>Llegan los Reyes Magos</h2>
+
+    <div class="emojis">👑🐫✨</div>
+    <p class="story">
+      Hoy han llegado los Reyes Magos. Han venido por la noche y han dejado regalos para los niños.
+      Los niños se levantan con ilusión y van a mirar.
+    </p>
+
+    <div class="emojis">🎁😊🏠</div>
+    <p class="story">
+      En muchas casas hay paquetes y sorpresas. Algunos niños encuentran un juguete,
+      otros un libro o un juego. Todos se ponen muy contentos.
+    </p>
+
+    <div class="emojis">❤️👨‍👩‍👧‍👦</div>
+    <p class="story">
+      Las familias se saludan, se abrazan y comparten ese momento. Es un día especial.
+    </p>
+
+    <div class="q">
+      <h3>1) ¿Quién ha llegado?</h3>
+      <div class="options">
+        <button class="option" data-correct="false">Los piratas</button>
+        <button class="option" data-correct="true">Los Reyes Magos</button>
+        <button class="option" data-correct="false">Los astronautas</button>
+      </div>
+    </div>
+
+    <div class="q">
+      <h3>2) ¿Cuándo dejan los regalos?</h3>
+      <div class="options">
+        <button class="option" data-correct="true">Por la noche</button>
+        <button class="option" data-correct="false">Al mediodía</button>
+        <button class="option" data-correct="false">En el recreo</button>
+      </div>
+    </div>
+
+    <div class="q">
+      <h3>3) ¿Qué traen para los niños?</h3>
+      <div class="options">
+        <button class="option" data-correct="false">Solo comida</button>
+        <button class="option" data-correct="true">Regalos</button>
+        <button class="option" data-correct="false">Solo ropa</button>
+      </div>
+    </div>
+
+    <div class="q">
+      <h3>4) ¿Cómo se sienten los niños?</h3>
+      <div class="options">
+        <button class="option" data-correct="true">Contentos</button>
+        <button class="option" data-correct="false">Tristes</button>
+        <button class="option" data-correct="false">Enfadados</button>
+      </div>
+    </div>
+
+    <div class="q">
+      <h3>5) ¿Qué hacen las familias en ese momento?</h3>
+      <div class="options">
+        <button class="option" data-correct="false">Se esconden en silencio</button>
+        <button class="option" data-correct="true">Se saludan y se abrazan</button>
+        <button class="option" data-correct="false">Se van sin hablar</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="check" disabled>Comprobar respuestas</button>
+      <button class="btn ghost" id="reset">Reiniciar</button>
+    </div>
+
+    <div class="result" hidden>
+      <svg class="medal" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="55" r="30" fill="#d4af37"></circle>
+      </svg>
+      <div>
+        <div id="score">Puntuación: 0/5</div>
+        <div id="medal">Medalla: —</div>
+        <div class="small">Primero responde todas las preguntas.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const root=document;
+  const checkBtn=root.getElementById('check');
+  const resetBtn=root.getElementById('reset');
+  const resultBox=root.querySelector('.result');
+  const scoreEl=root.getElementById('score');
+  const medalEl=root.getElementById('medal');
+
+  function updateCheck(){
+    let all=true;
+    root.querySelectorAll('.q').forEach(q=>{
+      if(!q.querySelector('.option[aria-pressed="true"]')) all=false;
+    });
+    checkBtn.disabled=!all;
+  }
+
+  root.addEventListener('click',e=>{
+    const btn=e.target.closest('.option');
+    if(!btn) return;
+    const group=btn.closest('.options');
+    group.querySelectorAll('.option').forEach(o=>o.setAttribute('aria-pressed','false'));
+    btn.setAttribute('aria-pressed','true');
+    updateCheck();
+  });
+
+  function compute(){
+    let correct=0,total=0;
+    root.querySelectorAll('.q').forEach(q=>{
+      const chosen=q.querySelector('.option[aria-pressed="true"]');
+      const opts=q.querySelectorAll('.option');
+      opts.forEach(o=>o.classList.remove('revealed','correct','incorrect'));
+      if(chosen){
+        chosen.classList.add(chosen.dataset.correct==="true"?"correct":"incorrect");
+      }
+      opts.forEach(o=>{
+        if(o.dataset.correct==="true") o.classList.add('correct','revealed');
+        else if(o===chosen) o.classList.add('incorrect','revealed');
+      });
+      if(chosen && chosen.dataset.correct==="true") correct++;
+      total++;
+    });
+
+    scoreEl.textContent="Puntuación: "+correct+"/"+total;
+    let medal="Bronce",fill="#cd7f32";
+    if(correct===total){medal="Oro";fill="#d4af37";}
+    else if(correct===total-1){medal="Plata";fill="#C0C0C0";}
+    medalEl.textContent="Medalla: "+medal;
+    resultBox.querySelector("circle").setAttribute("fill",fill);
+    resultBox.hidden=false;
+  }
+
+  function resetAll(){
+    root.querySelectorAll('.option').forEach(o=>{
+      o.setAttribute('aria-pressed','false');
+      o.classList.remove('revealed','correct','incorrect');
+    });
+    resultBox.hidden=true;
+    checkBtn.disabled=true;
+  }
+
+  checkBtn.addEventListener('click',compute);
+  resetBtn.addEventListener('click',resetAll);
+})();
+</script>
+
+</body>
+</html>
