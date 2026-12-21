@@ -519,7 +519,15 @@ function speakProblem(){
 }
 function checkAnswer(){
   if(locked) return;
-  const val = parseInt(document.getElementById("answer").value,10);
+  const raw=document.getElementById("answer").value.trim();
+  if(!/^-?\d+$/.test(raw)){
+    const info=document.getElementById("feedback");
+    info.className="feedback";
+    info.textContent="Escribe un número entero antes de comprobar.";
+    document.getElementById("answer").focus();
+    return;
+  }
+  const val=Number(raw);
   const p = problems[index];
   tries++;
   const fb = document.getElementById("feedback");
@@ -597,21 +605,20 @@ function calcBack(){
   renderCalc();
 }
 function calcEquals(){
-  if(!calc) return;
-  try{
-    if(!/^[0-9+\- ]+$/.test(calc)) return;
-    const result = Function(`"use strict"; return (${calc})`)();
-    calc = String(result);
-    renderCalc();
-  }catch(e){}
+  if(!/^-?\d+(?:[+-]\d+)*$/.test(calc)) return false;
+  const result=calc.match(/[+-]?\d+/g).reduce((sum,n)=>sum+Number(n),0);
+  if(!Number.isSafeInteger(result))return false;
+  calc=String(result);
+  renderCalc();
+  return true;
 }
 function useCalcResult(){
-  if(calc.includes("+") || calc.includes("-")) calcEquals();
-  const n = parseInt(calc,10);
-  if(!isNaN(n)){
-    document.getElementById("answer").value = n;
-    document.getElementById("answer").focus();
+  if(!calcEquals()){
+    document.getElementById("feedback").textContent="Completa la operación antes de copiar.";
+    return;
   }
+  document.getElementById("answer").value=calc;
+  document.getElementById("answer").focus();
 }
 function renderCalc(){
   document.getElementById("calcDisplay").textContent = calc || "0";

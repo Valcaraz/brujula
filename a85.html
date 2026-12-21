@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Sol compra en el súper (5 problemas · nivel 12)</title>
   <style>
     :root { --pad: 18px; }
@@ -179,7 +179,7 @@
       .btn{ min-height: 78px; flex-direction:row; justify-content:center; gap: 12px; }
       .btn .oemoji{ font-size: 34px; }
     }
-  </style>
+  .scene{flex-wrap:wrap}.dato{border:2px solid #b7dcd3;border-radius:16px;background:#effaf7;color:#15433d;font-size:clamp(18px,3vw,30px);font-weight:bold;padding:10px 16px}.btn:focus-visible{outline:4px solid #175cc9}</style>
 </head>
 <body>
   <div class="wrap">
@@ -207,7 +207,7 @@
         <button class="restart" id="restartBtn">Repetir</button>
       </div>
 
-      <div class="overlay" id="overlay" aria-live="polite">
+      <div class="overlay" role="status" id="overlay" aria-live="polite">
         <div class="pop">
           <div class="big" id="popEmoji">✅</div>
           <h2 id="popTitle">¡Muy bien!</h2>
@@ -223,9 +223,9 @@
   // Nivel 12: más pasos mentales (sumas/restas con varias unidades, “packs”, comparación, cambio con monedas)
   const items = [
     {
-      title: "Problema 1 · Packs de fruta",
+      title: "Problema 1 · La frutería",
       story: "Sol compra fruta para casa.",
-      scene: ["🛒","🍌","🍎","🏪"],
+      datos: ["2 manzanas", "3 plátanos"],
       question: "Compra 2 manzanas y 3 plátanos. ¿Cuántas frutas compra en total?",
       options: [
         { label:"5", emoji:"5️⃣", correct:true },
@@ -237,9 +237,9 @@
     },
     {
       title: "Problema 2 · Precio por unidades",
-      story: "En la estantería hay ofertas.",
-      scene: ["🧾","🥛","🥚","🏷️"],
-      question: "La leche vale 2€ y los huevos 3€. Si compra 1 leche y 1 huevos, ¿cuánto paga?",
+      story: "Sol compra leche y huevos.",
+      datos: ["Leche · 2 €", "Huevos · 3 €"],
+      question: "Un litro de leche cuesta 2 € y una caja de huevos cuesta 3 €. ¿Cuánto paga por los dos productos?",
       options: [
         { label:"5€", emoji:"💶", correct:true },
         { label:"6€", emoji:"💶", correct:false },
@@ -251,7 +251,7 @@
     {
       title: "Problema 3 · Doble compra",
       story: "Quiere hacer la cena para dos días.",
-      scene: ["🍝","🍅","🛒","📅"],
+      datos: ["2 tomates al día", "2 días"],
       question: "Para 1 día necesita 2 tomates. Si cocina 2 días, ¿cuántos tomates necesita?",
       options: [
         { label:"4", emoji:"4️⃣🍅", correct:true },
@@ -264,8 +264,8 @@
     {
       title: "Problema 4 · Comparación (más / menos)",
       story: "Sol compara cantidades.",
-      scene: ["🍪","🍫","🧠","🛒"],
-      question: "Tiene 8 galletas y 5 chocolates. ¿Cuántas cosas MÁS tiene de galletas que de chocolate?",
+      datos: ["8 galletas", "5 bombones"],
+      question: "Tiene 8 galletas y 5 bombones. ¿Cuántas galletas más que bombones tiene?",
       options: [
         { label:"3", emoji:"3️⃣", correct:true },
         { label:"13", emoji:"1️⃣3️⃣", correct:false },
@@ -277,7 +277,7 @@
     {
       title: "Problema 5 · Cambio (vuelta)",
       story: "Paga en la caja.",
-      scene: ["🧑‍💼","🧾","💶","🛍️"],
+      datos: ["Cuesta 7 €", "Paga 10 €"],
       question: "La compra cuesta 7€. Sol paga con 10€. ¿Cuánto le devuelven?",
       options: [
         { label:"3€", emoji:"🪙", correct:true },
@@ -364,9 +364,9 @@
     elStory.textContent = q.story;
 
     elScene.innerHTML = "";
-    q.scene.forEach(e => {
+    q.datos.forEach(e => {
       const s = document.createElement("div");
-      s.className = "emoji";
+      s.className = "dato";
       s.textContent = e;
       elScene.appendChild(s);
     });
@@ -374,11 +374,15 @@
     elQuestion.textContent = q.question;
 
     elOptions.innerHTML = "";
+    for(let i=q.options.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [q.options[i],q.options[j]]=[q.options[j],q.options[i]];
+    }
     q.options.forEach((opt, i) => {
       const b = document.createElement("button");
       b.className = "btn";
       b.type = "button";
-      b.innerHTML = `<div class="oemoji">${opt.emoji}</div><div>${opt.label}</div>`;
+      b.textContent = opt.label;
       b.addEventListener("click", () => choose(i));
       elOptions.appendChild(b);
     });
@@ -410,7 +414,7 @@
           render();
           setOptionsEnabled(true);
         }
-      }, 1100);
+      }, 2300);
 
     }else{
       beep(false);
@@ -423,7 +427,7 @@
       setTimeout(() => {
         hideOverlay();
         setOptionsEnabled(true);
-      }, 1100);
+      }, 2300);
     }
 
     updateScore();

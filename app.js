@@ -81,7 +81,7 @@
     const img = document.createElement('img');
     img.src = item.cover || (skills[item.skill][1] + '.png');
     img.alt = '';
-    img.width = img.height = 68;
+    img.width = img.height = 104;
     img.loading = 'lazy';
     img.decoding = 'async';
     const detail = document.createElement('div');

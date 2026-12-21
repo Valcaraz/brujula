@@ -203,19 +203,23 @@
     .options{grid-template-columns: 1fr;}
     .opt{min-height: 200px;}
   }
+.opt{color:#fff;min-width:0;align-items:stretch;justify-content:center}.pile{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:4%;width:100%;max-width:380px;margin:12px auto;aspect-ratio:2.4}
+.pile i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 29%,white 14%,#dff6ff 49%,#87b6df 84%);box-shadow:inset -2px -3px 4px #5996c452}
+.opt:focus-visible{outline:4px solid #ffdc7a}.row{flex-wrap:wrap}.opt:disabled{opacity:1}.num{font-size:22px}
+@media(max-width:620px){.options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.opt{padding:7px;min-height:130px}.word{font-size:13px}.row{justify-content:center}.num{padding:2px;min-width:34px}.toggles,header,.topright{flex-wrap:wrap}.card,.app{padding:9px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div>
-      <h1>❄️ Comparar cantidades (invierno) – 1 ejercicio por pantalla</h1>
-      <div class="sub">Toca la opción correcta. Feedback con sonido y avance automático.</div>
+      <h1>Bolas de nieve</h1>
+      <div class="sub">Cada bola cuenta como una. Toca el grupo correcto.</div>
     </div>
     <div class="topright">
       <span class="badge" id="counter">1 / 1</span>
       <div class="toggles">
-        <span class="switch">
+        <label class="switch"><input type="checkbox" id="digits" checked> Ver números</label><span class="switch">
           <label for="mode" style="cursor:pointer">Modo</label>
           <select id="mode">
             <option value="more" selected>Más</option>
@@ -250,7 +254,7 @@
           <div class="pile" id="pR">—</div>
         </button>
       </div>
-      <div class="feedback" id="feedback"></div>
+      <div class="feedback" role="status" id="feedback"></div>
     </div>
   </div>
 
@@ -260,7 +264,8 @@
 </div>
 
 <script>
-const EXERCISES = [{"left": {"word": "chocolates", "emoji": "🍫", "count": 2}, "right": {"word": "tazas", "emoji": "☕", "count": 9}, "answer": "right"}, {"left": {"word": "copos", "emoji": "❄️", "count": 10}, "right": {"word": "abrigos", "emoji": "🧥", "count": 3}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 8}, "right": {"word": "bufandas", "emoji": "🧣", "count": 3}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 3}, "right": {"word": "chocolates", "emoji": "🍫", "count": 2}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 1}, "right": {"word": "guantes", "emoji": "🧤", "count": 2}, "answer": "right"}, {"left": {"word": "paraguas", "emoji": "☂️", "count": 6}, "right": {"word": "guantes", "emoji": "🧤", "count": 4}, "answer": "left"}, {"left": {"word": "gorros", "emoji": "🧢", "count": 5}, "right": {"word": "abrigos", "emoji": "🧥", "count": 2}, "answer": "left"}, {"left": {"word": "bufandas", "emoji": "🧣", "count": 2}, "right": {"word": "guantes", "emoji": "🧤", "count": 8}, "answer": "right"}, {"left": {"word": "abrigos", "emoji": "🧥", "count": 8}, "right": {"word": "chocolates", "emoji": "🍫", "count": 1}, "answer": "left"}, {"left": {"word": "abrigos", "emoji": "🧥", "count": 6}, "right": {"word": "gorros", "emoji": "🧢", "count": 8}, "answer": "right"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 9}, "right": {"word": "paraguas", "emoji": "☂️", "count": 10}, "answer": "right"}, {"left": {"word": "paraguas", "emoji": "☂️", "count": 2}, "right": {"word": "guantes", "emoji": "🧤", "count": 7}, "answer": "right"}, {"left": {"word": "copos", "emoji": "❄️", "count": 10}, "right": {"word": "bufandas", "emoji": "🧣", "count": 1}, "answer": "left"}, {"left": {"word": "guantes", "emoji": "🧤", "count": 3}, "right": {"word": "copos", "emoji": "❄️", "count": 1}, "answer": "left"}, {"left": {"word": "chocolates", "emoji": "🍫", "count": 10}, "right": {"word": "copos", "emoji": "❄️", "count": 1}, "answer": "left"}, {"left": {"word": "chocolates", "emoji": "🍫", "count": 10}, "right": {"word": "copos", "emoji": "❄️", "count": 2}, "answer": "left"}, {"left": {"word": "gorros", "emoji": "🧢", "count": 8}, "right": {"word": "calcetines", "emoji": "🧦", "count": 10}, "answer": "right"}, {"left": {"word": "abrigos", "emoji": "🧥", "count": 1}, "right": {"word": "botas", "emoji": "🥾", "count": 4}, "answer": "right"}, {"left": {"word": "tazas", "emoji": "☕", "count": 4}, "right": {"word": "copos", "emoji": "❄️", "count": 5}, "answer": "right"}, {"left": {"word": "gorros", "emoji": "🧢", "count": 8}, "right": {"word": "guantes", "emoji": "🧤", "count": 10}, "answer": "right"}, {"left": {"word": "botas", "emoji": "🥾", "count": 7}, "right": {"word": "abrigos", "emoji": "🧥", "count": 9}, "answer": "right"}, {"left": {"word": "copos", "emoji": "❄️", "count": 6}, "right": {"word": "gorros", "emoji": "🧢", "count": 2}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 1}, "right": {"word": "paraguas", "emoji": "☂️", "count": 9}, "answer": "right"}, {"left": {"word": "botas", "emoji": "🥾", "count": 5}, "right": {"word": "gorros", "emoji": "🧢", "count": 1}, "answer": "left"}, {"left": {"word": "bufandas", "emoji": "🧣", "count": 7}, "right": {"word": "copos", "emoji": "❄️", "count": 8}, "answer": "right"}, {"left": {"word": "guantes", "emoji": "🧤", "count": 6}, "right": {"word": "botas", "emoji": "🥾", "count": 10}, "answer": "right"}, {"left": {"word": "guantes", "emoji": "🧤", "count": 4}, "right": {"word": "chocolates", "emoji": "🍫", "count": 7}, "answer": "right"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 6}, "right": {"word": "gorros", "emoji": "🧢", "count": 3}, "answer": "left"}, {"left": {"word": "calcetines", "emoji": "🧦", "count": 10}, "right": {"word": "chocolates", "emoji": "🍫", "count": 1}, "answer": "left"}, {"left": {"word": "botas", "emoji": "🥾", "count": 7}, "right": {"word": "gorros", "emoji": "🧢", "count": 4}, "answer": "left"}];
+const EXERCISES = [[2, 9], [10, 3], [8, 3], [3, 2], [1, 2], [6, 4], [5, 2], [2, 8], [8, 1], [6, 8], [9, 10], [2, 7], [10, 1], [3, 1], [10, 1], [10, 2], [8, 10], [1, 4], [4, 5], [8, 10], [7, 9], [6, 2], [1, 9], [5, 1], [7, 8], [6, 10], [4, 7], [6, 3], [10, 1], [7, 4]].map(([left,right])=>({left,right,answer:left>right?"left":"right"}));
+let pending;
 
 const counterEl = document.getElementById('counter');
 const modeSel = document.getElementById('mode');
@@ -323,10 +328,6 @@ function soundBAD() {
 }
 
 // ---- UI helpers ----
-function repeatEmoji(emoji, n) {
-  return Array.from({length:n}, () => emoji).join(' ');
-}
-
 function currentMode() {
   return modeSel.value; // more/less
 }
@@ -353,6 +354,7 @@ function setDisabled(disabled) {
 }
 
 function render() {
+  clearTimeout(pending); if(index>=EXERCISES.length) index=0;
   locked = false;
   setDisabled(false);
   resetMarks();
@@ -361,15 +363,15 @@ function render() {
   updateCounter();
 
   const modeWord = currentMode()==='more' ? 'MÁS' : 'MENOS';
-  promptEl.innerHTML = `¿${modeWord} <span class="w">${ex.left.word}</span> o <span class="w">${ex.right.word}</span>?`;
-
-  wL.textContent = ex.left.word;
-  wR.textContent = ex.right.word;
-  nL.textContent = ex.left.count;
-  nR.textContent = ex.right.count;
-  pL.textContent = repeatEmoji(ex.left.emoji, ex.left.count);
-  pR.textContent = repeatEmoji(ex.right.emoji, ex.right.count);
+  promptEl.innerHTML = '¿Dónde hay <span class="w">'+modeWord+'</span> bolas de nieve?';
+  for(const [button,pile,num,word,n,side] of [[optL,pL,nL,wL,ex.left,'Izquierda'],[optR,pR,nR,wR,ex.right,'Derecha']]){
+    word.textContent=side;
+    num.textContent=n;
+    pile.innerHTML='<i></i>'.repeat(n);
+    button.setAttribute('aria-label',side+', '+n+(n===1?' bola':' bolas'));
+  }
 }
+document.getElementById('digits').onchange=e=>{nL.hidden=nR.hidden=!e.target.checked};
 
 function advance() {
   index++;
@@ -400,20 +402,21 @@ function answer(side) {
   correctBtn.classList.add('correct');
   if (side !== wanted) chosenBtn.classList.add('wrong');
 
+  const reason=Math.max(ex.left,ex.right)+' es mayor que '+Math.min(ex.left,ex.right)+'.';
   if (side === wanted) {
-    feedbackEl.textContent = '✅ ¡Bien!';
+    feedbackEl.textContent = '¡Bien! '+reason;
     feedbackEl.classList.add('ok');
     soundOK();
   } else {
-    feedbackEl.textContent = '❌ No es esa. Mira la verde.';
+    feedbackEl.textContent = 'La respuesta es '+(wanted==='left'?'izquierda':'derecha')+'. '+reason;
     feedbackEl.classList.add('bad');
     soundBAD();
   }
 
-  setTimeout(() => {
+  pending=setTimeout(() => {
     locked = false;
     advance();
-  }, side === wanted ? 800 : 1100);
+  }, side === wanted ? 1300 : 3200);
 }
 
 // Events
