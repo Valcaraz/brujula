@@ -64,9 +64,15 @@
     start.textContent='Abrir actividad';
     const frame=document.createElement('iframe');
     frame.title='Vista previa de '+item.title;
-    frame.src=item.href;
+    frame.src=item.href+'?v=mov1';
     frame.setAttribute('allow','camera \'none\'; microphone \'none\'; autoplay \'none\'');
-    bar.append(title,start,close);
+    const phone=document.createElement('button');
+    phone.type='button';
+    phone.className='peek phone-size';
+    phone.textContent='Vista móvil';
+    phone.setAttribute('aria-pressed','false');
+    phone.onclick=()=>phone.setAttribute('aria-pressed',String(dlg.classList.toggle('phone')));
+    bar.append(title,phone,start,close);
     dlg.append(bar,frame);
     document.body.append(dlg);
     dlg.addEventListener('close',()=>dlg.remove(),{once:true});

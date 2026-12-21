@@ -37,11 +37,16 @@ button.primary{background:var(--accent);color:#fff;}
 .final h2{font-size:clamp(34px,5vw,62px);margin:8px 0 12px}.final p{font-size:clamp(22px,3vw,34px);font-weight:800}.stars{font-size:clamp(50px,7vw,84px);letter-spacing:8px;}
 @media (max-width:760px){body{overflow:auto}.wrap{height:auto;min-height:100vh}.card{height:auto}.top,.bottom{flex-wrap:wrap}.options{grid-template-columns:1fr}.pic{height:165px}.question{min-height:90px}.feedback{height:auto;min-height:46px}}
 </style>
-</head>
+<style>html{box-sizing:border-box;height:auto;overflow:auto}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body>footer{box-sizing:border-box;width:100%;max-width:100%;flex:none;line-height:1.55;overflow-wrap:anywhere;white-space:normal;position:static!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;text-align:center;color:#384b59;font:normal 13px/1.55 system-ui}
+body>footer a{color:#145747;display:inline-block;padding:4px}
+@media(max-width:760px){.opt{min-width:0;overflow-wrap:anywhere}.opt .pic{height:110px}.opt:last-child:nth-child(odd){grid-column:1/-1;width:50%;justify-self:center}}@media(max-width:760px){.app,.panel{min-width:0;max-width:100%}.options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.option{min-width:0;min-height:130px;padding:6px}.option img{max-height:110px}.option .word{font-size:16px;overflow-wrap:anywhere}.option:last-child:nth-child(odd){grid-column:1/-1;width:50%;justify-self:center}}</style></head>
 <body>
 <div class="wrap"><main class="card">
   <section id="game">
-    <div class="top"><div><div class="title">Comprensión lectora</div><div class="subtitle">Cultura general · pictos nuevos estilo ARASAAC</div></div><div class="progress" id="progress"></div></div>
+    <div class="top"><div><div class="title">Comprensión lectora</div><div class="subtitle">Cultura general · ilustraciones de Brújula</div></div><div class="progress" id="progress"></div></div>
     <div class="question" id="question"></div>
     <div class="options" id="options"></div>
     <div class="feedback" id="feedback"></div>

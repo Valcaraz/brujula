@@ -80,18 +80,53 @@
     font-weight:900;
   }
 </style>
-</head>
-<body>
+<style>html{box-sizing:border-box;height:auto;overflow:auto}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body>footer{box-sizing:border-box;width:100%;max-width:100%;flex:none;line-height:1.55;overflow-wrap:anywhere;white-space:normal;position:static!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;text-align:center;color:#384b59;font:normal 13px/1.55 system-ui}
+body>footer a{color:#145747;display:inline-block;padding:4px}
+body.lectura,body.unir{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:0}
+.lectura .app,.unir .app{margin-block:auto;flex:none;min-width:0;max-width:100%;padding:12px}
+.lectura .app{max-width:980px;min-height:0}
+.lectura .choices,.lectura .options{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,26px)}
+.lectura .choice,.lectura .option{width:100%;min-width:0;min-height:0;height:clamp(96px,min(46vw,44vh),300px);border-width:clamp(3px,1vw,6px);border-radius:16px;aspect-ratio:auto;padding:2px}
+.lectura .choice img{max-width:100%;max-height:100%;object-fit:contain;min-width:0}
+.lectura .word{font-size:clamp(20px,min(6vw,10vh),56px);line-height:1.16;letter-spacing:.02em;overflow-wrap:anywhere;margin:6px auto 16px}
+.lectura .feedback{font-size:clamp(18px,4vw,30px);margin-top:12px;height:auto;min-height:1.5em}
+.lectura .progress{position:static;text-align:right;width:100%}
+.lectura .pictogram{font-size:clamp(50px,min(23vw,29vh),110px)}
+.lectura #game{width:100%;min-width:0}
+.lectura .end-screen h1,.lectura .end-screen p{font-size:clamp(20px,5vw,36px);overflow-wrap:anywhere}
+.unir .app{width:min(1200px,100%)}.unir .row,.unir .wordsRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;justify-items:center}
+.unir .wordsRow{margin-top:18px}.unir .pictoCard{width:100%;min-width:0;padding:4px;gap:7px;cursor:pointer}
+.unir .picto{width:100%;height:clamp(75px,26vh,165px)}
+.unir .drop,.unir .word{width:100%;height:auto;min-height:52px;padding:6px;max-width:100%;display:flex;align-items:center;justify-content:center}
+.unir .word,.unir .dropText{font-size:clamp(14px,1.8vw,23px);letter-spacing:0;overflow-wrap:anywhere;line-height:1.15}
+.unir .dropText{padding:0}.unir .word[aria-pressed=true]{background:#e2f5ef;outline:3px solid #006c61;outline-offset:1px}
+.unir .hintBar{font-size:clamp(13px,2vw,17px);flex-wrap:wrap;gap:5px}
+.unir .ayuda{font-size:clamp(14px,2vw,18px);color:#254456;text-align:center;margin:6px 0}
+.unir .overlay:not(.show){visibility:hidden}
+.unir [role=button]:focus-visible,.lectura .choice:focus-visible{outline:4px solid #075da8;outline-offset:2px}
+@media(max-width:740px) and (orientation:portrait),(max-width:530px){
+.unir .row,.unir .wordsRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.unir .app{padding:9px}.unir .pictoCard{padding:0;gap:4px}
+.unir .picto{height:clamp(62px,15vh,116px)}.unir .wordsRow{margin-top:12px}
+.unir .drop,.unir .word{min-height:44px;border-width:2px;border-radius:12px}
+.unir .word,.unir .dropText{font-size:clamp(13px,3.8vw,18px)}
+}
+@media(max-height:400px){.unir .app,.lectura .app{padding:6px 10px}.unir .picto{height:clamp(45px,23vh,86px)}.unir .drop,.unir .word{min-height:41px;border-width:2px}.unir .hintBar,.unir .wordsRow,.unir .ayuda,.lectura .word,.lectura .feedback{margin-block:4px}.unir .pictoCard{gap:4px;padding:0}}
+</style></head>
+<body class="lectura">
 
 <div class="app" id="app">
   <div class="word" id="word">—</div>
 
   <div class="choices" id="choices">
-    <div class="choice" id="c0" onclick="pick(0)"><img id="p0" alt=""></div>
-    <div class="choice" id="c1" onclick="pick(1)"><img id="p1" alt=""></div>
+    <div class="choice" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" aria-label="Imagen 1" id="c0" onclick="pick(0)"><img id="p0" alt=""></div>
+    <div class="choice" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" aria-label="Imagen 2" id="c1" onclick="pick(1)"><img id="p1" alt=""></div>
   </div>
 
-  <div class="feedback" id="feedback"></div>
+  <div class="feedback" id="feedback" role="status"></div>
 </div>
 
 <div class="app end-screen" id="endScreen">

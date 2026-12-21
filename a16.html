@@ -32,7 +32,12 @@ select{border:1px solid #e8e8e8;background:#fff;padding:8px 10px;border-radius:9
 .panel h2{margin:6px 0;font-size:22px;font-weight:1000;}
 .panel p{margin:6px 0 14px;color:#666;font-weight:800;}
 </style>
-</head>
+<style>html{box-sizing:border-box;height:auto;overflow:auto}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body>footer{box-sizing:border-box;width:100%;max-width:100%;flex:none;line-height:1.55;overflow-wrap:anywhere;white-space:normal;position:static!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;text-align:center;color:#384b59;font:normal 13px/1.55 system-ui}
+body>footer a{color:#145747;display:inline-block;padding:4px}
+body{display:flex;flex-direction:column;min-height:100dvh}.app{flex:1;min-height:380px;height:auto;max-width:100%}html{height:100%}body{height:100%}</style></head>
 <body>
 <div class="app">
 <header id="header">
@@ -64,7 +69,7 @@ const speak=(text)=>{try{window.speechSynthesis.cancel();const u=new SpeechSynth
 const beep=(freq=660,dur=0.09)=>{try{const AudioCtx=window.AudioContext||window.webkitAudioContext;const ctx=beep._ctx||(beep._ctx=new AudioCtx());const o=ctx.createOscillator();const g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.value=0.08;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);}catch(e){}};
 const setStats=()=>{hitsEl.textContent=hits;triesEl.textContent=tries;};
 const renderFace=(card,front)=>{card.innerHTML="";if(!front){const back=document.createElement("div");back.className="back";back.textContent='🌸';card.appendChild(back);}else{const frontDiv=document.createElement("div");frontDiv.className="front";const img=document.createElement("img");img.alt="pictograma";img.src=PICTOS[card.dataset.picto].data;const label=document.createElement("div");label.className="label";label.textContent=PICTOS[card.dataset.picto].label;frontDiv.appendChild(img);frontDiv.appendChild(label);card.appendChild(frontDiv);}};
-function pickGrid(nCards){const headerH=header.getBoundingClientRect().height;const availH=Math.max(200,window.innerHeight-headerH-PAD*2);const availW=Math.max(240,document.querySelector(".app").getBoundingClientRect().width-PAD*2);let best={cols:4,rows:Math.ceil(nCards/4),size:10};for(let cols=3;cols<=8;cols++){const rows=Math.ceil(nCards/cols);const sizeW=(availW-GAP*(cols-1))/cols;const sizeH=(availH-GAP*(rows-1))/rows;const size=Math.floor(Math.min(sizeW,sizeH));if(size>best.size)best={cols,rows,size};}best.size=Math.max(52,Math.min(best.size,190));return best;}
+function pickGrid(nCards){const headerH=header.getBoundingClientRect().height;const availH=Math.max(200,document.querySelector(".app").clientHeight-headerH-PAD*2);const availW=Math.max(240,document.querySelector(".app").getBoundingClientRect().width-PAD*2);let best={cols:4,rows:Math.ceil(nCards/4),size:10};for(let cols=3;cols<=8;cols++){const rows=Math.ceil(nCards/cols);const sizeW=(availW-GAP*(cols-1))/cols;const sizeH=(availH-GAP*(rows-1))/rows;const size=Math.floor(Math.min(sizeW,sizeH));if(size>best.size)best={cols,rows,size};}best.size=Math.max(52,Math.min(best.size,190));return best;}
 const layoutToFit=(nCards)=>{const {cols,rows,size}=pickGrid(nCards);document.documentElement.style.setProperty("--cardSize",`${size}px`);grid.style.gridTemplateColumns=`repeat(${cols}, var(--cardSize))`;grid.style.gridTemplateRows=`repeat(${rows}, var(--cardSize))`;};
 const endGame=()=>{finalHits.textContent=hits;finalTries.textContent=tries;modal.classList.add("show");modal.setAttribute("aria-hidden","false");showToast("¡Terminado!");speak("¡Terminado!");beep(880,0.12);setTimeout(()=>beep(988,0.12),130);};
 const resetPick=()=>{first=null;second=null;lock=false;};

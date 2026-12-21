@@ -209,7 +209,12 @@
   .panel h2{ margin:6px 0 6px; font-size:22px; font-weight:1000; }
   .panel p{ margin:6px 0 14px; color:#666; font-weight:800; }
 </style>
-</head>
+<style>html{box-sizing:border-box;height:auto;overflow:auto}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body>footer{box-sizing:border-box;width:100%;max-width:100%;flex:none;line-height:1.55;overflow-wrap:anywhere;white-space:normal;position:static!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;text-align:center;color:#384b59;font:normal 13px/1.55 system-ui}
+body>footer a{color:#145747;display:inline-block;padding:4px}
+body{display:flex;flex-direction:column;min-height:100dvh}.app{flex:1;min-height:380px;height:auto;max-width:100%}html{height:100%}body{height:100%}</style></head>
 
 <body>
   <div class="app">
@@ -351,7 +356,7 @@
 
   function pickGrid(nCards) {
     const headerH = header.getBoundingClientRect().height;
-    const availH = Math.max(200, window.innerHeight - headerH - PAD*2);
+    const availH = Math.max(200, document.querySelector(".app").clientHeight-headerH - PAD*2);
     const availW = Math.max(240, document.querySelector(".app").getBoundingClientRect().width - PAD*2);
 
     let best = {cols:4, rows:Math.ceil(nCards/4), size:10};

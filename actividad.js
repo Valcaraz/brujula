@@ -13,9 +13,9 @@ if (source) {
   document.title = resource.title + ' · Brújula';
   document.querySelector('#activity-title').textContent = resource.title;
   frame.title = resource.title;
-  frame.src = source;
+  frame.src = source+'?v=mov1';
   frame.hidden = false;
-  direct.href = source;
+  direct.href = frame.src;
   direct.hidden = false;
 } else {
   document.querySelector('#activity-error').hidden = false;

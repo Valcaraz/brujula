@@ -123,7 +123,12 @@
       button{ padding:10px 10px; min-height: 50px; font-size: clamp(16px, 4.6vw, 28px); }
     }
   </style>
-</head>
+<style>html{box-sizing:border-box;height:auto;overflow:auto}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body>footer{box-sizing:border-box;width:100%;max-width:100%;flex:none;line-height:1.55;overflow-wrap:anywhere;white-space:normal;position:static!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;text-align:center;color:#384b59;font:normal 13px/1.55 system-ui}
+body>footer a{color:#145747;display:inline-block;padding:4px}
+</style></head>
 <body>
   <div class="app">
     <div class="pictoWrap" aria-label="Picto">

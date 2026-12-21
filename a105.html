@@ -61,7 +61,12 @@ body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,Segoe UI,
   .feedback { bottom:90px; }
 }
 </style>
-</head>
+<style>html{box-sizing:border-box;height:auto;overflow:auto}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body>footer{box-sizing:border-box;width:100%;max-width:100%;flex:none;line-height:1.55;overflow-wrap:anywhere;white-space:normal;position:static!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;text-align:center;color:#384b59;font:normal 13px/1.55 system-ui}
+body>footer a{color:#145747;display:inline-block;padding:4px}
+@media(max-width:760px){.app,.panel{min-width:0;max-width:100%}.options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.option{min-width:0;min-height:130px;padding:6px}.option img{max-height:110px}.option .word{font-size:16px;overflow-wrap:anywhere}.option:last-child:nth-child(odd){grid-column:1/-1;width:50%;justify-self:center}}</style></head>
 <body>
 <div class="app">
   <div class="panel" id="panel">
@@ -204,5 +209,5 @@ $('#restartBtn').addEventListener('click',()=>{ idx=0; score=0; answered=new Arr
 document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') next(); if(e.key==='ArrowLeft') prev(); if(e.key===' '||e.key==='Enter') speak(cards[idx].text); });
 render();
 </script>
-<footer style="position:relative;font:12px sans-serif;text-align:center;background:white;color:#243452;padding:5px">Pictogramas de Sergio Palao · <a href="https://arasaac.org/" target="_blank" rel="noopener">ARASAAC</a> · Gobierno de Aragón · Material adaptado bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></footer></body>
+<footer>Ilustraciones de Brújula · La web del maestro Víctor</footer></body>
 </html>
