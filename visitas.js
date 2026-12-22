@@ -1,5 +1,5 @@
 (() => {
-  const account = '';
+  const account = 'brujulamaestrovictor';
   if (!/^[a-z0-9][a-z0-9-]*$/.test(account) || location.hostname !== 'valcaraz.github.io' || window.top !== window || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   const {resources,areas,groups}=window.Brujula;
   const p=new URLSearchParams(location.search);
