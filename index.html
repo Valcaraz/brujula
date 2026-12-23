@@ -10,13 +10,21 @@
   <script src="visitas.js?v=1" defer></script>
   <script src="portada.js" defer></script>
   
+  <style>
+    .nav nav .ig-link{justify-content:center;min-width:44px;color:#145749;border-radius:12px}
+    .nav nav .ig-link:hover{background:#e5f4ed}
+    .about-copy .ig-follow{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:18px;padding:9px 16px;border-radius:12px;background:#145749;color:white;text-decoration:none;font-weight:650;line-height:1.35}
+    .about-copy .ig-follow:hover{background:#103e37;text-decoration:underline}
+    .ig-follow svg{flex:none}
+    @media(max-width:540px){.nav nav .ig-link{position:absolute;top:8px;right:4%}.site-header .nav{position:relative;flex-direction:column;align-items:stretch;gap:0}.site-header .nav nav{justify-content:space-between}.site-header .brand{min-height:48px;margin-right:48px}}
+  </style>
 </head>
 <body>
   <a class="skip" href="#explorar">Saltar a las categorías</a>
   <header class="site-header">
     <div class="shell nav">
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span>Brújula<small>La web del maestro Víctor</small></span></a>
-      <nav aria-label="Principal"><a href="#explorar">Explorar</a><a href="recursos.html">Todos los recursos</a><a href="#sobre-mi">Sobre mí</a></nav>
+      <nav aria-label="Principal"><a href="#explorar">Explorar</a><a href="recursos.html">Todos los recursos</a><a href="#sobre-mi">Sobre mí</a><a class="ig-link" href="https://www.instagram.com/el_maestro_victor_/" target="_blank" rel="noopener noreferrer" aria-label="El maestro Víctor en Instagram (abre otra pestaña)" title="Instagram del maestro Víctor"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.8" r="1.2" stroke="none" fill="currentColor"/></svg></a></nav>
     </div>
   </header>
   <main>
@@ -57,6 +65,7 @@
         <div class="about-copy">
           <p>Soy <strong>Víctor Alcaraz</strong>, maestro de Pedagogía Terapéutica y tutor de un aula específica en un colegio público de Granada. En el aula preparo actividades visuales e interactivas para trabajar la lectura, los números o las rutinas del día a día y adaptarlas a distintas formas de aprender.</p>
           <p>Creé Brújula para reunir esos materiales y compartirlos gratis con quienes puedan utilizarlos. Muchas actividades nacen de necesidades muy concretas del aula, como reconocer una palabra a partir de una imagen o anticipar qué toca hacer después. Si alguna te sirve tal cual o te da una idea para preparar tu propia actividad, compartirla ya habrá merecido la pena.</p>
+          <a class="ig-follow" href="https://www.instagram.com/el_maestro_victor_/" target="_blank" rel="noopener noreferrer" aria-label="Sígueme en Instagram, @el_maestro_victor_ (abre otra pestaña)"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.8" r="1.2" stroke="none" fill="currentColor"/></svg>Sígueme en Instagram</a>
         </div>
       </div>
     </section>
